@@ -16,6 +16,8 @@
     --ds-colors-window-light-blue-1: #90D5FF;
     --ds-colors-window-light-blue-2: rgba(144, 213, 255, 0.66);
     --ds-colors-window-yellow: #FDD057;
+    --ds-colors-window-brown-1: #A0522D;
+    --ds-colors-window-brown-2: #8B4513;
 
     --ds-metrics-grid-25: 25;
     
