@@ -7,6 +7,7 @@ using Soulpace.Dialogues.Editor.Utilities.Styling;
 using Soulpace.Dialogues.Editor.Utilities.Text;
 using Soulpace.Dialogues.Editor.Windows;
 using UnityEngine;
+using UnityEditor;
 using UnityEditor.Experimental.GraphView;
 using UnityEngine.UIElements;
 
@@ -14,7 +15,7 @@ namespace Soulpace.Dialogues.Editor.Elements
 {
     public class DSGraphView : GraphView
     {
-        private DSEditorWindow _editorWindow;
+        private EditorWindow _editorWindow;
         private DSSearchWindow _searchWindow;
         
         private MiniMap _minimap;
@@ -24,6 +25,27 @@ namespace Soulpace.Dialogues.Editor.Elements
         private SerializableDictionary<Group, SerializableDictionary<string, DSNodeErrorData>> _groupedNodes;
 
         private int _nameErrorsAmount = 0;
+        
+        /// <summary>
+        /// When true, suppresses OnGraphModified events (used during loading)
+        /// </summary>
+        public bool SuppressModificationEvents { get; set; }
+        
+        /// <summary>
+        /// Event fired when the graph is modified (nodes added/removed, connections changed, etc.)
+        /// </summary>
+        public event Action OnGraphModified;
+        
+        /// <summary>
+        /// Fires the OnGraphModified event if not suppressed
+        /// </summary>
+        private void NotifyGraphModified()
+        {
+            if (!SuppressModificationEvents)
+            {
+                OnGraphModified?.Invoke();
+            }
+        }
 
         public int NameErrorsAmount
         {
@@ -31,20 +53,12 @@ namespace Soulpace.Dialogues.Editor.Elements
             set
             {
                 _nameErrorsAmount = value;
-
-                if (_nameErrorsAmount == 0)
-                {
-                    _editorWindow.EnableSaving();
-                }
-                else
-                {
-                    _editorWindow.DisableSaving();
-                }
+                // Note: EnableSaving/DisableSaving removed - handled by new system
             }
         }
         
         
-        public DSGraphView(DSEditorWindow editorWindow)
+        public DSGraphView(EditorWindow editorWindow)
         {
             _editorWindow = editorWindow;
             
@@ -103,10 +117,10 @@ namespace Soulpace.Dialogues.Editor.Elements
             this.AddManipulator(new SelectionDragger());
             this.AddManipulator(new RectangleSelector());
 
-            this.AddManipulator(CreateNodeContextualMenu("Add Node (Single Choice)", DSDialogueType.SingleChoice));
-            this.AddManipulator(CreateNodeContextualMenu("Add Node (Multiple Choice)", DSDialogueType.MultipleChoice));
-            
-            this.AddManipulator(CreateGroupContextualMenu());
+            // Context menus disabled - using SearchWindow instead
+            // this.AddManipulator(CreateNodeContextualMenu("Add Node (Single Choice)", DSDialogueType.SingleChoice));
+            // this.AddManipulator(CreateNodeContextualMenu("Add Node (Multiple Choice)", DSDialogueType.MultipleChoice));
+            // this.AddManipulator(CreateGroupContextualMenu());
         }
 
         private IManipulator CreateNodeContextualMenu(string actionTitle, DSDialogueType dialogueType)
@@ -138,9 +152,15 @@ namespace Soulpace.Dialogues.Editor.Elements
         public DSNode CreateNode(string nodeName, DSDialogueType dialogueType, Vector2 mousePosition,
             bool shouldDraw = true)
         {
-            Type nodeType = Type.GetType($"Soulpace.Dialogues.Elements.DS{dialogueType}Node");
+            // Use the correct namespace and get type from current assembly
+            string typeName = $"Soulpace.Dialogues.Editor.Elements.DS{dialogueType}Node";
+            Type nodeType = typeof(DSNode).Assembly.GetType(typeName);
 
-            Debug.Assert(nodeType != null, nameof(nodeType) + " != null");
+            if (nodeType == null)
+            {
+                Debug.LogError($"Could not find node type: {typeName}");
+                return null;
+            }
             
             DSNode node = (DSNode)Activator.CreateInstance(nodeType);
             
@@ -152,6 +172,9 @@ namespace Soulpace.Dialogues.Editor.Elements
             }
 
             AddUngroupedNode(node);
+            
+            // Notify that graph was modified
+            NotifyGraphModified();
             
             return node;
         }
@@ -172,6 +195,9 @@ namespace Soulpace.Dialogues.Editor.Elements
                 
                 group.AddElement(node);
             }
+            
+            // Notify that graph was modified
+            NotifyGraphModified();
             
             return group;
         }
@@ -226,6 +252,9 @@ namespace Soulpace.Dialogues.Editor.Elements
                         }
                     }
                 }
+                
+                // Notify that graph was modified
+                NotifyGraphModified();
             };
         }
 
@@ -293,6 +322,8 @@ namespace Soulpace.Dialogues.Editor.Elements
         {
             graphViewChanged = (changes) =>
             {
+                bool modified = false;
+                
                 if (changes.edgesToCreate != null)
                 {
                     foreach (var edge in changes.edgesToCreate)
@@ -303,6 +334,7 @@ namespace Soulpace.Dialogues.Editor.Elements
 
                         choiceData.NodeID = nextNode.ID;
                     }
+                    modified = changes.edgesToCreate.Count > 0;
                 }
 
                 if (changes.elementsToRemove != null)
@@ -316,6 +348,13 @@ namespace Soulpace.Dialogues.Editor.Elements
 
                         choiceData.NodeID = "";
                     }
+                    modified = modified || changes.elementsToRemove.Count > 0;
+                }
+
+                // Notify that graph was modified
+                if (modified)
+                {
+                    NotifyGraphModified();
                 }
 
                 return changes;

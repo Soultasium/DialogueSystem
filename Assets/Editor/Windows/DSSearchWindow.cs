@@ -6,7 +6,6 @@ using UnityEngine;
 
 namespace Soulpace.Dialogues.Editor.Windows
 {
-    
     public class DSSearchWindow : ScriptableObject, ISearchWindowProvider
     {
         private DSGraphView _graphView;
@@ -56,26 +55,22 @@ namespace Soulpace.Dialogues.Editor.Windows
             switch (searchTreeEntry.userData)
             {
                 case DSDialogueType.SingleChoice:
-                    DSSingleChoiceNode singleChoiceNode =
-                        (DSSingleChoiceNode)_graphView.CreateNode("DialogueName", DSDialogueType.SingleChoice,
-                            localMousePosition);
-                    
-                    _graphView.AddElement(singleChoiceNode);
-                    
+                {
+                    DSNode node = _graphView.CreateNode("DialogueName", DSDialogueType.SingleChoice, localMousePosition);
+                    _graphView.AddElement(node);
                     return true;
+                }
                 
                 case DSDialogueType.MultipleChoice:
-                    DSMultipleChoiceNode multipleChoiceNode =
-                        (DSMultipleChoiceNode)_graphView.CreateNode("DialogueName", DSDialogueType.MultipleChoice,
-                            localMousePosition);
-                    
-                    _graphView.AddElement(multipleChoiceNode);
+                {
+                    DSNode node = _graphView.CreateNode("DialogueName", DSDialogueType.MultipleChoice, localMousePosition);
+                    _graphView.AddElement(node);
                     return true;
+                }
 
                 case Group _:
                 {
                     _graphView.CreateGroup("DialogueGroup", localMousePosition);
-                    
                     return true;
                 }
                 

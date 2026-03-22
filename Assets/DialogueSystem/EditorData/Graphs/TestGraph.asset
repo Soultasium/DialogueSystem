@@ -1,0 +1,50 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 45133521cf2aa8a4daf3b088d1d825dd, type: 3}
+  m_Name: TestGraph
+  m_EditorClassIdentifier: Assembly-CSharp-Editor::Soulpace.Dialogues.Editor.Data.Save.DSDialogueGraphData
+  _graphId: faa0bbf3-6018-44d4-9b4b-529ed8b9a8d4
+  _graphName: TestGraph
+  _lastModifiedTimestamp: 1770469807
+  _version: 1
+  _nodes:
+  - _id: 882d8644-18e2-4b87-9951-00d86763e81c
+    _name: DialogueName
+    _text: Dialogue text
+    _dialogueType: 1
+    _position: {x: 551, y: 141}
+    _groupId: 
+    _choices:
+    - _id: 204909ea-7c9c-46a9-ae5b-97410510cd4a
+      _text: New Choice
+      _portIndex: 0
+    _onStartEvents: []
+    _onEndEvents: []
+  - _id: c7cfe217-e371-4eb1-b1b4-240fe4b88a1d
+    _name: DialogueName
+    _text: Dialogue text
+    _dialogueType: 0
+    _position: {x: 211, y: 117}
+    _groupId: 
+    _choices:
+    - _id: bbd5a9dd-85ab-4c9b-9f65-2d95201506bd
+      _text: Next Dialogue
+      _portIndex: 0
+    _onStartEvents: []
+    _onEndEvents: []
+  _groups: []
+  _connections:
+  - _id: 56c65f75-ef39-4e3f-af11-bb7e8d059edb
+    _sourceNodeId: c7cfe217-e371-4eb1-b1b4-240fe4b88a1d
+    _sourcePortIndex: 0
+    _targetNodeId: 882d8644-18e2-4b87-9951-00d86763e81c
+    _targetPortIndex: 0

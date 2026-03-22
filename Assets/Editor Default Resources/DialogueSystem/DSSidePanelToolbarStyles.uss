@@ -30,7 +30,7 @@ Button:hover
 Button:active
 {
     background-color: var(--ds-colors-window-dark-gray-3);
-    color: var(--ds-colors-window-yellow);
+    color: var(--ds-colors-window-yellow-1);
 }
 
 /* BUILT-IN */
@@ -42,7 +42,7 @@ Button:active
 
 TextField:focus > .unity-text-field-label
 {
-    color: var(--ds-colors-window-yellow);
+    color: var(--ds-colors-window-yellow-1);
 }
 
 .unity-text-field__input
@@ -59,10 +59,10 @@ TextField:focus > .unity-text-field-label
 
 .unity-text-field__input:focus
 {
-    color: var(--ds-colors-window-yellow);
+    color: var(--ds-colors-window-yellow-1);
 }
 
 .ds-toolbar__button__selected
 {
-    color: var(--ds-colors-window-yellow);
+    color: var(--ds-colors-window-yellow-1);
 }

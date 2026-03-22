@@ -1,217 +1,822 @@
-using System.IO;
+using Soulpace.Dialogues.Editor.Data.Config;
+using Soulpace.Dialogues.Editor.Data.Save;
 using Soulpace.Dialogues.Editor.Elements;
 using Soulpace.Dialogues.Editor.UI.Toolbar;
-using Soulpace.Dialogues.Editor.Utilities.Extensions;
 using Soulpace.Dialogues.Editor.Utilities.IO;
 using Soulpace.Dialogues.Editor.Utilities.Styling;
-using Soulpace.Dialogues.Editor.Utilities.Text;
-using Soulpace.Dialogues.ScriptableObjects;
+using Soulpace.Dialogues.Editor.Utilities.UndoRedo;
 using UnityEditor;
-using UnityEditor.UIElements;
 using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace Soulpace.Dialogues.Editor.Windows
 {
-    using Utilities;
-    
+    /// <summary>
+    /// Main editor window for the Dialogue System.
+    /// Integrates the graph view, side toolbar, session management, and undo system.
+    /// Supports multiple instances for working on multiple graphs simultaneously.
+    /// </summary>
     public class DSEditorWindow : EditorWindow
     {
-        private const string DefaultFileName = "DialoguesFileName";
-        
-        private static TextField s_fileNameTextField;
+        private const string WINDOW_TITLE = "Dialogue Graph";
+        private const string DEFAULT_GRAPH_NAME = "NewDialogueGraph";
 
-        private DSGraphConfig _config;
+        // Serialized state for domain reload persistence
+        [SerializeField] private string _persistedGraphPath;
+        [SerializeField] private string _persistedGraphName;
+        [SerializeField] private bool _persistedIsNewGraph;
+        [SerializeField] private bool _persistedHasGraph;
+
+        // Core systems
+        private DSEditorConfig _config;
+        private DSGraphSession _session;
+        private DSGraphRepository _repository;
+        private DSGraphViewBridge _bridge;
+        private UndoBus _undoBus;
+
+        // UI elements
         private VisualElement _mainContainer;
         private VisualElement _contentContainer;
         private DSGraphView _graphView;
-        private Button _saveButton;
-        private Button _miniMapButton;
+        private DSSideToolbar _sideToolbar;
+        private VisualElement _noGraphOverlay;
+
+        // Auto-save tracking
+        private double _lastUpdateTime;
         
+        // Track if we're in the process of closing
+        private bool _isClosing;
         
-        [MenuItem("Dialogue System/Dialogue Graph")]
+
+        [MenuItem("Dialogue System/Dialogue Graph", false, 0)]
         public static void OpenWindow()
         {
-            GetWindow<DSEditorWindow>("Dialogue Graph");
+            // Create a new instance each time to support multiple windows
+            var window = CreateWindow<DSEditorWindow>();
+            window.titleContent = new GUIContent(WINDOW_TITLE);
+            window.minSize = new Vector2(800, 600);
+            window.Show();
+        }
+
+        /// <summary>
+        /// Open a new window with a specific graph loaded
+        /// </summary>
+        public static DSEditorWindow OpenWindowWithGraph(string graphPath)
+        {
+            var window = CreateWindow<DSEditorWindow>();
+            window.titleContent = new GUIContent(WINDOW_TITLE);
+            window.minSize = new Vector2(800, 600);
+            window.Show();
+            
+            // Load the graph after the window is shown
+            if (!string.IsNullOrEmpty(graphPath))
+            {
+                // Delay load to ensure window is fully initialized
+                EditorApplication.delayCall += () => window.LoadGraphFromPath(graphPath);
+            }
+            
+            return window;
         }
 
         private void OnEnable()
         {
-            GetGraphConfig();
-            AddMainContainer();
+            rootVisualElement.Clear();
+            
+            InitializeSystems();
+            BuildUI();
+            
+            EditorApplication.update += OnEditorUpdate;
+            EditorApplication.wantsToQuit += OnWantsToQuit;
+            
+            // Check if this is a domain reload with persisted state
+            if (_persistedHasGraph)
+            {
+                RestorePersistedState();
+            }
+            else
+            {
+                // Check for recovery data (only restore if found, don't auto-create)
+                CheckForRecovery();
+            }
         }
 
-        private void AddMainContainer()
+        /// <summary>
+        /// Restore state after domain reload
+        /// </summary>
+        private void RestorePersistedState()
         {
-            _mainContainer = new VisualElement();
-            _mainContainer.style.flexDirection = FlexDirection.Row;
-            _mainContainer.style.flexGrow = 1;
-            _mainContainer.StretchToParentSize();
+            if (!string.IsNullOrEmpty(_persistedGraphPath) && !_persistedIsNewGraph)
+            {
+                // Load existing saved graph
+                if (_session.LoadGraph(_persistedGraphPath))
+                {
+                    _sideToolbar.SetActiveGraph(_persistedGraphPath);
+                }
+                else
+                {
+                    // Graph file no longer exists, show empty state
+                    ClearPersistedState();
+                    ShowNoGraphOverlay(true);
+                    UpdateWindowTitle();
+                }
+            }
+            else if (_persistedIsNewGraph && !string.IsNullOrEmpty(_persistedGraphName))
+            {
+                // Restore unsaved new graph from temp data
+                if (DSGraphSession.HasTempDataToRecover(_config))
+                {
+                    var (tempGraph, metadata) = DSGraphSession.GetTempRecoveryData(_config);
+                    if (tempGraph != null)
+                    {
+                        _session.LoadFromTempData(tempGraph, metadata);
+                        _sideToolbar.SetCurrentUnsavedGraph(_session.CurrentGraphName, _session.IsDirty);
+                        _sideToolbar.UpdateDisplayedGraphName(_session.CurrentGraphName, _session.IsDirty);
+                    }
+                    else
+                    {
+                        ClearPersistedState();
+                        ShowNoGraphOverlay(true);
+                        UpdateWindowTitle();
+                    }
+                }
+                else
+                {
+                    // No temp data, create new graph with persisted name
+                    _session.CreateNewGraph(_persistedGraphName);
+                    _sideToolbar.SetCurrentUnsavedGraph(_persistedGraphName, _session.IsDirty);
+                }
+            }
+            else
+            {
+                ClearPersistedState();
+                ShowNoGraphOverlay(true);
+                UpdateWindowTitle();
+            }
+        }
+
+        /// <summary>
+        /// Persist current state for domain reload
+        /// </summary>
+        private void PersistCurrentState()
+        {
+            if (_session != null && _session.HasGraph)
+            {
+                _persistedGraphPath = _session.CurrentGraphPath;
+                _persistedGraphName = _session.CurrentGraphName;
+                _persistedIsNewGraph = _session.IsNewGraph;
+                _persistedHasGraph = true;
+                
+                // Also save to temp for content recovery
+                if (_session.IsDirty)
+                {
+                    _bridge?.SaveViewToGraph();
+                    _session.SaveToTemp();
+                }
+            }
+            else
+            {
+                ClearPersistedState();
+            }
+        }
+
+        private void ClearPersistedState()
+        {
+            _persistedGraphPath = null;
+            _persistedGraphName = null;
+            _persistedIsNewGraph = false;
+            _persistedHasGraph = false;
+        }
+
+        private void OnDisable()
+        {
+            // Persist state for domain reload
+            PersistCurrentState();
             
-            _contentContainer = new VisualElement();
-            _contentContainer.style.flexDirection = FlexDirection.Column;
-            _contentContainer.style.flexGrow = 1;
+            EditorApplication.update -= OnEditorUpdate;
+            EditorApplication.wantsToQuit -= OnWantsToQuit;
             
-            //AddToolbar();
-            AddSideBar();
-            AddGraphView();
+            // Unsubscribe from graph modifications
+            if (_graphView != null)
+            {
+                _graphView.OnGraphModified -= OnGraphViewModified;
+            }
             
-            var leftPanel = new VisualElement
+            // Dispose undo bus
+            _undoBus?.Dispose();
+            _undoBus = null;
+            
+            // Save to temp on window close if dirty (unless we're quitting and user chose not to save)
+            if (!_isClosing)
+            {
+                _session?.Dispose();
+            }
+        }
+
+        private void OnDestroy()
+        {
+            // Additional cleanup if needed
+            if (_graphView != null)
+            {
+                _graphView.OnGraphModified -= OnGraphViewModified;
+            }
+            
+            _undoBus?.Dispose();
+            _undoBus = null;
+            
+            _session?.Dispose();
+        }
+
+        /// <summary>
+        /// Called when Unity wants to quit. Return false to cancel quit.
+        /// </summary>
+        private bool OnWantsToQuit()
+        {
+            if (_session == null || !_session.IsDirty)
+                return true;
+
+            // Sync view to data before checking
+            _bridge?.SaveViewToGraph();
+
+            int option = EditorUtility.DisplayDialogComplex(
+                "Unsaved Changes",
+                $"The graph '{_session.CurrentGraphName}' has unsaved changes.\n\nDo you want to save before quitting?",
+                "Save",
+                "Cancel",
+                "Don't Save");
+
+            switch (option)
+            {
+                case 0: // Save
+                    OnSaveRequested();
+                    _isClosing = true;
+                    return true;
+                case 1: // Cancel - don't quit
+                    return false;
+                case 2: // Don't Save - quit without saving
+                    _session.DeleteTempFiles();
+                    _isClosing = true;
+                    return true;
+                default:
+                    return false;
+            }
+        }
+
+        /// <summary>
+        /// Override to add unsaved changes check when closing the window
+        /// </summary>
+        public override void SaveChanges()
+        {
+            if (_session != null && _session.IsDirty)
+            {
+                _bridge?.SaveViewToGraph();
+                _session.Save();
+            }
+            base.SaveChanges();
+        }
+
+        /// <summary>
+        /// Unity calls this to check if window has unsaved changes
+        /// </summary>
+        public bool HasUnsavedChanges()
+        {
+            return _session?.IsDirty ?? false;
+        }
+
+        private void InitializeSystems()
+        {
+            _config = DSEditorConfigProvider.GetConfig();
+            _repository = new DSGraphRepository(_config);
+            _session = new DSGraphSession(_config);
+            
+            // Subscribe to session events
+            _session.OnDirtyStateChanged += OnDirtyStateChanged;
+            _session.OnGraphLoaded += OnGraphLoaded;
+            _session.OnGraphSaved += OnGraphSaved;
+            _session.OnAutoSaved += OnAutoSaved;
+        }
+
+        private void BuildUI()
+        {
+            // Main container
+            _mainContainer = new VisualElement
             {
                 style =
                 {
-                    width = 200,
-                    backgroundColor = new Color(0.25f, 0.25f, 0.25f),
-                    flexShrink = 0
+                    flexDirection = FlexDirection.Row,
+                    flexGrow = 1
                 }
             };
-            leftPanel.Add(new Label("Sidebar"));
-            
+            _mainContainer.StretchToParentSize();
+
+            // Content container (holds graph view)
+            _contentContainer = new VisualElement
+            {
+                style =
+                {
+                    flexDirection = FlexDirection.Column,
+                    flexGrow = 1
+                }
+            };
+
+            // Create graph view
+            CreateGraphView();
+
+            // Create side toolbar
+            CreateSideToolbar();
+
+            // Add elements
             _mainContainer.Add(_sideToolbar);
             _mainContainer.Add(_contentContainer);
             rootVisualElement.Add(_mainContainer);
-            
-            AddStyles();
+
+            // Add styles
+            rootVisualElement.AddStyleSheets("DialogueSystem/DSVariables.uss");
         }
 
-        private void GetGraphConfig()
-        {
-            _config = DSIOUtility.GetOrCreateGraphConfigAsset();
-        }
-
-        #region Elements Addition
-
-        private void AddGraphView()
+        private void CreateGraphView()
         {
             _graphView = new DSGraphView(this);
             _graphView.style.flexGrow = 1;
-            //_graphView.StretchToParentSize();
             
             _contentContainer.Add(_graphView);
+
+            // Create bridge for data sync
+            _bridge = new DSGraphViewBridge(_graphView);
+            
+            // Subscribe to graph modifications - save state for undo support
+            _graphView.OnGraphModified += OnGraphViewModified;
+            
+            // Create "no graph" overlay
+            CreateNoGraphOverlay();
         }
 
-        private void AddToolbar()
+        /// <summary>
+        /// Called when the visual graph is modified. Saves state for undo support.
+        /// </summary>
+        private void OnGraphViewModified()
         {
-            Toolbar toolbar = new Toolbar();
+            if (_session == null || !_session.HasGraph)
+                return;
             
-            s_fileNameTextField = DSElementUtilities.CreateTextField(DefaultFileName, "File Name:",
-                callback =>
-                {
-                    s_fileNameTextField.value = callback.newValue.RemoveWhitespaces().RemoveSpecialCharacters();
-                });
+            // Save the current view state to data (records undo)
+            _bridge?.SaveViewToGraph();
             
-            _saveButton = DSElementUtilities.CreateButton("Save", () => Save());
-            Button loadButton = DSElementUtilities.CreateButton("Load", () => Load());
-
-            Button clearButton = DSElementUtilities.CreateButton("Clear", () => Clear());
-            Button resetButton = DSElementUtilities.CreateButton("Reset", () => ResetGraph());
-            _miniMapButton = DSElementUtilities.CreateButton("MiniMap", () => ToggleMiniMap());
-            
-            toolbar.Add(s_fileNameTextField);
-            toolbar.Add(_saveButton);
-            toolbar.Add(loadButton);
-            toolbar.Add(clearButton);
-            toolbar.Add(resetButton);
-            toolbar.Add(_miniMapButton);
-            
-            toolbar.AddStyleSheets("DialogueSystem/DSToolbarStyles.uss");
-            
-            _contentContainer.Add(toolbar);
+            // Mark the session as dirty
+            _session.MarkDirty();
         }
 
-        private DSSideToolbar _sideToolbar;
-        private void AddSideBar()
+        private void CreateNoGraphOverlay()
         {
-            _sideToolbar = new DSSideToolbar(_mainContainer, _config);
-
-            //_sideToolbar.style.flexShrink = 0;
-        }
-
-        private void AddStyles()
-        {
-            rootVisualElement.AddStyleSheets("DialogueSystem/DSVariables.uss");
-        }
-        
-        #endregion
-
-        #region ToolbarActions
-
-        private void Save()
-        {
-            if (string.IsNullOrEmpty(s_fileNameTextField.value))
+            _noGraphOverlay = new VisualElement();
+            _noGraphOverlay.style.position = Position.Absolute;
+            _noGraphOverlay.style.top = 0;
+            _noGraphOverlay.style.left = 0;
+            _noGraphOverlay.style.right = 0;
+            _noGraphOverlay.style.bottom = 0;
+            _noGraphOverlay.style.backgroundColor = new Color(0.15f, 0.15f, 0.15f, 0.95f);
+            _noGraphOverlay.style.alignItems = Align.Center;
+            _noGraphOverlay.style.justifyContent = Justify.Center;
+            _noGraphOverlay.pickingMode = PickingMode.Position; // Block interactions underneath
+            
+            // Container for overlay content
+            var overlayContent = new VisualElement();
+            overlayContent.style.alignItems = Align.Center;
+            overlayContent.style.paddingTop = 20;
+            overlayContent.style.paddingBottom = 20;
+            overlayContent.style.paddingLeft = 40;
+            overlayContent.style.paddingRight = 40;
+            overlayContent.style.backgroundColor = new Color(0.2f, 0.2f, 0.2f, 1f);
+            overlayContent.style.borderTopLeftRadius = 8;
+            overlayContent.style.borderTopRightRadius = 8;
+            overlayContent.style.borderBottomLeftRadius = 8;
+            overlayContent.style.borderBottomRightRadius = 8;
+            
+            // Title
+            var title = new Label("No Graph Loaded");
+            title.style.fontSize = 18;
+            title.style.color = new Color(0.8f, 0.8f, 0.8f, 1f);
+            title.style.marginBottom = 8;
+            title.style.unityFontStyleAndWeight = FontStyle.Bold;
+            overlayContent.Add(title);
+            
+            // Subtitle
+            var subtitle = new Label("Create a new graph or select one from the sidebar");
+            subtitle.style.fontSize = 12;
+            subtitle.style.color = new Color(0.6f, 0.6f, 0.6f, 1f);
+            subtitle.style.marginBottom = 16;
+            overlayContent.Add(subtitle);
+            
+            // Create new graph button
+            var createButton = new Button(OnNewGraphRequested)
             {
-                EditorUtility.DisplayDialog(
-                    "Invalid file name.",
-                    "Please ensure the file name you've typed is valid.",
-                    "Aye sir!");
+                text = "+ Create New Graph"
+            };
+            createButton.style.height = 32;
+            createButton.style.paddingLeft = 20;
+            createButton.style.paddingRight = 20;
+            createButton.style.fontSize = 14;
+            createButton.style.backgroundColor = new Color(0.2f, 0.4f, 0.6f, 1f);
+            createButton.style.borderTopLeftRadius = 4;
+            createButton.style.borderTopRightRadius = 4;
+            createButton.style.borderBottomLeftRadius = 4;
+            createButton.style.borderBottomRightRadius = 4;
+            overlayContent.Add(createButton);
+            
+            _noGraphOverlay.Add(overlayContent);
+            _contentContainer.Add(_noGraphOverlay);
+            
+            // Start with overlay visible (no graph loaded)
+            ShowNoGraphOverlay(true);
+        }
 
+        private void ShowNoGraphOverlay(bool show)
+        {
+            if (_noGraphOverlay != null)
+            {
+                _noGraphOverlay.style.display = show ? DisplayStyle.Flex : DisplayStyle.None;
+            }
+        }
+
+        private void CreateSideToolbar()
+        {
+            _sideToolbar = new DSSideToolbar(
+                _config,
+                _repository,
+                onGraphSelected: OnGraphSelectedFromToolbar,
+                onNewGraphRequested: OnNewGraphRequested,
+                isDirtyFunc: () => _session?.IsDirty ?? false,
+                getCurrentGraphPathFunc: () => _session?.CurrentGraphPath,
+                getCurrentGraphNameFunc: () => _session?.CurrentGraphName);
+
+            _sideToolbar.OnSaveRequested += OnSaveRequested;
+            _sideToolbar.OnSaveAsRequested += OnSaveAsRequested;
+            _sideToolbar.OnRenameRequested += OnRenameRequested;
+        }
+
+        /// <summary>
+        /// Check for recovery data - only restore if found, don't auto-create new graph
+        /// </summary>
+        private void CheckForRecovery()
+        {
+            if (!DSGraphSession.HasTempDataToRecover(_config))
+            {
+                // No recovery data - start with empty state (no graph loaded)
+                ShowNoGraphOverlay(true);
+                UpdateWindowTitle();
                 return;
             }
+
+            var (tempGraph, metadata) = DSGraphSession.GetTempRecoveryData(_config);
             
-            DSIOUtility.Initialize(_graphView, s_fileNameTextField.value);
-            DSIOUtility.Save();
+            if (tempGraph == null)
+            {
+                // Recovery data is corrupt, delete it and start empty
+                _session.DeleteTempFiles();
+                ShowNoGraphOverlay(true);
+                UpdateWindowTitle();
+                return;
+            }
+
+            // Ask user if they want to recover
+            bool recover = EditorUtility.DisplayDialog(
+                "Recover Unsaved Work",
+                $"Found unsaved work: '{metadata?.OriginalGraphName ?? "Unknown"}'\n\nWould you like to recover it?",
+                "Recover",
+                "Discard");
+
+            if (recover)
+            {
+                // Load the recovered data (OnGraphLoaded will hide overlay)
+                _session.LoadFromTempData(tempGraph, metadata);
+                
+                // If the recovered graph was associated with a saved file, highlight it
+                if (metadata != null && !string.IsNullOrEmpty(metadata.OriginalGraphPath) && !metadata.WasNewGraph)
+                {
+                    _sideToolbar.SetActiveGraph(metadata.OriginalGraphPath);
+                }
+                else
+                {
+                    // It was an unsaved new graph - show it in the list
+                    _sideToolbar.SetCurrentUnsavedGraph(_session.CurrentGraphName, _session.IsDirty);
+                }
+                
+                _sideToolbar.UpdateDisplayedGraphName(_session.CurrentGraphName, _session.IsDirty);
+            }
+            else
+            {
+                // User chose to discard - delete temp files and show overlay
+                _session.DeleteTempFiles();
+                ShowNoGraphOverlay(true);
+                UpdateWindowTitle();
+            }
         }
 
-        private void Load()
+        /// <summary>
+        /// Load a graph from path (public API for external use)
+        /// </summary>
+        public void LoadGraphFromPath(string graphPath)
         {
-            string filePath =
-                EditorUtility.OpenFilePanel("Dialogue Graph", "Assets/Editor/DialogueSystem/Graphs", "asset");
+            if (string.IsNullOrEmpty(graphPath))
+                return;
+            
+            // Check for unsaved changes before switching
+            if (_session?.IsDirty == true)
+            {
+                if (!ShowUnsavedChangesDialog())
+                    return;
+            }
+                
+            if (_session.LoadGraph(graphPath))
+            {
+                _sideToolbar.SetActiveGraph(graphPath);
+            }
+        }
 
-            if (string.IsNullOrEmpty(filePath))
+        #region Event Handlers
+
+        private void OnGraphSelectedFromToolbar(string graphPath)
+        {
+            // Check for unsaved changes before switching
+            if (_session?.IsDirty == true)
+            {
+                if (!ShowUnsavedChangesDialog())
+                    return;
+            }
+            
+            if (_session.LoadGraph(graphPath))
+            {
+                _sideToolbar.SetActiveGraph(graphPath);
+            }
+        }
+
+        private void OnNewGraphRequested()
+        {
+            // Check for unsaved changes before creating new
+            if (_session?.IsDirty == true)
+            {
+                if (!ShowUnsavedChangesDialog())
+                    return;
+            }
+            
+            string uniqueName = _repository.GetUniqueGraphName(DEFAULT_GRAPH_NAME);
+            _session.CreateNewGraph(uniqueName);
+            
+            // Show the new unsaved graph in the sidebar
+            _sideToolbar.SetCurrentUnsavedGraph(uniqueName, _session.IsDirty);
+        }
+
+        private void OnSaveRequested()
+        {
+            if (_session == null || !_session.HasGraph)
+                return;
+                
+            // Sync view to data before saving
+            _bridge?.SaveViewToGraph();
+            
+            if (_session.Save())
+            {
+                _sideToolbar.RefreshGraphList();
+                _sideToolbar.SetActiveGraph(_session.CurrentGraphPath);
+            }
+        }
+
+        private void OnSaveAsRequested()
+        {
+            if (_session == null || !_session.HasGraph)
+                return;
+                
+            _bridge?.SaveViewToGraph();
+            if (_session.SaveAs())
+            {
+                _sideToolbar.RefreshGraphList();
+                _sideToolbar.SetActiveGraph(_session.CurrentGraphPath);
+            }
+        }
+
+        private void OnRenameRequested(string newName)
+        {
+            if (_session == null || !_session.HasGraph || string.IsNullOrWhiteSpace(newName))
                 return;
 
-            Clear();
+            // Sanitize the name
+            newName = _repository.SanitizeGraphName(newName);
             
-            DSIOUtility.Initialize(_graphView, Path.GetFileNameWithoutExtension(filePath));
-            DSIOUtility.Load();
+            // Get unique name if needed (excluding current graph's path)
+            string currentPath = _session.CurrentGraphPath;
+            string uniqueName = _repository.GetUniqueGraphName(newName, currentPath);
+            
+            // Update the session's graph name
+            _session.RenameGraph(uniqueName);
+            
+            // Update UI
+            _sideToolbar.UpdateDisplayedGraphName(uniqueName, _session.IsDirty);
+            UpdateWindowTitle();
+            
+            // If the graph is already saved, we need to refresh the list
+            if (!_session.IsNewGraph)
+            {
+                _sideToolbar.RefreshGraphList();
+                _sideToolbar.SetActiveGraph(_session.CurrentGraphPath);
+            }
+            else
+            {
+                // Update the unsaved graph item in the list
+                _sideToolbar.SetCurrentUnsavedGraph(uniqueName, _session.IsDirty);
+            }
         }
 
-        private bool Clear()
+        private void OnDirtyStateChanged(bool isDirty)
         {
-            if (!EditorUtility.DisplayDialog(
-                    "Clear graph",
-                    "Are you sure you want to clear the graph of all its elements?",
-                    "Aye sir!",
-                    "Cancel"))
-                return false;
+            UpdateWindowTitle();
             
-            _graphView.ClearGraph();
+            if (_session?.HasGraph == true)
+            {
+                _sideToolbar?.UpdateDisplayedGraphName(_session.CurrentGraphName, isDirty);
+            }
             
-            return true;
+            // Update the hasUnsavedChanges state for Unity's window management
+            hasUnsavedChanges = isDirty;
         }
 
-        private void ResetGraph()
+        private void OnGraphLoaded(DSDialogueGraphData graphData)
         {
-            if(!Clear())
+            // Hide the overlay - we now have a graph
+            ShowNoGraphOverlay(false);
+            
+            // Dispose old undo bus and create new one for this graph
+            _undoBus?.Dispose();
+            _undoBus = new UndoBus();
+            _undoBus.Initialize(graphData);
+            _undoBus.OnUndoRedoPerformed += OnUndoRedoPerformed;
+            
+            // Initialize bridge with new data and undo bus
+            _bridge.Initialize(graphData, _undoBus);
+            _bridge.LoadGraphToView();
+            
+            // Persist state for domain reload
+            PersistCurrentState();
+            
+            UpdateWindowTitle();
+            _sideToolbar?.UpdateDisplayedGraphName(_session.CurrentGraphName, _session.IsDirty);
+        }
+
+        private void OnGraphSaved(string path)
+        {
+            // Clear undo history after save to prevent undoing past save point
+            _undoBus?.ClearHistory();
+            
+            // Persist state for domain reload
+            PersistCurrentState();
+            
+            UpdateWindowTitle();
+            _sideToolbar?.UpdateDisplayedGraphName(_session.CurrentGraphName, false);
+            
+            Debug.Log($"Graph saved to: {path}");
+        }
+
+        private void OnAutoSaved()
+        {
+            // Optional: Show brief notification
+            // Debug.Log("Auto-saved");
+        }
+
+        /// <summary>
+        /// Called when Unity's undo/redo is performed. Reloads the view from data.
+        /// </summary>
+        private void OnUndoRedoPerformed()
+        {
+            if (_session == null || !_session.HasGraph || _bridge == null || _graphView == null)
                 return;
             
-            UpdateFileName(DefaultFileName);
+            // Save view transform before reload
+            var viewPosition = _graphView.resolvedStyle.translate;
+            var viewScale = _graphView.resolvedStyle.scale;
+            
+            // Reload the visual graph from the (now reverted) data model
+            _bridge.LoadGraphToView();
+            
+            // Restore view transform to avoid jarring zoom/pan changes
+            _graphView.style.translate = viewPosition;
+            _graphView.style.scale = viewScale;
+            
+            // Mark as dirty since we just did undo/redo
+            _session.MarkDirty();
         }
 
-        private void ToggleMiniMap()
+        private void OnEditorUpdate()
         {
-            _graphView.ToggleMiniMap();
-            
-            _miniMapButton.ToggleInClassList("ds-toolbar__button__selected");
+            // Only auto-save if we have a graph
+            if (_session == null || !_session.HasGraph)
+                return;
+                
+            // Auto-save check
+            double currentTime = EditorApplication.timeSinceStartup;
+            if (currentTime - _lastUpdateTime >= 1.0) // Check every second
+            {
+                _lastUpdateTime = currentTime;
+                
+                // Sync view to data before auto-save
+                if (_session.IsDirty)
+                {
+                    _bridge?.SaveViewToGraph();
+                }
+                
+                _session.AutoSaveToTemp();
+            }
         }
 
         #endregion
 
-        #region Utility Methods
+        #region Keyboard Shortcuts
 
-        public static void UpdateFileName(string fileName)
+        private void OnGUI()
         {
-            s_fileNameTextField.value = fileName;
-        }
-        
-        public void EnableSaving()
-        {
-            _saveButton.SetEnabled(true);
+            HandleKeyboardShortcuts();
         }
 
-        public void DisableSaving()
+        private void HandleKeyboardShortcuts()
         {
-            _saveButton.SetEnabled(false);
+            Event e = Event.current;
+            
+            if (e.type != EventType.KeyDown)
+                return;
+
+            bool ctrl = e.control || e.command;
+
+            // Ctrl+S - Save
+            if (ctrl && e.keyCode == KeyCode.S && !e.shift)
+            {
+                OnSaveRequested();
+                e.Use();
+            }
+            // Ctrl+Shift+S - Save As
+            else if (ctrl && e.keyCode == KeyCode.S && e.shift)
+            {
+                OnSaveAsRequested();
+                e.Use();
+            }
+            // Ctrl+Z - Undo
+            else if (ctrl && e.keyCode == KeyCode.Z && !e.shift)
+            {
+                Undo.PerformUndo();
+                e.Use();
+            }
+            // Ctrl+Y or Ctrl+Shift+Z - Redo
+            else if ((ctrl && e.keyCode == KeyCode.Y) || (ctrl && e.keyCode == KeyCode.Z && e.shift))
+            {
+                Undo.PerformRedo();
+                e.Use();
+            }
+            // Ctrl+N - New Graph
+            else if (ctrl && e.keyCode == KeyCode.N)
+            {
+                OnNewGraphRequested();
+                e.Use();
+            }
+        }
+
+        private bool ShowUnsavedChangesDialog()
+        {
+            int option = EditorUtility.DisplayDialogComplex(
+                "Unsaved Changes",
+                "The current graph has unsaved changes. What would you like to do?",
+                "Save",
+                "Cancel",
+                "Don't Save");
+
+            switch (option)
+            {
+                case 0: // Save
+                    OnSaveRequested();
+                    return true;
+                case 1: // Cancel
+                    return false;
+                case 2: // Don't Save
+                    return true;
+                default:
+                    return false;
+            }
+        }
+
+        #endregion
+
+        #region Window Management
+
+        private void UpdateWindowTitle()
+        {
+            string title = WINDOW_TITLE;
+            
+            if (_session?.HasGraph == true)
+            {
+                title = $"{_session.CurrentGraphName} - {WINDOW_TITLE}";
+                
+                if (_session.IsDirty)
+                {
+                    title = $"*{title}";
+                }
+            }
+            
+            titleContent = new GUIContent(title);
         }
 
         #endregion

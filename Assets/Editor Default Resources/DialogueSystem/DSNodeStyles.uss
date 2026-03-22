@@ -109,7 +109,7 @@
 .ds-node__button:active
 {
     background-color: var(--ds-colors-window-dark-gray-3);
-    color: var(--ds-colors-window-yellow);
+    color: var(--ds-colors-window-yellow-1);
 }
 
 /* ELEMENTS */

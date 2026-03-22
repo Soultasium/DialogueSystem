@@ -73,7 +73,7 @@ Button:hover
 Button:active
 {
     background-color: var(--ds-colors-window-dark-gray-3);
-    color: var(--ds-colors-window-yellow);
+    color: var(--ds-colors-window-yellow-1);
 }
 
 .ds-toolbar__button
@@ -91,7 +91,7 @@ Button:active
 /* Active/Selected button state */
 .ds-toolbar__button.ds-toolbar__button--active
 {
-    border-color: var(--ds-colors-window-yellow);
+    border-color: var(--ds-colors-window-yellow-1);
     border-width: 3px;
     background-color: var(--ds-colors-window-dark-gray-3);
 }
@@ -107,7 +107,7 @@ Button:active
     position: absolute;
     top: 2px;
     right: 2px;
-    color: var(--ds-colors-window-yellow);
+    color: var(--ds-colors-window-yellow-1);
     font-size: 16px;
     -unity-text-align: middle-center;
 }
@@ -121,21 +121,23 @@ Button:active
     font-size: 30px;
 }
 
-.ds_toolbar__toggle-button
+.ds-toolbar__toggle-button
 {
     position: absolute;
-    top: var(--ds-metrics-window-pixels-1);
-    right: var(--ds-metrics-window-pixels-4);
-    width: var(--ds-metrics-window-pixels-30);
-    height: var(--ds-metrics-window-pixels-25);
+    right: 0;
+    top: 8px;
+    width: 28px;
+    min-width: 28px;
+    height: 28px;
     -unity-text-align: middle-center;
+    padding: 0;
 }
 
 /* Save button unsaved state */
 .ds-toolbar__save-button--unsaved
 {
     background-color: var(--ds-colors-window-brown-2);
-    border-color: var(--ds-colors-window-yellow);
+    border-color: var(--ds-colors-window-yellow-1);
     border-width: 2px;
 }
 
@@ -148,4 +150,232 @@ Button:active
 {
     margin-right: var(--ds-metrics-window-pixels-10);
     min-width: var(--ds-metrics-window-pixels-0);
+}
+
+.ds-side-toolbar__header
+{
+    flex-direction: row;
+    align-items: stretch;
+    padding: 8px;
+    min-height: 44px;
+    height: 44px;
+    position: relative;
+    background-color: var(--ds-colors-window-dark-gray-2);
+    border-bottom-width: 1px;
+    border-bottom-color: var(--ds-colors-window-dark-gray-1);
+}
+
+.ds-side-toolbar__header > Button
+{
+    height: 28px;
+    min-height: 28px;
+    margin-top: 0;
+    margin-bottom: 0;
+}
+
+.ds-side-toolbar__header-content
+{
+    flex-direction: row;
+    flex-grow: 1;
+    flex-shrink: 1;
+    overflow: hidden;
+    margin-right: 36px;
+    min-width: 0;
+    min-height: 29px;
+}
+
+.ds-toolbar__name-field
+{
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 40px;
+    height: 28px;
+    margin-right: 6px;
+    margin-top: 0;
+    margin-bottom: 0;
+}
+
+.ds-toolbar__name-field > .unity-base-text-field__input
+{
+    height: 28px;
+    min-height: 28px;
+    padding: 4px 8px;
+    margin: 0;
+    background-color: var(--ds-colors-window-dark-gray-3);
+    border-color: var(--ds-colors-window-dark-gray-1);
+    border-width: 1px;
+    border-radius: 3px;
+    -unity-text-align: middle-left;
+}
+
+.ds-toolbar__name-field:hover > .unity-base-text-field__input
+{
+    border-color: var(--ds-colors-window-dark-gray-5);
+}
+
+.ds-toolbar__name-field:focus > .unity-base-text-field__input
+{
+    border-color: #5588BB;
+}
+
+.ds-toolbar__save-button
+{
+    height: 28px;
+    min-height: 28px;
+    min-width: 0;
+    padding: 4px 12px;
+    margin-right: 4px;
+    margin-left: 0;
+    flex-shrink: 1;
+    flex-grow: 0;
+}
+
+.ds-toolbar__save-as-button
+{
+    height: 28px;
+    min-height: 28px;
+    min-width: 70px;
+    padding: 4px 12px;
+    margin-right: 0;
+    margin-left: 0;
+    flex-shrink: 0;
+    flex-grow: 0;
+}
+
+.ds-toolbar__save-button--dirty
+{
+    background-color: var(--ds-colors-window-brown-4);
+    border-color: var(--ds-colors-window-yellow-2);
+    border-width: 2px;
+}
+
+.ds-toolbar__save-button--dirty:hover
+{
+    background-color: var(--ds-colors-window-brown-3);
+}
+
+.ds-toolbar__content
+{
+    flex-grow: 1;
+    padding: 4px;
+}
+
+.ds-toolbar__new-button
+{
+    height: 30px;
+    margin-bottom: 8px;
+    font-size: 12px;
+    -unity-font-style: bold;
+}
+
+.ds-toolbar__graph-list
+{
+    flex-grow: 1;
+}
+
+.ds-toolbar__refresh-button
+{
+    height: 25px;
+    margin-top: 8px;
+}
+
+/* Graph list item */
+.ds-graph-list-item
+{
+    flex-direction: row;
+    margin-bottom: 2px;
+}
+
+.ds-graph-list-item__button
+{
+    flex-grow: 1;
+    height: 28px;
+    flex-direction: row;
+    justify-content: flex-start;
+    padding-left: 8px;
+    -unity-text-align: middle-left;
+}
+
+.ds-graph-list-item__name
+{
+    flex-grow: 1;
+    -unity-text-align: middle-left;
+}
+
+.ds-graph-list-item__dirty
+{
+    color: #FFD700;
+    font-size: 14px;
+    margin-left: 4px;
+    -unity-font-style: bold;
+}
+
+.ds-graph-list-item__legacy
+{
+    color: #888888;
+    font-size: 10px;
+    margin-left: 4px;
+}
+
+.ds-graph-list-item__delete
+{
+    width: 24px;
+    height: 28px;
+    margin-left: 2px;
+    color: #FF6666;
+    font-size: 14px;
+    -unity-font-style: bold;
+}
+
+.ds-graph-list-item__delete:hover
+{
+    background-color: #661111;
+    color: #FF8888;
+}
+
+/* Active graph item */
+.ds-graph-list-item--active .ds-graph-list-item__button
+{
+    background-color: #3A5F8A;
+    border-color: #5588BB;
+    border-width: 2px;
+}
+
+.ds-graph-list-item--active .ds-graph-list-item__button:hover
+{
+    background-color: #456A95;
+}
+
+/* Dirty graph item */
+.ds-graph-list-item--dirty .ds-graph-list-item__button
+{
+    background-color: var(--ds-colors-window-brown-4);
+}
+
+.ds-graph-list-item--dirty.ds-graph-list-item--active .ds-graph-list-item__button
+{
+    /*background-color: #5A5A00;*/
+    border-color: var(--ds-colors-window-yellow-2);
+}
+
+/* Unsaved (new) graph item */
+.ds-graph-list-item--unsaved .ds-graph-list-item__button
+{
+    background-color: #2A4A5A;
+    border-left-width: 3px;
+    border-left-color: #44AADD;
+}
+
+.ds-graph-list-item--unsaved.ds-graph-list-item--active .ds-graph-list-item__button
+{
+    background-color: #3A5A7A;
+    border-color: #66CCFF;
+}
+
+.ds-graph-list-item__unsaved-badge
+{
+    color: #66CCFF;
+    font-size: 10px;
+    margin-left: 4px;
+    -unity-font-style: italic;
 }
