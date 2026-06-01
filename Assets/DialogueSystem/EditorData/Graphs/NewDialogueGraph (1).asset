@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 45133521cf2aa8a4daf3b088d1d825dd, type: 3}
+  m_Name: NewDialogueGraph (1)
+  m_EditorClassIdentifier: Assembly-CSharp-Editor::Soulpace.Dialogues.Editor.Data.Save.DSDialogueGraphData
+  _graphId: edd94fb5-1c6d-4565-8fe7-10be77c33a25
+  _graphName: NewDialogueGraph (1)
+  _lastModifiedTimestamp: 1780334190
+  _version: 1
+  _nodes:
+  - _id: 5cbd2d20-3fc8-4c74-bd55-d862d3175351
+    _name: DialogueName
+    _text: 'shdlkahdlksahldhasklhdklashdkl salkdhaskldhklashdklashkldhaskl hldkashdlkashdkl
+      saklhdklashdkl h sdasdsgahdkashd ksguadkuasgdshjadkl '
+    _dialogueType: 0
+    _position: {x: 268, y: 185}
+    _groupId: 
+    _isTextExpanded: 1
+    _customSize: {x: 0, y: 0}
+    _choices:
+    - _id: f4ec12ff-2f7d-4416-ace5-af6d58c50e4e
+      _text: Next Dialogue
+      _portIndex: 0
+    _events: []
+  _groups: []
+  _connections: []

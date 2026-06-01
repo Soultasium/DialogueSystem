@@ -125,15 +125,15 @@ namespace Soulpace.Dialogues.Editor.Utilities.IO
                 }
 
                 // Convert events
-                foreach (var evt in node.OnStartEvents)
-                {
-                    runtimeNode.OnStartEvents.Add(ConvertEvent(evt));
-                }
-
-                foreach (var evt in node.OnEndEvents)
-                {
-                    runtimeNode.OnEndEvents.Add(ConvertEvent(evt));
-                }
+                // foreach (var evt in node.OnStartEvents)
+                // {
+                //     runtimeNode.OnStartEvents.Add(ConvertEvent(evt));
+                // }
+                //
+                // foreach (var evt in node.OnEndEvents)
+                // {
+                //     runtimeNode.OnEndEvents.Add(ConvertEvent(evt));
+                // }
 
                 runtime.Nodes.Add(runtimeNode);
             }

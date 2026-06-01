@@ -1,12 +1,19 @@
+/* =============================================================
+   DS VARIABLES  –  shared CSS custom properties
+   ============================================================= */
+
 :root
 {
+    /* --- Grid --- */
     --ds-colors-grid-light-gray-1: #2b2b2b;
     --ds-colors-grid-light-gray-2: rgba(51, 51, 51, 0.4);
     --ds-colors-grid-light-gray-3: rgba(51, 51, 51, 1);
     --ds-colors-grid-light-gray-4: rgb(80, 80, 80);
-    
+
+    /* --- Toolbar --- */
     --ds-colors-toolbar-light-gray-1: rgba(51, 51, 51, 0.8);
-    
+
+    /* --- Window chrome --- */
     --ds-colors-window-dark-gray-1: #1D1D1E;
     --ds-colors-window-dark-gray-2: #2B2D2F;
     --ds-colors-window-dark-gray-3: #212325;
@@ -22,8 +29,9 @@
     --ds-colors-window-brown-3: #A06800;
     --ds-colors-window-brown-4: #423700;
 
+    /* --- Metrics --- */
     --ds-metrics-grid-25: 25;
-    
+
     --ds-metrics-window-pixels-negative-12: -12px;
     --ds-metrics-window-pixels-negative-4: -4px;
     --ds-metrics-window-pixels-0: 0px;
@@ -45,4 +53,36 @@
     --ds-metrics-window-pixels-400: 400px;
     --ds-metrics-window-pixels-600: 600px;
     --ds-metrics-window-pixels-1000: 1000px;
+
+    /* =============================================================
+       NODE COLOURS  –  previously hardcoded inline in DSNode.cs
+       ============================================================= */
+
+    /* Text section background */
+    --ds-node-text-bg:       rgba(40, 40, 40, 1);
+    --ds-node-text-bg-hover: rgba(45, 45, 45, 1);
+
+    /* Events section background */
+    --ds-node-events-bg: rgba(50, 50, 50, 1);
+
+    /* Generic label tint inside nodes */
+    --ds-node-label-color: rgb(200, 200, 200);
+
+    /* Add-event (+) button */
+    --ds-node-event-add-color:       rgba(80, 130, 80, 1);
+    --ds-node-event-add-color-hover: rgba(100, 160, 100, 1);
+
+    /* OnStart event box */
+    --ds-node-event-start-color: rgba(60, 120, 60, 1);
+
+    /* OnEnd event box */
+    --ds-node-event-end-color: rgba(120, 60, 60, 1);
+
+    /* Custom event box */
+    --ds-node-event-custom-color:       rgba(80, 80, 110, 1);
+    --ds-node-event-custom-color-hover: rgba(90, 90, 130, 1);
+
+    /* Delete (×) button on custom events */
+    --ds-node-event-delete-color:       rgba(130, 60, 60, 1);
+    --ds-node-event-delete-color-hover: rgba(180, 70, 70, 1);
 }

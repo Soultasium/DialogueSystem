@@ -64,5 +64,16 @@ namespace Soulpace.Dialogues.Editor.Utilities.Extensions
 		    
 		    return textArea;
 	    }
+
+	    public static void ExecuteOnceOnLayout(this VisualElement el, Action action)
+	    {
+		    void Handler(GeometryChangedEvent evt)
+		    {
+			    el.UnregisterCallback<GeometryChangedEvent>(Handler);
+			    action();
+		    }
+
+		    el.RegisterCallback<GeometryChangedEvent>(Handler);
+	    }
     }
 }

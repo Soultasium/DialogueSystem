@@ -39,7 +39,7 @@ namespace Soulpace.Dialogues.Editor.Elements
         /// <summary>
         /// Fires the OnGraphModified event if not suppressed
         /// </summary>
-        private void NotifyGraphModified()
+        public void NotifyGraphModified()
         {
             if (!SuppressModificationEvents)
             {
@@ -79,6 +79,12 @@ namespace Soulpace.Dialogues.Editor.Elements
             
             AddStyles();
             AddMiniMapStyles();
+            
+            RegisterCallback<KeyDownEvent>(evt =>
+            {
+                if (evt.keyCode == KeyCode.T)
+                    CreateTestNode(GetLocalMousePosition(evt.originalMousePosition));
+            });
         }
 
         #region Overrides
@@ -176,6 +182,15 @@ namespace Soulpace.Dialogues.Editor.Elements
             // Notify that graph was modified
             NotifyGraphModified();
             
+            return node;
+        }
+        
+        public TestNode CreateTestNode(Vector2 mousePosition)
+        {
+            TestNode node = new TestNode();
+            node.Initialize(mousePosition);
+            node.Draw();
+            AddElement(node);
             return node;
         }
         

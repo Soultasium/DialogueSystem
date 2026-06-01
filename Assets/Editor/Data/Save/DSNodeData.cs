@@ -7,7 +7,7 @@ namespace Soulpace.Dialogues.Editor.Data.Save
 {
     /// <summary>
     /// Serializable data for a single dialogue node.
-    /// Contains all node properties including events.
+    /// Contains all node properties including choices and events.
     /// </summary>
     [Serializable]
     public class DSNodeData
@@ -18,10 +18,11 @@ namespace Soulpace.Dialogues.Editor.Data.Save
         [SerializeField] private DSDialogueType _dialogueType;
         [SerializeField] private Vector2 _position;
         [SerializeField] private string _groupId;
+        [SerializeField] private bool _isTextExpanded = true;
+        [SerializeField] private Vector2 _customSize = Vector2.zero;
         
         [SerializeField] private List<DSChoiceData> _choices = new List<DSChoiceData>();
-        [SerializeField] private List<DSDialogueEventData> _onStartEvents = new List<DSDialogueEventData>();
-        [SerializeField] private List<DSDialogueEventData> _onEndEvents = new List<DSDialogueEventData>();
+        [SerializeField] private List<DSEventData> _events = new List<DSEventData>();
 
         // Properties
         public string Id => _id;
@@ -30,10 +31,11 @@ namespace Soulpace.Dialogues.Editor.Data.Save
         public DSDialogueType DialogueType => _dialogueType;
         public Vector2 Position => _position;
         public string GroupId => _groupId;
+        public bool IsTextExpanded => _isTextExpanded;
+        public Vector2 CustomSize => _customSize;
         
         public IReadOnlyList<DSChoiceData> Choices => _choices;
-        public IReadOnlyList<DSDialogueEventData> OnStartEvents => _onStartEvents;
-        public IReadOnlyList<DSDialogueEventData> OnEndEvents => _onEndEvents;
+        public IReadOnlyList<DSEventData> Events => _events;
 
         /// <summary>
         /// Create a new node with default values
@@ -46,9 +48,9 @@ namespace Soulpace.Dialogues.Editor.Data.Save
             _dialogueType = DSDialogueType.SingleChoice;
             _position = Vector2.zero;
             _groupId = null;
+            _isTextExpanded = true;
             _choices = new List<DSChoiceData>();
-            _onStartEvents = new List<DSDialogueEventData>();
-            _onEndEvents = new List<DSDialogueEventData>();
+            _events = new List<DSEventData>();
         }
 
         /// <summary>
@@ -62,9 +64,9 @@ namespace Soulpace.Dialogues.Editor.Data.Save
             _dialogueType = dialogueType;
             _position = position;
             _groupId = null;
+            _isTextExpanded = true;
             _choices = new List<DSChoiceData>();
-            _onStartEvents = new List<DSDialogueEventData>();
-            _onEndEvents = new List<DSDialogueEventData>();
+            _events = new List<DSEventData>();
         }
 
         // Setters (for modification operations)
@@ -74,6 +76,8 @@ namespace Soulpace.Dialogues.Editor.Data.Save
         public void SetDialogueType(DSDialogueType type) => _dialogueType = type;
         public void SetPosition(Vector2 position) => _position = position;
         public void SetGroupId(string groupId) => _groupId = groupId;
+        public void SetTextExpanded(bool expanded) => _isTextExpanded = expanded;
+        public void SetCustomSize(Vector2 size) => _customSize = size;
 
         #region Choice Operations
 
@@ -96,14 +100,6 @@ namespace Soulpace.Dialogues.Editor.Data.Save
             _choices.RemoveAll(c => c.Id == choiceId);
         }
 
-        public void UpdateChoice(int index, DSChoiceData choice)
-        {
-            if (index >= 0 && index < _choices.Count && choice != null)
-            {
-                _choices[index] = choice;
-            }
-        }
-
         public void ClearChoices()
         {
             _choices.Clear();
@@ -118,36 +114,33 @@ namespace Soulpace.Dialogues.Editor.Data.Save
 
         #region Event Operations
 
-        public void AddOnStartEvent(DSDialogueEventData eventData)
+        public void AddEvent(DSEventData eventData)
         {
             if (eventData == null) throw new ArgumentNullException(nameof(eventData));
-            _onStartEvents.Add(eventData);
+            _events.Add(eventData);
         }
 
-        public void RemoveOnStartEvent(string eventId)
+        public void RemoveEvent(int index)
         {
-            _onStartEvents.RemoveAll(e => e.Id == eventId);
+            if (index >= 0 && index < _events.Count)
+            {
+                _events.RemoveAt(index);
+            }
         }
 
-        public void ClearOnStartEvents()
+        public void RemoveEvent(string eventId)
         {
-            _onStartEvents.Clear();
+            _events.RemoveAll(e => e.Id == eventId);
         }
 
-        public void AddOnEndEvent(DSDialogueEventData eventData)
+        public void ClearEvents()
         {
-            if (eventData == null) throw new ArgumentNullException(nameof(eventData));
-            _onEndEvents.Add(eventData);
+            _events.Clear();
         }
 
-        public void RemoveOnEndEvent(string eventId)
+        public void SetEvents(List<DSEventData> events)
         {
-            _onEndEvents.RemoveAll(e => e.Id == eventId);
-        }
-
-        public void ClearOnEndEvents()
-        {
-            _onEndEvents.Clear();
+            _events = events ?? new List<DSEventData>();
         }
 
         #endregion
@@ -164,7 +157,9 @@ namespace Soulpace.Dialogues.Editor.Data.Save
                 _text = _text,
                 _dialogueType = _dialogueType,
                 _position = _position,
-                _groupId = _groupId
+                _groupId = _groupId,
+                _isTextExpanded = _isTextExpanded,
+                _customSize = _customSize
             };
 
             clone._choices = new List<DSChoiceData>();
@@ -173,16 +168,10 @@ namespace Soulpace.Dialogues.Editor.Data.Save
                 clone._choices.Add(choice.Clone());
             }
 
-            clone._onStartEvents = new List<DSDialogueEventData>();
-            foreach (var evt in _onStartEvents)
+            clone._events = new List<DSEventData>();
+            foreach (var evt in _events)
             {
-                clone._onStartEvents.Add(evt.Clone());
-            }
-
-            clone._onEndEvents = new List<DSDialogueEventData>();
-            foreach (var evt in _onEndEvents)
-            {
-                clone._onEndEvents.Add(evt.Clone());
+                clone._events.Add(evt.Clone());
             }
 
             return clone;
@@ -228,6 +217,49 @@ namespace Soulpace.Dialogues.Editor.Data.Save
                 _id = _id,
                 _text = _text,
                 _portIndex = _portIndex
+            };
+        }
+    }
+
+    /// <summary>
+    /// Serializable data for an event output port
+    /// </summary>
+    [Serializable]
+    public class DSEventData
+    {
+        [SerializeField] private string _id;
+        [SerializeField] private string _eventName;
+
+        public string Id => _id;
+        public string EventName => _eventName;
+
+        public DSEventData()
+        {
+            _id = Guid.NewGuid().ToString();
+            _eventName = "New Event";
+        }
+
+        public DSEventData(string eventName)
+        {
+            _id = Guid.NewGuid().ToString();
+            _eventName = eventName;
+        }
+
+        public DSEventData(string id, string eventName)
+        {
+            _id = id;
+            _eventName = eventName;
+        }
+
+        public void SetId(string id) => _id = id;
+        public void SetEventName(string name) => _eventName = name;
+
+        public DSEventData Clone()
+        {
+            return new DSEventData
+            {
+                _id = _id,
+                _eventName = _eventName
             };
         }
     }
