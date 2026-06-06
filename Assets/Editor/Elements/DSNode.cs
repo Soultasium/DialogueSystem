@@ -44,6 +44,29 @@ namespace Soulpace.Dialogues.Editor.Elements
         public string Text { get; set; }
         public DSDialogueType DialogueType { get; set; }
         public DSGroup Group { get; set; }
+        
+        private Vector2 _savedSize = new Vector2(350f, 400f);
+
+        public override bool expanded
+        {
+            get => base.expanded;
+            set
+            {
+                if (value && !base.expanded)
+                {
+                    style.minHeight = MIN_HEIGHT;
+                    style.width = _savedSize.x;
+                    style.height = _savedSize.y;
+                }
+                else if (!value && base.expanded)
+                {
+                    _savedSize = new Vector2(resolvedStyle.width, resolvedStyle.height);
+                    style.height = StyleKeyword.Auto;
+                    style.minHeight = StyleKeyword.Auto;
+                }
+                base.expanded = value;
+            }
+        }
 
         public virtual void Initialize(string nodeName, DSGraphView graphView, Vector2 position)
         {
@@ -121,6 +144,7 @@ namespace Soulpace.Dialogues.Editor.Elements
                 {
                     TextField target = (TextField)callback.target;
                     target.value = callback.newValue.RemoveSpecialCharacters();
+                    target.style.width = Mathf.Max(60f, target.value.Length * 7.5f);
 
                     if (string.IsNullOrEmpty(target.value))
                     {
@@ -144,17 +168,26 @@ namespace Soulpace.Dialogues.Editor.Elements
                     DialogueName = target.value;
                     GraphView.AddGroupedNode(this, currentGroup);
                 });
-
+            
+            dialogueNameTextField.style.flexGrow = 0;
+            dialogueNameTextField.style.width = Mathf.Max(60f, DialogueName.Length * 7.5f);
+            
             dialogueNameTextField.AddClasses(
                 "ds-node__textfield",
                 "ds-node__filename-textfield",
                 "ds-node__textfield__hidden");
-
+            
+            dialogueNameTextField.pickingMode = PickingMode.Ignore;
+            
             Label pencilIcon = new Label("✏");
             pencilIcon.AddToClassList("ds-node__pencil-icon");
+            
+            var spacer = new VisualElement();
+            spacer.style.flexGrow = 1;
 
             titleContainer.Insert(0, pencilIcon);
             titleContainer.Insert(1, dialogueNameTextField);
+            titleContainer.Insert(2, spacer);
         }
 
         // ── Input Container ──────────────────────────────────────────
