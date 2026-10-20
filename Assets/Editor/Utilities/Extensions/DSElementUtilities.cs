@@ -28,10 +28,10 @@ namespace Soulpace.Dialogues.Editor.Utilities.Extensions
 		    return foldout;
 	    }
 
-	    public static Port CreatePort(this DSNode node, string portName = "", Orientation orientation = Orientation.Horizontal,
+	    public static Port CreatePort(this NodeBase nodeBase, string portName = "", Orientation orientation = Orientation.Horizontal,
 		    Direction direction = Direction.Output, Port.Capacity capacity = Port.Capacity.Single)
 	    {
-		    Port port = node.InstantiatePort(orientation, direction, capacity, typeof(bool));
+		    Port port = nodeBase.InstantiatePort(orientation, direction, capacity, typeof(bool));
 		    
 		    port.portName = portName;
 		    

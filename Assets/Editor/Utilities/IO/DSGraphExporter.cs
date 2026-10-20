@@ -103,7 +103,7 @@ namespace Soulpace.Dialogues.Editor.Utilities.IO
                     Id = node.Id,
                     Name = node.Name,
                     Text = node.Text,
-                    DialogueType = (int)node.DialogueType,
+                    DialogueType = (int)node.NodeType,
                     GroupId = node.GroupId
                 };
 

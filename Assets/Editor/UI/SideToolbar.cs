@@ -16,7 +16,7 @@ namespace Soulpace.Dialogues.Editor.UI.Toolbar
     /// Side toolbar for the dialogue graph editor.
     /// Handles graph selection, creation, and displays dirty state.
     /// </summary>
-    public class DSSideToolbar : VisualElement
+    public class SideToolbar : VisualElement
     {
         private const string DEFAULT_GRAPH_NAME = "NewDialogueGraph";
         private const string UNFOLD_ICON = "\u2192"; // →
@@ -31,7 +31,7 @@ namespace Soulpace.Dialogues.Editor.UI.Toolbar
         private const float MAX_WIDTH = 500f;
 
         private readonly DSEditorConfig _config;
-        private readonly DSGraphRepository _repository;
+        private readonly GraphRepository _repository;
         private readonly Action<string> _onGraphSelected;
         private readonly Action _onNewGraphRequested;
         private readonly Func<bool> _isDirtyFunc;
@@ -39,6 +39,7 @@ namespace Soulpace.Dialogues.Editor.UI.Toolbar
         private readonly Func<string> _getCurrentGraphNameFunc;
 
         private TextField _graphNameField;
+        private Button _pingAssetButton;
         private Button _saveButton;
         private Button _saveAsButton;
         private Button _toggleButton;
@@ -70,9 +71,9 @@ namespace Soulpace.Dialogues.Editor.UI.Toolbar
         public event Action OnSaveAsRequested;
         public event Action<string> OnRenameRequested;
 
-        public DSSideToolbar(
+        public SideToolbar(
             DSEditorConfig config,
-            DSGraphRepository repository,
+            GraphRepository repository,
             Action<string> onGraphSelected,
             Action onNewGraphRequested,
             Func<bool> isDirtyFunc,
@@ -87,7 +88,7 @@ namespace Soulpace.Dialogues.Editor.UI.Toolbar
             _getCurrentGraphPathFunc = getCurrentGraphPathFunc;
             _getCurrentGraphNameFunc = getCurrentGraphNameFunc;
 
-            this.AddStyleSheets("DialogueSystem/DSSidePanelStyles.uss");
+            this.AddStyleSheets("DialogueSystem/Styles/DSSidePanelStyles.uss");
             AddToClassList("ds-toolbar__main-container");
 
             BuildUI();
@@ -150,6 +151,16 @@ namespace Soulpace.Dialogues.Editor.UI.Toolbar
                 }
             });
             
+            _pingAssetButton = new Button(PingCurrentAsset)
+            {
+                tooltip = "Reveal in Project window"
+            };
+            _pingAssetButton.AddToClassList("ds-toolbar__ping-button");
+
+            var pingIcon = new Image();
+            pingIcon.AddToClassList("ds-toolbar__ping-icon");
+            _pingAssetButton.Add(pingIcon);
+            
             _saveButton = new Button(() => OnSaveRequested?.Invoke())
             {
                 text = "Save"
@@ -171,6 +182,7 @@ namespace Soulpace.Dialogues.Editor.UI.Toolbar
 
             // Add to content wrapper
             _toolbarContent.Add(_graphNameField);
+            _toolbarContent.Add(_pingAssetButton);
             _toolbarContent.Add(_saveButton);
             _toolbarContent.Add(_saveAsButton);
             
@@ -214,6 +226,19 @@ namespace Soulpace.Dialogues.Editor.UI.Toolbar
             };
             refreshButton.AddToClassList("ds-toolbar__refresh-button");
             _contentContainer.Add(refreshButton);
+        }
+        
+        private void PingCurrentAsset()
+        {
+            if (string.IsNullOrEmpty(_activeGraphPath) || _activeGraphPath == UNSAVED_GRAPH_PATH)
+                return;
+
+            var asset = AssetDatabase.LoadAssetAtPath<UnityEngine.Object>(_activeGraphPath);
+            if (asset == null) return;
+
+            EditorGUIUtility.PingObject(asset);
+            Selection.activeObject = asset;
+            ProjectWindowUtil.ShowCreatedAsset(asset);
         }
 
         private void AddResizeHandle()
@@ -288,6 +313,7 @@ namespace Soulpace.Dialogues.Editor.UI.Toolbar
             _hasGraph = false;
             _graphNameField.value = NO_GRAPH_PLACEHOLDER;
             _graphNameField.SetEnabled(false);
+            _pingAssetButton.SetEnabled(false);
             _saveButton.SetEnabled(false);
             _saveAsButton.SetEnabled(false);
             _saveButton.RemoveFromClassList("ds-toolbar__save-button--dirty");
@@ -302,6 +328,10 @@ namespace Soulpace.Dialogues.Editor.UI.Toolbar
             _graphNameField.SetEnabled(true);
             _saveButton.SetEnabled(true);
             _saveAsButton.SetEnabled(true);
+            
+            // Only enable ping if the graph is actually saved to disk
+            bool isSaved = !string.IsNullOrEmpty(_activeGraphPath) && _activeGraphPath != UNSAVED_GRAPH_PATH;
+            _pingAssetButton.SetEnabled(isSaved);
         }
 
         private void OnNameEditComplete()
@@ -483,6 +513,8 @@ namespace Soulpace.Dialogues.Editor.UI.Toolbar
             _currentUnsavedGraphName = graphName;
             _activeGraphPath = UNSAVED_GRAPH_PATH;
             SetActiveState();
+            
+            _pingAssetButton.SetEnabled(false);
             
             // Update the list to show/update the unsaved item
             UpdateUnsavedGraphItem();

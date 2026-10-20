@@ -14,22 +14,73 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp-Editor::Soulpace.Dialogues.Editor.Data.Save.DSDialogueGraphData
   _graphId: edd94fb5-1c6d-4565-8fe7-10be77c33a25
   _graphName: NewDialogueGraph (1)
-  _lastModifiedTimestamp: 1780334190
+  _lastModifiedTimestamp: 1780777948
   _version: 1
   _nodes:
   - _id: 5cbd2d20-3fc8-4c74-bd55-d862d3175351
-    _name: DialogueName
+    _name: fgfg
     _text: 'shdlkahdlksahldhasklhdklashdkl salkdhaskldhklashdklashkldhaskl hldkashdlkashdkl
       saklhdklashdkl h sdasdsgahdkashd ksguadkuasgdshjadkl '
     _dialogueType: 0
-    _position: {x: 268, y: 185}
-    _groupId: 
+    _position: {x: 555, y: 557}
+    _groupId: 94e73e77-2084-44a8-92e3-3b506409bf97
     _isTextExpanded: 1
     _customSize: {x: 0, y: 0}
     _choices:
-    - _id: f4ec12ff-2f7d-4416-ace5-af6d58c50e4e
+    - _id: ddf8b3aa-f090-4c85-a5f7-8dc116c91849
       _text: Next Dialogue
       _portIndex: 0
     _events: []
-  _groups: []
-  _connections: []
+  - _id: 3b728d27-0cf6-47ae-8e2f-44af2b3af18a
+    _name: DialogueName
+    _text: Dialogue text
+    _dialogueType: 0
+    _position: {x: 929, y: 259}
+    _groupId: 94e73e77-2084-44a8-92e3-3b506409bf97
+    _isTextExpanded: 1
+    _customSize: {x: 0, y: 0}
+    _choices:
+    - _id: da367748-7630-4e33-864c-a8bd14f03ea3
+      _text: Next Dialogue
+      _portIndex: 0
+    _events: []
+  - _id: dd792c80-2603-4f35-8c8b-846a0bbccf80
+    _name: DialogueName
+    _text: Dialogue text
+    _dialogueType: 1
+    _position: {x: 181, y: 237}
+    _groupId: 94e73e77-2084-44a8-92e3-3b506409bf97
+    _isTextExpanded: 1
+    _customSize: {x: 0, y: 0}
+    _choices:
+    - _id: 86b0cfda-edcb-4eff-9b96-d1c8837efeba
+      _text: New Choice
+      _portIndex: 0
+    - _id: e78fa3e9-975d-4f40-8a7b-f045208ac3e1
+      _text: New Choice
+      _portIndex: 0
+    _events: []
+  _groups:
+  - _id: 94e73e77-2084-44a8-92e3-3b506409bf97
+    _title: DialogueGroup
+    _position: {x: 156, y: 178}
+    _nodeIds:
+    - dd792c80-2603-4f35-8c8b-846a0bbccf80
+    - 3b728d27-0cf6-47ae-8e2f-44af2b3af18a
+    - 5cbd2d20-3fc8-4c74-bd55-d862d3175351
+  _connections:
+  - _id: 5f86ab72-b4f6-4e9a-8434-b156563f8b1c
+    _sourceNodeId: dd792c80-2603-4f35-8c8b-846a0bbccf80
+    _sourcePortIndex: 0
+    _targetNodeId: 3b728d27-0cf6-47ae-8e2f-44af2b3af18a
+    _targetPortIndex: 0
+  - _id: c8268f36-1a6c-4f70-ace8-31d1ed8015cd
+    _sourceNodeId: dd792c80-2603-4f35-8c8b-846a0bbccf80
+    _sourcePortIndex: 1
+    _targetNodeId: 5cbd2d20-3fc8-4c74-bd55-d862d3175351
+    _targetPortIndex: 0
+  - _id: 5c3a671c-3a20-417b-8313-7ea40748d3ba
+    _sourceNodeId: 5cbd2d20-3fc8-4c74-bd55-d862d3175351
+    _sourcePortIndex: 0
+    _targetNodeId: 3b728d27-0cf6-47ae-8e2f-44af2b3af18a
+    _targetPortIndex: 0

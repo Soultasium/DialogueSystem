@@ -3,16 +3,17 @@ using Soulpace.Dialogues.Data;
 using Soulpace.Dialogues.Editor.Elements;
 using UnityEditor.Experimental.GraphView;
 using UnityEngine;
+using GraphView = Soulpace.Dialogues.Editor.Elements.GraphView;
 
 namespace Soulpace.Dialogues.Editor.Windows
 {
     public class DSSearchWindow : ScriptableObject, ISearchWindowProvider
     {
-        private DSGraphView _graphView;
+        private GraphView _graphView;
         private Texture2D _indentationIcon;
         
         
-        public void Initialize(DSGraphView graphView)
+        public void Initialize(GraphView graphView)
         {
             _graphView = graphView;
 
@@ -30,12 +31,17 @@ namespace Soulpace.Dialogues.Editor.Windows
                 new SearchTreeEntry(new GUIContent("Single Choice", _indentationIcon))
                 {
                     level = 2,
-                    userData = DSDialogueType.SingleChoice
+                    userData = NodeType.SingleChoice
                 },
                 new SearchTreeEntry(new GUIContent("Multiple Choice", _indentationIcon))
                 {
                     level = 2,
-                    userData = DSDialogueType.MultipleChoice
+                    userData = NodeType.MultipleChoice
+                },
+                new SearchTreeEntry(new GUIContent("Choice Node", _indentationIcon))
+                {
+                    level = 2,
+                    userData = NodeType.ChoiceNode
                 },
                 new SearchTreeGroupEntry(new GUIContent("Dialogue Group"), 1),
                 new SearchTreeEntry(new GUIContent("Single Group", _indentationIcon))
@@ -54,17 +60,24 @@ namespace Soulpace.Dialogues.Editor.Windows
             
             switch (searchTreeEntry.userData)
             {
-                case DSDialogueType.SingleChoice:
+                case NodeType.SingleChoice:
                 {
-                    DSNode node = _graphView.CreateNode("DialogueName", DSDialogueType.SingleChoice, localMousePosition);
-                    _graphView.AddElement(node);
+                    NodeBase nodeBase = _graphView.CreateNode("DialogueName", NodeType.SingleChoice, localMousePosition);
+                    _graphView.AddElement(nodeBase);
                     return true;
                 }
                 
-                case DSDialogueType.MultipleChoice:
+                case NodeType.MultipleChoice:
                 {
-                    DSNode node = _graphView.CreateNode("DialogueName", DSDialogueType.MultipleChoice, localMousePosition);
-                    _graphView.AddElement(node);
+                    NodeBase nodeBase = _graphView.CreateNode("DialogueName", NodeType.MultipleChoice, localMousePosition);
+                    _graphView.AddElement(nodeBase);
+                    return true;
+                }
+
+                case NodeType.ChoiceNode:
+                {
+                    NodeBase nodeBase = _graphView.CreateNode("DialogueName", NodeType.ChoiceNode, localMousePosition);
+                    _graphView.AddElement(nodeBase);
                     return true;
                 }
 

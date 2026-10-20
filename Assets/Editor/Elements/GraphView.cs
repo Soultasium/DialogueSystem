@@ -13,7 +13,7 @@ using UnityEngine.UIElements;
 
 namespace Soulpace.Dialogues.Editor.Elements
 {
-    public class DSGraphView : GraphView
+    public class GraphView : UnityEditor.Experimental.GraphView.GraphView
     {
         private EditorWindow _editorWindow;
         private DSSearchWindow _searchWindow;
@@ -58,7 +58,7 @@ namespace Soulpace.Dialogues.Editor.Elements
         }
         
         
-        public DSGraphView(EditorWindow editorWindow)
+        public GraphView(EditorWindow editorWindow)
         {
             _editorWindow = editorWindow;
             
@@ -129,12 +129,12 @@ namespace Soulpace.Dialogues.Editor.Elements
             // this.AddManipulator(CreateGroupContextualMenu());
         }
 
-        private IManipulator CreateNodeContextualMenu(string actionTitle, DSDialogueType dialogueType)
+        private IManipulator CreateNodeContextualMenu(string actionTitle, NodeType nodeType)
         {
             ContextualMenuManipulator contextualMenuManipulator = new ContextualMenuManipulator(
                 menuEvent => menuEvent.menu.AppendAction(
                     actionTitle,
-                    actionEvent => AddElement(CreateNode("DialogueName", dialogueType,
+                    actionEvent => AddElement(CreateNode("DialogueName", nodeType,
                         GetLocalMousePosition(actionEvent.eventInfo.localMousePosition)))));
             
             return contextualMenuManipulator;
@@ -155,34 +155,31 @@ namespace Soulpace.Dialogues.Editor.Elements
 
         #region Elements Creation
 
-        public DSNode CreateNode(string nodeName, DSDialogueType dialogueType, Vector2 mousePosition,
+        public NodeBase CreateNode(string nodeName, NodeType type, Vector2 mousePosition,
             bool shouldDraw = true)
         {
-            // Use the correct namespace and get type from current assembly
-            string typeName = $"Soulpace.Dialogues.Editor.Elements.DS{dialogueType}Node";
-            Type nodeType = typeof(DSNode).Assembly.GetType(typeName);
-
-            if (nodeType == null)
+            Type nodeType = type switch
             {
-                Debug.LogError($"Could not find node type: {typeName}");
-                return null;
-            }
+                NodeType.SingleChoice => typeof(SimpleNode),
+                NodeType.MultipleChoice => typeof(MultipleChoiceNodeBase),
+                NodeType.ChoiceNode => typeof(ChoiceNode),
+                _ => throw new ArgumentOutOfRangeException(nameof(type), type, null)
+            };
             
-            DSNode node = (DSNode)Activator.CreateInstance(nodeType);
+            NodeBase nodeBase = (NodeBase)Activator.CreateInstance(nodeType);
             
-            node.Initialize(nodeName, this, mousePosition);
+            nodeBase.Initialize(nodeName, this, mousePosition);
 
             if (shouldDraw)
             {
-                node.Draw();
+                nodeBase.Draw();
             }
 
-            AddUngroupedNode(node);
+            AddUngroupedNode(nodeBase);
             
-            // Notify that graph was modified
             NotifyGraphModified();
             
-            return node;
+            return nodeBase;
         }
         
         public TestNode CreateTestNode(Vector2 mousePosition)
@@ -205,7 +202,7 @@ namespace Soulpace.Dialogues.Editor.Elements
             foreach (var selectable in selection)
             {
                 var selectedElement = (GraphElement)selectable;
-                if(selectedElement is not DSNode node)
+                if(selectedElement is not NodeBase node)
                     continue;
                 
                 group.AddElement(node);
@@ -232,10 +229,10 @@ namespace Soulpace.Dialogues.Editor.Elements
                     {
                         case DSGroup group:
                         {
-                            List<DSNode> nodesToDelete = new List<DSNode>();
+                            List<NodeBase> nodesToDelete = new List<NodeBase>();
                             foreach (GraphElement groupElement in group.containedElements)
                             {
-                                if (groupElement is not DSNode groupNode)
+                                if (groupElement is not NodeBase groupNode)
                                     continue;
 
                                 nodesToDelete.Add(groupNode);
@@ -250,7 +247,7 @@ namespace Soulpace.Dialogues.Editor.Elements
                             RemoveElement(group);
                             break;
                         }                        
-                        case DSNode node:
+                        case NodeBase node:
                         {
                             node.Group?.RemoveElement(node);
                             RemoveUngroupedNode(node);
@@ -279,7 +276,7 @@ namespace Soulpace.Dialogues.Editor.Elements
             {
                 foreach (GraphElement element in elements)
                 {
-                    if (element is not DSNode node)
+                    if (element is not NodeBase node)
                         continue;
 
                     DSGroup dsGroup = (DSGroup)group;
@@ -296,7 +293,7 @@ namespace Soulpace.Dialogues.Editor.Elements
             {
                 foreach (GraphElement element in elements)
                 {
-                    if (element is not DSNode node)
+                    if (element is not NodeBase node)
                         continue;
 
                     RemoveGroupedNode(node, group);
@@ -343,11 +340,11 @@ namespace Soulpace.Dialogues.Editor.Elements
                 {
                     foreach (var edge in changes.edgesToCreate)
                     {
-                        DSNode nextNode = (DSNode)edge.input.node;
+                        NodeBase nextNodeBase = (NodeBase)edge.input.node;
 
-                        DSChoiceSaveData choiceData = (DSChoiceSaveData)edge.output.userData;
+                        ChoiceSaveData choiceData = (ChoiceSaveData)edge.output.userData;
 
-                        choiceData.NodeID = nextNode.ID;
+                        choiceData.NodeID = nextNodeBase.ID;
                     }
                     modified = changes.edgesToCreate.Count > 0;
                 }
@@ -359,7 +356,7 @@ namespace Soulpace.Dialogues.Editor.Elements
                         if (element is not Edge edge)
                             continue;
 
-                        DSChoiceSaveData choiceData = (DSChoiceSaveData)edge.output.userData;
+                        ChoiceSaveData choiceData = (ChoiceSaveData)edge.output.userData;
 
                         choiceData.NodeID = "";
                     }
@@ -380,28 +377,28 @@ namespace Soulpace.Dialogues.Editor.Elements
         
         #region Repeated Elements
         
-        public void AddUngroupedNode(DSNode node)
+        public void AddUngroupedNode(NodeBase nodeBase)
         {
-            string nodeName = node.DialogueName.ToLower();
+            string nodeName = nodeBase.DialogueName.ToLower();
 
             if (!_ungroupedNodes.TryGetValue(nodeName, out var ungroupedNode))
             {
                 DSNodeErrorData nodeErrorData = new DSNodeErrorData();
                 
-                nodeErrorData.Nodes.Add(node);
+                nodeErrorData.Nodes.Add(nodeBase);
                 
                 _ungroupedNodes.Add(nodeName, nodeErrorData);
 
                 return;
             }
 
-            List<DSNode> ungroupedNodesList = ungroupedNode.Nodes;
+            List<NodeBase> ungroupedNodesList = ungroupedNode.Nodes;
 
-            ungroupedNodesList.Add(node);
+            ungroupedNodesList.Add(nodeBase);
 
             Color errorColor = _ungroupedNodes[nodeName].ErrorData.Color;
 
-            node.SetErrorStyle(errorColor);
+            nodeBase.SetErrorStyle(errorColor);
 
             if (ungroupedNodesList.Count == 2)
             {
@@ -412,15 +409,15 @@ namespace Soulpace.Dialogues.Editor.Elements
             }
         }
 
-        public void RemoveUngroupedNode(DSNode node)
+        public void RemoveUngroupedNode(NodeBase nodeBase)
         {
-            string nodeName = node.DialogueName.ToLower();
+            string nodeName = nodeBase.DialogueName.ToLower();
              
-            List<DSNode> ungroupedNodesList = _ungroupedNodes[nodeName].Nodes;
+            List<NodeBase> ungroupedNodesList = _ungroupedNodes[nodeName].Nodes;
              
-            ungroupedNodesList.Remove(node);
+            ungroupedNodesList.Remove(nodeBase);
              
-            node.ResetStyle();
+            nodeBase.ResetStyle();
 
             if (ungroupedNodesList.Count == 1)
             {
@@ -495,11 +492,11 @@ namespace Soulpace.Dialogues.Editor.Elements
             }
         }
 
-        public void AddGroupedNode(DSNode node, DSGroup group)
+        public void AddGroupedNode(NodeBase nodeBase, DSGroup group)
         {
-            string nodeName = node.DialogueName.ToLower();
+            string nodeName = nodeBase.DialogueName.ToLower();
             
-            node.Group = group;
+            nodeBase.Group = group;
 
             if (!_groupedNodes.ContainsKey(group))
             {
@@ -510,20 +507,20 @@ namespace Soulpace.Dialogues.Editor.Elements
             {
                 DSNodeErrorData nodeErrorData = new DSNodeErrorData();
 
-                nodeErrorData.Nodes.Add(node);
+                nodeErrorData.Nodes.Add(nodeBase);
                 
                 _groupedNodes[group].Add(nodeName, nodeErrorData);
                 
                 return;
             }
             
-            List<DSNode> groupedNodesList = _groupedNodes[group][nodeName].Nodes;
+            List<NodeBase> groupedNodesList = _groupedNodes[group][nodeName].Nodes;
             
-            groupedNodesList.Add(node);
+            groupedNodesList.Add(nodeBase);
 
             Color errorColor = _groupedNodes[group][nodeName].ErrorData.Color;
 
-            node.SetErrorStyle(errorColor);
+            nodeBase.SetErrorStyle(errorColor);
 
             if (groupedNodesList.Count == 2)
             {
@@ -534,17 +531,17 @@ namespace Soulpace.Dialogues.Editor.Elements
             }
         }
 
-        public void RemoveGroupedNode(DSNode node, Group group)
+        public void RemoveGroupedNode(NodeBase nodeBase, Group group)
         {
-            string nodeName = node.DialogueName.ToLower();
+            string nodeName = nodeBase.DialogueName.ToLower();
 
-            node.Group = null;
+            nodeBase.Group = null;
 
-            List<DSNode> groupedNodesList = _groupedNodes[group][nodeName].Nodes;
+            List<NodeBase> groupedNodesList = _groupedNodes[group][nodeName].Nodes;
 
-            groupedNodesList.Remove(node);
+            groupedNodesList.Remove(nodeBase);
             
-            node.ResetStyle();
+            nodeBase.ResetStyle();
 
             if (groupedNodesList.Count == 1)
             {
@@ -610,8 +607,8 @@ namespace Soulpace.Dialogues.Editor.Elements
         private void AddStyles()
         {
             this.AddStyleSheets(
-                "DialogueSystem/DSGraphViewStyles.uss",
-                "DialogueSystem/DSNodeStyles.uss");
+                "DialogueSystem/Styles/DSGraphViewStyles.uss",
+                "DialogueSystem/Styles/DSNodeStyles.uss");
         }
 
         private void AddMiniMapStyles()

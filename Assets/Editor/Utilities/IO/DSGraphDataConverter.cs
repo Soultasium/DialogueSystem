@@ -40,7 +40,7 @@ namespace Soulpace.Dialogues.Editor.Utilities.IO
             {
                 foreach (var legacyNode in legacyData.Nodes)
                 {
-                    var newNode = new DSNodeData(legacyNode.Name, legacyNode.DialogueType, legacyNode.Position);
+                    var newNode = new NodeData(legacyNode.Name, legacyNode.NodeType, legacyNode.Position);
                     newNode.SetId(legacyNode.ID);
                     newNode.SetText(legacyNode.Text);
                     
@@ -59,7 +59,7 @@ namespace Soulpace.Dialogues.Editor.Utilities.IO
                         for (int i = 0; i < legacyNode.Choices.Count; i++)
                         {
                             var legacyChoice = legacyNode.Choices[i];
-                            var newChoice = new DSChoiceData(legacyChoice.Text, i);
+                            var newChoice = new ChoiceData(legacyChoice.Text, i);
                             newNode.AddChoice(newChoice);
 
                             // Create connection if choice has a target
@@ -124,9 +124,9 @@ namespace Soulpace.Dialogues.Editor.Utilities.IO
                     Name = node.Name,
                     Text = node.Text,
                     GroupID = node.GroupId,
-                    DialogueType = node.DialogueType,
+                    NodeType = node.NodeType,
                     Position = node.Position,
-                    Choices = new List<DSChoiceSaveData>()
+                    Choices = new List<ChoiceSaveData>()
                 };
 
                 // Convert choices with connections
@@ -135,7 +135,7 @@ namespace Soulpace.Dialogues.Editor.Utilities.IO
                     var choice = node.Choices[i];
                     string connectionKey = $"{node.Id}:{i}";
                     
-                    var legacyChoice = new DSChoiceSaveData
+                    var legacyChoice = new ChoiceSaveData
                     {
                         Text = choice.Text,
                         NodeID = connectionLookup.ContainsKey(connectionKey) 

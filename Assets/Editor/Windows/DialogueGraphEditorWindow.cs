@@ -16,7 +16,7 @@ namespace Soulpace.Dialogues.Editor.Windows
     /// Integrates the graph view, side toolbar, session management, and undo system.
     /// Supports multiple instances for working on multiple graphs simultaneously.
     /// </summary>
-    public class DSEditorWindow : EditorWindow
+    public class DialogueGraphEditorWindow : EditorWindow
     {
         private const string WINDOW_TITLE = "Dialogue Graph";
         private const string DEFAULT_GRAPH_NAME = "NewDialogueGraph";
@@ -29,16 +29,16 @@ namespace Soulpace.Dialogues.Editor.Windows
 
         // Core systems
         private DSEditorConfig _config;
-        private DSGraphSession _session;
-        private DSGraphRepository _repository;
-        private DSGraphViewBridge _bridge;
+        private GraphSession _session;
+        private GraphRepository _repository;
+        private GraphViewBridge _bridge;
         private UndoBus _undoBus;
 
         // UI elements
         private VisualElement _mainContainer;
         private VisualElement _contentContainer;
-        private DSGraphView _graphView;
-        private DSSideToolbar _sideToolbar;
+        private GraphView _graphView;
+        private SideToolbar _sideToolbar;
         private VisualElement _noGraphOverlay;
 
         // Auto-save tracking
@@ -52,7 +52,7 @@ namespace Soulpace.Dialogues.Editor.Windows
         public static void OpenWindow()
         {
             // Create a new instance each time to support multiple windows
-            var window = CreateWindow<DSEditorWindow>();
+            var window = CreateWindow<DialogueGraphEditorWindow>();
             window.titleContent = new GUIContent(WINDOW_TITLE);
             window.minSize = new Vector2(800, 600);
             window.Show();
@@ -61,9 +61,9 @@ namespace Soulpace.Dialogues.Editor.Windows
         /// <summary>
         /// Open a new window with a specific graph loaded
         /// </summary>
-        public static DSEditorWindow OpenWindowWithGraph(string graphPath)
+        public static DialogueGraphEditorWindow OpenWindowWithGraph(string graphPath)
         {
-            var window = CreateWindow<DSEditorWindow>();
+            var window = CreateWindow<DialogueGraphEditorWindow>();
             window.titleContent = new GUIContent(WINDOW_TITLE);
             window.minSize = new Vector2(800, 600);
             window.Show();
@@ -123,9 +123,9 @@ namespace Soulpace.Dialogues.Editor.Windows
             else if (_persistedIsNewGraph && !string.IsNullOrEmpty(_persistedGraphName))
             {
                 // Restore unsaved new graph from temp data
-                if (DSGraphSession.HasTempDataToRecover(_config))
+                if (GraphSession.HasTempDataToRecover(_config))
                 {
-                    var (tempGraph, metadata) = DSGraphSession.GetTempRecoveryData(_config);
+                    var (tempGraph, metadata) = GraphSession.GetTempRecoveryData(_config);
                     if (tempGraph != null)
                     {
                         _session.LoadFromTempData(tempGraph, metadata);
@@ -285,8 +285,8 @@ namespace Soulpace.Dialogues.Editor.Windows
         private void InitializeSystems()
         {
             _config = DSEditorConfigProvider.GetConfig();
-            _repository = new DSGraphRepository(_config);
-            _session = new DSGraphSession(_config);
+            _repository = new GraphRepository(_config);
+            _session = new GraphSession(_config);
             
             // Subscribe to session events
             _session.OnDirtyStateChanged += OnDirtyStateChanged;
@@ -330,18 +330,18 @@ namespace Soulpace.Dialogues.Editor.Windows
             rootVisualElement.Add(_mainContainer);
 
             // Add styles
-            rootVisualElement.AddStyleSheets("DialogueSystem/DSVariables.uss");
+            rootVisualElement.AddStyleSheets("DialogueSystem/Styles/DSVariables.uss");
         }
 
         private void CreateGraphView()
         {
-            _graphView = new DSGraphView(this);
+            _graphView = new GraphView(this);
             _graphView.style.flexGrow = 1;
             
             _contentContainer.Add(_graphView);
 
             // Create bridge for data sync
-            _bridge = new DSGraphViewBridge(_graphView);
+            _bridge = new GraphViewBridge(_graphView);
             
             // Subscribe to graph modifications - save state for undo support
             _graphView.OnGraphModified += OnGraphViewModified;
@@ -439,7 +439,7 @@ namespace Soulpace.Dialogues.Editor.Windows
 
         private void CreateSideToolbar()
         {
-            _sideToolbar = new DSSideToolbar(
+            _sideToolbar = new SideToolbar(
                 _config,
                 _repository,
                 onGraphSelected: OnGraphSelectedFromToolbar,
@@ -458,7 +458,7 @@ namespace Soulpace.Dialogues.Editor.Windows
         /// </summary>
         private void CheckForRecovery()
         {
-            if (!DSGraphSession.HasTempDataToRecover(_config))
+            if (!GraphSession.HasTempDataToRecover(_config))
             {
                 // No recovery data - start with empty state (no graph loaded)
                 ShowNoGraphOverlay(true);
@@ -466,7 +466,7 @@ namespace Soulpace.Dialogues.Editor.Windows
                 return;
             }
 
-            var (tempGraph, metadata) = DSGraphSession.GetTempRecoveryData(_config);
+            var (tempGraph, metadata) = GraphSession.GetTempRecoveryData(_config);
             
             if (tempGraph == null)
             {

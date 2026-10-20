@@ -8,6 +8,7 @@ using Soulpace.Dialogues.Editor.Utilities.UndoRedo;
 using UnityEditor;
 using UnityEditor.Experimental.GraphView;
 using UnityEngine;
+using GraphView = Soulpace.Dialogues.Editor.Elements.GraphView;
 
 namespace Soulpace.Dialogues.Editor.Utilities.IO
 {
@@ -16,13 +17,13 @@ namespace Soulpace.Dialogues.Editor.Utilities.IO
     /// Handles synchronization between visual elements and data.
     /// Uses UndoBus for undo/redo support via Unity's built-in Undo system.
     /// </summary>
-    public class DSGraphViewBridge
+    public class GraphViewBridge
     {
-        private readonly DSGraphView _graphView;
+        private readonly GraphView _graphView;
         private DSDialogueGraphData _graphData;
         private UndoBus _undoBus;
         
-        private Dictionary<string, DSNode> _nodeElementMap = new Dictionary<string, DSNode>();
+        private Dictionary<string, NodeBase> _nodeElementMap = new Dictionary<string, NodeBase>();
         private Dictionary<string, DSGroup> _groupElementMap = new Dictionary<string, DSGroup>();
         private Dictionary<string, Edge> _connectionElementMap = new Dictionary<string, Edge>();
         
@@ -30,7 +31,7 @@ namespace Soulpace.Dialogues.Editor.Utilities.IO
 
         public event Action OnGraphModified;
 
-        public DSGraphViewBridge(DSGraphView graphView)
+        public GraphViewBridge(GraphView graphView)
         {
             _graphView = graphView ?? throw new ArgumentNullException(nameof(graphView));
         }
@@ -119,7 +120,7 @@ namespace Soulpace.Dialogues.Editor.Utilities.IO
                 // Save nodes
                 _graphView.graphElements.ForEach(element =>
                 {
-                    if (element is DSNode node)
+                    if (element is NodeBase node)
                     {
                         var nodeData = CreateNodeDataFromElement(node);
                         _graphData.AddNode(nodeData);
@@ -161,11 +162,11 @@ namespace Soulpace.Dialogues.Editor.Utilities.IO
             return group;
         }
 
-        private DSNode CreateNodeElement(DSNodeData nodeData)
+        private NodeBase CreateNodeElement(NodeData nodeData)
         {
             var node = _graphView.CreateNode(
                 nodeData.Name,
-                nodeData.DialogueType,
+                nodeData.NodeType,
                 nodeData.Position,
                 shouldDraw: false);
 
@@ -176,7 +177,7 @@ namespace Soulpace.Dialogues.Editor.Utilities.IO
             node.Text = nodeData.Text;
             
             // Convert choices
-            node.Choices = nodeData.Choices.Select(c => new DSChoiceSaveData
+            node.Choices = nodeData.Choices.Select(c => new ChoiceSaveData
             {
                 Text = c.Text,
                 NodeID = null // Will be set by connections
@@ -241,7 +242,7 @@ namespace Soulpace.Dialogues.Editor.Utilities.IO
             // Add contained node IDs
             foreach (var element in group.containedElements)
             {
-                if (element is DSNode node)
+                if (element is NodeBase node)
                 {
                     groupData.AddNodeId(node.ID);
                 }
@@ -250,17 +251,17 @@ namespace Soulpace.Dialogues.Editor.Utilities.IO
             return groupData;
         }
 
-        private DSNodeData CreateNodeDataFromElement(DSNode node)
+        private NodeData CreateNodeDataFromElement(NodeBase nodeBase)
         {
-            var nodeData = new DSNodeData(node.DialogueName, node.DialogueType, node.GetPosition().position);
-            nodeData.SetId(node.ID);
-            nodeData.SetText(node.Text);
-            nodeData.SetGroupId(node.Group?.ID);
+            var nodeData = new NodeData(nodeBase.DialogueName, nodeBase.NodeType, nodeBase.GetPosition().position);
+            nodeData.SetId(nodeBase.ID);
+            nodeData.SetText(nodeBase.Text);
+            nodeData.SetGroupId(nodeBase.Group?.ID);
 
             // Add choices
-            foreach (var choice in node.Choices)
+            foreach (var choice in nodeBase.Choices)
             {
-                nodeData.AddChoice(new DSChoiceData(choice.Text));
+                nodeData.AddChoice(new ChoiceData(choice.Text));
             }
 
             return nodeData;
@@ -268,9 +269,9 @@ namespace Soulpace.Dialogues.Editor.Utilities.IO
 
         private DSConnectionData CreateConnectionDataFromElement(Edge edge)
         {
-            if (edge.output?.node is not DSNode outputNode)
+            if (edge.output?.node is not NodeBase outputNode)
                 return null;
-            if (edge.input?.node is not DSNode inputNode)
+            if (edge.input?.node is not NodeBase inputNode)
                 return null;
 
             // Find port index
@@ -304,7 +305,7 @@ namespace Soulpace.Dialogues.Editor.Utilities.IO
             {
                 switch (element)
                 {
-                    case DSNode node:
+                    case NodeBase node:
                         _nodeElementMap[node.ID] = node;
                         break;
                     case DSGroup group:
@@ -324,7 +325,7 @@ namespace Soulpace.Dialogues.Editor.Utilities.IO
         /// <summary>
         /// Get a node element by ID
         /// </summary>
-        public DSNode GetNodeElement(string nodeId)
+        public NodeBase GetNodeElement(string nodeId)
         {
             return _nodeElementMap.TryGetValue(nodeId, out var node) ? node : null;
         }

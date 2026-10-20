@@ -1,8 +1,9 @@
 namespace Soulpace.Dialogues.Data
 {
-    public enum DSDialogueType
+    public enum NodeType
     {
         SingleChoice,
-        MultipleChoice
+        MultipleChoice,
+		ChoiceNode
     }
 }

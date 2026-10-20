@@ -11,7 +11,7 @@ namespace Soulpace.Dialogues.Editor.Utilities.IO
     /// Manages the current graph editing session including dirty state and auto-save.
     /// Undo/redo is handled by Unity's built-in Undo system.
     /// </summary>
-    public class DSGraphSession : IDisposable
+    public class GraphSession : IDisposable
     {
         private readonly DSEditorConfig _config;
         
@@ -50,7 +50,7 @@ namespace Soulpace.Dialogues.Editor.Utilities.IO
         public bool IsDirty => _isDirty;
         public bool HasGraph => _currentGraphData != null;
 
-        public DSGraphSession(DSEditorConfig config)
+        public GraphSession(DSEditorConfig config)
         {
             _config = config ?? throw new ArgumentNullException(nameof(config));
         }

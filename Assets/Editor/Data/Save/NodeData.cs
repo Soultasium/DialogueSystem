@@ -10,62 +10,62 @@ namespace Soulpace.Dialogues.Editor.Data.Save
     /// Contains all node properties including choices and events.
     /// </summary>
     [Serializable]
-    public class DSNodeData
+    public class NodeData
     {
         [SerializeField] private string _id;
         [SerializeField] private string _name;
         [SerializeField] private string _text;
-        [SerializeField] private DSDialogueType _dialogueType;
+        [SerializeField] private NodeType _nodeType;
         [SerializeField] private Vector2 _position;
         [SerializeField] private string _groupId;
         [SerializeField] private bool _isTextExpanded = true;
         [SerializeField] private Vector2 _customSize = Vector2.zero;
         
-        [SerializeField] private List<DSChoiceData> _choices = new List<DSChoiceData>();
-        [SerializeField] private List<DSEventData> _events = new List<DSEventData>();
+        [SerializeField] private List<ChoiceData> _choices;
+        [SerializeField] private List<DSEventData> _events;
 
         // Properties
         public string Id => _id;
         public string Name => _name;
         public string Text => _text;
-        public DSDialogueType DialogueType => _dialogueType;
+        public NodeType NodeType => _nodeType;
         public Vector2 Position => _position;
         public string GroupId => _groupId;
         public bool IsTextExpanded => _isTextExpanded;
         public Vector2 CustomSize => _customSize;
         
-        public IReadOnlyList<DSChoiceData> Choices => _choices;
+        public IReadOnlyList<ChoiceData> Choices => _choices;
         public IReadOnlyList<DSEventData> Events => _events;
 
         /// <summary>
         /// Create a new node with default values
         /// </summary>
-        public DSNodeData()
+        public NodeData()
         {
             _id = Guid.NewGuid().ToString();
             _name = "New Dialogue";
             _text = "Dialogue text";
-            _dialogueType = DSDialogueType.SingleChoice;
+            _nodeType = NodeType.SingleChoice;
             _position = Vector2.zero;
             _groupId = null;
             _isTextExpanded = true;
-            _choices = new List<DSChoiceData>();
+            _choices = new List<ChoiceData>();
             _events = new List<DSEventData>();
         }
 
         /// <summary>
         /// Create a node with specified values
         /// </summary>
-        public DSNodeData(string name, DSDialogueType dialogueType, Vector2 position)
+        public NodeData(string name, NodeType nodeType, Vector2 position)
         {
             _id = Guid.NewGuid().ToString();
             _name = name;
             _text = "Dialogue text";
-            _dialogueType = dialogueType;
+            _nodeType = nodeType;
             _position = position;
             _groupId = null;
             _isTextExpanded = true;
-            _choices = new List<DSChoiceData>();
+            _choices = new List<ChoiceData>();
             _events = new List<DSEventData>();
         }
 
@@ -73,7 +73,7 @@ namespace Soulpace.Dialogues.Editor.Data.Save
         public void SetId(string id) => _id = id;
         public void SetName(string name) => _name = name;
         public void SetText(string text) => _text = text;
-        public void SetDialogueType(DSDialogueType type) => _dialogueType = type;
+        public void SetDialogueType(NodeType type) => _nodeType = type;
         public void SetPosition(Vector2 position) => _position = position;
         public void SetGroupId(string groupId) => _groupId = groupId;
         public void SetTextExpanded(bool expanded) => _isTextExpanded = expanded;
@@ -81,7 +81,7 @@ namespace Soulpace.Dialogues.Editor.Data.Save
 
         #region Choice Operations
 
-        public void AddChoice(DSChoiceData choice)
+        public void AddChoice(ChoiceData choice)
         {
             if (choice == null) throw new ArgumentNullException(nameof(choice));
             _choices.Add(choice);
@@ -105,9 +105,9 @@ namespace Soulpace.Dialogues.Editor.Data.Save
             _choices.Clear();
         }
 
-        public void SetChoices(List<DSChoiceData> choices)
+        public void SetChoices(List<ChoiceData> choices)
         {
-            _choices = choices ?? new List<DSChoiceData>();
+            _choices = choices ?? new List<ChoiceData>();
         }
 
         #endregion
@@ -148,21 +148,21 @@ namespace Soulpace.Dialogues.Editor.Data.Save
         /// <summary>
         /// Creates a deep copy of this node data
         /// </summary>
-        public DSNodeData Clone()
+        public NodeData Clone()
         {
-            var clone = new DSNodeData
+            var clone = new NodeData
             {
                 _id = _id,
                 _name = _name,
                 _text = _text,
-                _dialogueType = _dialogueType,
+                _nodeType = _nodeType,
                 _position = _position,
                 _groupId = _groupId,
                 _isTextExpanded = _isTextExpanded,
                 _customSize = _customSize
             };
 
-            clone._choices = new List<DSChoiceData>();
+            clone._choices = new List<ChoiceData>();
             foreach (var choice in _choices)
             {
                 clone._choices.Add(choice.Clone());
@@ -182,7 +182,7 @@ namespace Soulpace.Dialogues.Editor.Data.Save
     /// Serializable data for a dialogue choice/option
     /// </summary>
     [Serializable]
-    public class DSChoiceData
+    public class ChoiceData
     {
         [SerializeField] private string _id;
         [SerializeField] private string _text;
@@ -192,14 +192,14 @@ namespace Soulpace.Dialogues.Editor.Data.Save
         public string Text => _text;
         public int PortIndex => _portIndex;
 
-        public DSChoiceData()
+        public ChoiceData()
         {
             _id = Guid.NewGuid().ToString();
             _text = "Next Dialogue";
             _portIndex = 0;
         }
 
-        public DSChoiceData(string text, int portIndex = 0)
+        public ChoiceData(string text, int portIndex = 0)
         {
             _id = Guid.NewGuid().ToString();
             _text = text;
@@ -210,9 +210,9 @@ namespace Soulpace.Dialogues.Editor.Data.Save
         public void SetText(string text) => _text = text;
         public void SetPortIndex(int index) => _portIndex = index;
 
-        public DSChoiceData Clone()
+        public ChoiceData Clone()
         {
-            return new DSChoiceData
+            return new ChoiceData
             {
                 _id = _id,
                 _text = _text,

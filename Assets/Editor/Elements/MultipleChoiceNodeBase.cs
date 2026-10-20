@@ -8,15 +8,15 @@ using UnityEngine.UIElements;
 
 namespace Soulpace.Dialogues.Editor.Elements
 {
-    public class DSMultipleChoiceNode : DSNode
+    public class MultipleChoiceNodeBase : NodeBase
     {
-        public override void Initialize(string nodeName, DSGraphView graphView, Vector2 position)
+        public override void Initialize(string nodeName, GraphView graphView, Vector2 position)
         {
             base.Initialize(nodeName, graphView, position);
 
-            DialogueType = DSDialogueType.MultipleChoice;
+            NodeType = Dialogues.Data.NodeType.MultipleChoice;
 
-            DSChoiceSaveData choiceData = new DSChoiceSaveData()
+            ChoiceSaveData choiceData = new ChoiceSaveData()
             {
                 Text = "New Choice"
             };
@@ -32,7 +32,7 @@ namespace Soulpace.Dialogues.Editor.Elements
             
             Button addChoiceButton = DSElementUtilities.CreateButton("Add Choice", () =>
             {
-                DSChoiceSaveData choiceData = new DSChoiceSaveData()
+                ChoiceSaveData choiceData = new ChoiceSaveData()
                 {
                     Text = "New Choice"
                 };
@@ -68,7 +68,7 @@ namespace Soulpace.Dialogues.Editor.Elements
 
             choicePort.userData = userData;
             
-            DSChoiceSaveData choiceData = (DSChoiceSaveData)userData;
+            ChoiceSaveData choiceData = (ChoiceSaveData)userData;
             
             Button deleteChoiceButton = DSElementUtilities.CreateButton("X", () =>
             {

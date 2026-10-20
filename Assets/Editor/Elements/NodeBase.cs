@@ -12,7 +12,7 @@ using UnityEngine.UIElements;
 
 namespace Soulpace.Dialogues.Editor.Elements
 {
-    public class DSNode : Node
+    public class NodeBase : Node
     {
         private const float MIN_WIDTH = 200f;
         private const float MAX_WIDTH = 800f;
@@ -22,7 +22,7 @@ namespace Soulpace.Dialogues.Editor.Elements
         private const string ON_START_EVENT = "OnStart";
         private const string ON_END_EVENT = "OnEnd";
 
-        protected DSGraphView GraphView;
+        protected GraphView GraphView;
         private Color _defaultBackgroundColor;
 
         private VisualElement _textSectionContainer;
@@ -39,10 +39,10 @@ namespace Soulpace.Dialogues.Editor.Elements
 
         public string ID { get; set; }
         public string DialogueName { get; set; }
-        public List<DSChoiceSaveData> Choices { get; set; }
-        public List<DSEventSaveData> Events { get; set; }
+        public List<ChoiceSaveData> Choices { get; set; }
+        public List<EventSaveData> Events { get; set; }
         public string Text { get; set; }
-        public DSDialogueType DialogueType { get; set; }
+        public NodeType NodeType { get; set; }
         public DSGroup Group { get; set; }
         
         private Vector2 _savedSize = new Vector2(350f, 400f);
@@ -68,13 +68,13 @@ namespace Soulpace.Dialogues.Editor.Elements
             }
         }
 
-        public virtual void Initialize(string nodeName, DSGraphView graphView, Vector2 position)
+        public virtual void Initialize(string nodeName, GraphView graphView, Vector2 position)
         {
             ID = Guid.NewGuid().ToString();
             DialogueName = nodeName;
-            Choices = new List<DSChoiceSaveData>();
-            Events = new List<DSEventSaveData>();
-            Text = "Dialogue text";
+            Choices = new List<ChoiceSaveData>();
+            Events = new List<EventSaveData>();
+            Text = "Node";
 
             GraphView = graphView;
             _defaultBackgroundColor = new Color(29f / 255f, 29f / 255f, 30f / 255f);
@@ -226,14 +226,14 @@ namespace Soulpace.Dialogues.Editor.Elements
             VisualElement eventsHeader = new VisualElement();
             eventsHeader.AddToClassList("ds-node__events-header");
 
-            Label eventsLabel = new Label("Events");
-            eventsLabel.AddToClassList("ds-node__events-label");
+            // Label eventsLabel = new Label("Events");
+            // eventsLabel.AddToClassList("ds-node__events-label");
 
-            Button addEventButton = new Button(AddCustomEventPort) { text = "+" };
-            addEventButton.AddToClassList("ds-node__event-add-button");
+            // Button addEventButton = new Button(AddCustomEventPort) { text = "+" };
+            // addEventButton.AddToClassList("ds-node__event-add-button");
 
-            eventsHeader.Add(eventsLabel);
-            eventsHeader.Add(addEventButton);
+            // eventsHeader.Add(eventsLabel);
+            // eventsHeader.Add(addEventButton);
 
             _eventPortsRow = new VisualElement();
             _eventPortsRow.AddToClassList("ds-node__event-ports-row");
@@ -298,10 +298,10 @@ namespace Soulpace.Dialogues.Editor.Elements
             port.portName = "";
             port.style.alignSelf = Align.Center;
 
-            DSEventSaveData data = Events.FirstOrDefault(e => e.EventName == eventName);
+            EventSaveData data = Events.FirstOrDefault(e => e.EventName == eventName);
             if (data == null)
             {
-                data = new DSEventSaveData(eventName);
+                data = new EventSaveData(eventName);
                 if (isStart) Events.Insert(0, data);
                 else Events.Add(data);
             }
@@ -311,7 +311,7 @@ namespace Soulpace.Dialogues.Editor.Elements
             return col;
         }
 
-        private void CreateCustomEventElement(DSEventSaveData eventData)
+        private void CreateCustomEventElement(EventSaveData eventData)
         {
             var col = new VisualElement();
             col.style.flexDirection = FlexDirection.Column;
@@ -427,7 +427,7 @@ namespace Soulpace.Dialogues.Editor.Elements
         protected void AddCustomEventPort()
         {
             int idx = Events.Count(e => e.EventName != ON_START_EVENT && e.EventName != ON_END_EVENT) + 1;
-            var data = new DSEventSaveData($"Event{idx}");
+            var data = new EventSaveData($"Event{idx}");
 
             int at = Events.FindIndex(e => e.EventName == ON_END_EVENT);
             if (at >= 0) Events.Insert(at, data);
@@ -437,7 +437,7 @@ namespace Soulpace.Dialogues.Editor.Elements
             GraphView?.NotifyGraphModified();
         }
 
-        protected void RemoveCustomEventPort(DSEventSaveData eventData, VisualElement col)
+        protected void RemoveCustomEventPort(EventSaveData eventData, VisualElement col)
         {
             Port port = col.Q<Port>();
             if (port != null && port.connected) GraphView.DeleteElements(port.connections);

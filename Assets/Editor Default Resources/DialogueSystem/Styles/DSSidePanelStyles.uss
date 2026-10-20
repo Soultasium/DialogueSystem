@@ -133,6 +133,32 @@ Button:active
     padding: 0;
 }
 
+.ds-toolbar__ping-button {
+    width: 28px;
+    min-width: 28px;
+    height: 28px;
+    min-height: 28px;
+    padding: 0;
+    margin-right: 6px;
+    margin-left: 0;
+    flex-shrink: 0;
+    flex-grow: 0;
+    align-items: center;
+    justify-content: center;
+}
+
+.ds-toolbar__ping-icon
+{
+    width: 20px;
+    height: 20px;
+    --unity-image: resource("d_Project");
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.ds-toolbar__ping-button:hover {
+    background-color: rgba(255, 255, 255, 0.08);
+}
+
 /* Save button unsaved state */
 .ds-toolbar__save-button--unsaved
 {

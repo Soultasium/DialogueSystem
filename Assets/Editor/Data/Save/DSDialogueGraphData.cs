@@ -16,7 +16,7 @@ namespace Soulpace.Dialogues.Editor.Data.Save
         [SerializeField] private long _lastModifiedTimestamp;
         [SerializeField] private int _version = 1;
         
-        [SerializeField] private List<DSNodeData> _nodes = new List<DSNodeData>();
+        [SerializeField] private List<NodeData> _nodes = new List<NodeData>();
         [SerializeField] private List<DSGroupData> _groups = new List<DSGroupData>();
         [SerializeField] private List<DSConnectionData> _connections = new List<DSConnectionData>();
         
@@ -26,7 +26,7 @@ namespace Soulpace.Dialogues.Editor.Data.Save
         public long LastModifiedTimestamp => _lastModifiedTimestamp;
         public int Version => _version;
         
-        public IReadOnlyList<DSNodeData> Nodes => _nodes;
+        public IReadOnlyList<NodeData> Nodes => _nodes;
         public IReadOnlyList<DSGroupData> Groups => _groups;
         public IReadOnlyList<DSConnectionData> Connections => _connections;
 
@@ -40,7 +40,7 @@ namespace Soulpace.Dialogues.Editor.Data.Save
             _lastModifiedTimestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
             _version = 1;
             
-            _nodes = new List<DSNodeData>();
+            _nodes = new List<NodeData>();
             _groups = new List<DSGroupData>();
             _connections = new List<DSConnectionData>();
         }
@@ -64,7 +64,7 @@ namespace Soulpace.Dialogues.Editor.Data.Save
 
         #region Node Operations
 
-        public void AddNode(DSNodeData node)
+        public void AddNode(NodeData node)
         {
             if (node == null) throw new ArgumentNullException(nameof(node));
             _nodes.Add(node);
@@ -79,7 +79,7 @@ namespace Soulpace.Dialogues.Editor.Data.Save
             MarkModified();
         }
 
-        public void UpdateNode(DSNodeData node)
+        public void UpdateNode(NodeData node)
         {
             if (node == null) throw new ArgumentNullException(nameof(node));
             var index = _nodes.FindIndex(n => n.Id == node.Id);
@@ -90,7 +90,7 @@ namespace Soulpace.Dialogues.Editor.Data.Save
             }
         }
 
-        public DSNodeData GetNode(string nodeId)
+        public NodeData GetNode(string nodeId)
         {
             return _nodes.Find(n => n.Id == nodeId);
         }
@@ -191,7 +191,7 @@ namespace Soulpace.Dialogues.Editor.Data.Save
             clone._lastModifiedTimestamp = _lastModifiedTimestamp;
             clone._version = _version;
             
-            clone._nodes = new List<DSNodeData>();
+            clone._nodes = new List<NodeData>();
             foreach (var node in _nodes)
             {
                 clone._nodes.Add(node.Clone());
@@ -240,7 +240,7 @@ namespace Soulpace.Dialogues.Editor.Data.Save
             _graphName = json.GraphName;
             _lastModifiedTimestamp = json.LastModifiedTimestamp;
             _version = json.Version;
-            _nodes = json.Nodes ?? new List<DSNodeData>();
+            _nodes = json.Nodes ?? new List<NodeData>();
             _groups = json.Groups ?? new List<DSGroupData>();
             _connections = json.Connections ?? new List<DSConnectionData>();
         }
@@ -268,7 +268,7 @@ namespace Soulpace.Dialogues.Editor.Data.Save
             _lastModifiedTimestamp = other._lastModifiedTimestamp;
             _version = other._version;
             
-            _nodes = new List<DSNodeData>();
+            _nodes = new List<NodeData>();
             foreach (var node in other._nodes)
             {
                 _nodes.Add(node.Clone());
@@ -300,7 +300,7 @@ namespace Soulpace.Dialogues.Editor.Data.Save
         public string GraphName;
         public long LastModifiedTimestamp;
         public int Version;
-        public List<DSNodeData> Nodes;
+        public List<NodeData> Nodes;
         public List<DSGroupData> Groups;
         public List<DSConnectionData> Connections;
     }

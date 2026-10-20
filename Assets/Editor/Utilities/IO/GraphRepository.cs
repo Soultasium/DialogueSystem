@@ -14,11 +14,11 @@ namespace Soulpace.Dialogues.Editor.Utilities.IO
     /// Repository for managing dialogue graph files.
     /// Handles loading, saving, and listing graphs.
     /// </summary>
-    public class DSGraphRepository
+    public class GraphRepository
     {
         private readonly DSEditorConfig _config;
 
-        public DSGraphRepository(DSEditorConfig config)
+        public GraphRepository(DSEditorConfig config)
         {
             _config = config ?? throw new ArgumentNullException(nameof(config));
         }

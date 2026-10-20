@@ -7,6 +7,6 @@ namespace Soulpace.Dialogues.Editor.Data.Validation
     public class DSNodeErrorData
     {
         public DSErrorData ErrorData { get; set; } = new ();
-        public List<DSNode> Nodes { get; set; } = new ();
+        public List<NodeBase> Nodes { get; set; } = new ();
     }
 }

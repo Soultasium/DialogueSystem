@@ -6,15 +6,15 @@ using UnityEngine;
 
 namespace Soulpace.Dialogues.Editor.Elements
 {
-    public class DSSingleChoiceNode : DSNode
+    public class SimpleNode : NodeBase
     {
-        public override void Initialize(string nodeName, DSGraphView graphView, Vector2 position)
+        public override void Initialize(string nodeName, GraphView graphView, Vector2 position)
         {
             base.Initialize(nodeName, graphView, position);
 
-            DialogueType = DSDialogueType.SingleChoice;
+            NodeType = NodeType.SingleChoice;
 
-            DSChoiceSaveData choiceSata = new DSChoiceSaveData()
+            ChoiceSaveData choiceSata = new ChoiceSaveData()
             {
                 Text = "Next Dialogue"
             };
