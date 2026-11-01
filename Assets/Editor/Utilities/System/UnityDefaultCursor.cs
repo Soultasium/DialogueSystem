@@ -1,7 +1,7 @@
 using System.Reflection;
 using Cursor = UnityEngine.UIElements.Cursor;
 
-namespace Soulpace.Dialogues.Editor.Utilities.System
+namespace AnimaForge.Dialogues.Editor.Utilities.System
 {
     /// <summary>
     /// Settings the cursor via code. Thanks to:

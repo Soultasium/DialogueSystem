@@ -1,9 +1,8 @@
-namespace Soulpace.Dialogues.Data
+namespace AnimaForge.Dialogues.Data
 {
     public enum NodeType
     {
-        SingleChoice,
-        MultipleChoice,
-		ChoiceNode
+        Default,
+        Event
     }
 }

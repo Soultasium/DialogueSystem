@@ -1,9 +1,9 @@
 using System;
-using Soulpace.Dialogues.Editor.Elements;
+using AnimaForge.Dialogues.Editor.Elements;
 using UnityEditor.Experimental.GraphView;
 using UnityEngine.UIElements;
 
-namespace Soulpace.Dialogues.Editor.Utilities.Extensions
+namespace AnimaForge.Dialogues.Editor.Utilities.Extensions
 {
     public static class DSElementUtilities
     {

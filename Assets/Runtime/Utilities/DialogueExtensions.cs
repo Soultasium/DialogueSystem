@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Soulpace.Dialogues.Utilities
+namespace AnimaForge.Dialogues.Utilities
 {
 	public static class DialogueExtensions { }
 }

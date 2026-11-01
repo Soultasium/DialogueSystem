@@ -1,4 +1,4 @@
-namespace Soulpace.Dialogues.Editor.Utilities.Text
+namespace AnimaForge.Dialogues.Editor.Utilities.Text
 {
     public static class TextUtility
     {

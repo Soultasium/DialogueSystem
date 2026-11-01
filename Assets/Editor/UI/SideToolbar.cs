@@ -1,16 +1,16 @@
 using System;
 using System.Collections.Generic;
-using Soulpace.Dialogues.Editor.Data.Config;
-using Soulpace.Dialogues.Editor.Utilities.Extensions;
-using Soulpace.Dialogues.Editor.Utilities.IO;
-using Soulpace.Dialogues.Editor.Utilities.Styling;
-using Soulpace.Dialogues.Editor.Utilities.System;
-using Soulpace.Dialogues.Editor.Utilities.Text;
+using AnimaForge.Dialogues.Editor.Data.Config;
+using AnimaForge.Dialogues.Editor.Utilities.Extensions;
+using AnimaForge.Dialogues.Editor.Utilities.IO;
+using AnimaForge.Dialogues.Editor.Utilities.Styling;
+using AnimaForge.Dialogues.Editor.Utilities.System;
+using AnimaForge.Dialogues.Editor.Utilities.Text;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.UIElements;
 
-namespace Soulpace.Dialogues.Editor.UI.Toolbar
+namespace AnimaForge.Dialogues.Editor.UI.Toolbar
 {
     /// <summary>
     /// Side toolbar for the dialogue graph editor.

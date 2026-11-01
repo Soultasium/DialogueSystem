@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-namespace Soulpace.Dialogues.Editor.Data.Save
+namespace AnimaForge.Dialogues.Editor.Data.Save
 {
     /// <summary>
     /// Serializable data for a connection between two nodes

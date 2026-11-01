@@ -1,7 +1,7 @@
 using UnityEditor;
 using UnityEngine.UIElements;
 
-namespace Soulpace.Dialogues.Editor.Utilities.Styling
+namespace AnimaForge.Dialogues.Editor.Utilities.Styling
 {
     public static class DSStyleUtility
     {

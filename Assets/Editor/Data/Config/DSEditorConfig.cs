@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Soulpace.Dialogues.Editor.Data.Config
+namespace AnimaForge.Dialogues.Editor.Data.Config
 {
     /// <summary>
     /// Central configuration ScriptableObject for the Dialogue System Editor.

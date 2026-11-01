@@ -1,7 +1,7 @@
 using System.Collections.Generic;
-using Soulpace.Dialogues.Data;
+using AnimaForge.Dialogues.Data;
 
-namespace Soulpace.Dialogues.Editor.Utilities.Collections
+namespace AnimaForge.Dialogues.Editor.Utilities.Collections
 {
     public static class CollectionUtility
     {

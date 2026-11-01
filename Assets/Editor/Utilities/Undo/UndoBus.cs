@@ -1,8 +1,8 @@
 using System;
-using Soulpace.Dialogues.Editor.Data.Save;
+using AnimaForge.Dialogues.Editor.Data.Save;
 using UnityEditor;
 
-namespace Soulpace.Dialogues.Editor.Utilities.UndoRedo
+namespace AnimaForge.Dialogues.Editor.Utilities.UndoRedo
 {
     /// <summary>
     /// Thin wrapper around Unity's built-in Undo system for dialogue graph operations.

@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Soulpace.Dialogues.Core
+namespace AnimaForge.Dialogues.Core
 {
     public class DialogueEvents { }
 }

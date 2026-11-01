@@ -1,9 +1,9 @@
 using System.IO;
-using Soulpace.Dialogues.Editor.Data.Config;
+using AnimaForge.Dialogues.Editor.Data.Config;
 using UnityEditor;
 using UnityEngine;
 
-namespace Soulpace.Dialogues.Editor.Utilities.IO
+namespace AnimaForge.Dialogues.Editor.Utilities.IO
 {
     /// <summary>
     /// Provides access to the DSEditorConfig ScriptableObject.

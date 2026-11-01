@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
-using Soulpace.Dialogues.Data;
+using AnimaForge.Dialogues.Data;
 using UnityEngine;
 
-namespace Soulpace.Dialogues.Editor.Data.Save
+namespace AnimaForge.Dialogues.Editor.Data.Save
 {
     [Serializable]
     public class DSNodeSaveData

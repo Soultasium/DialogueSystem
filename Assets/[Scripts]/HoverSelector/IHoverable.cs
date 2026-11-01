@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace Soulpace.Inputs
+namespace AnimaForge.Inputs
 {
     public interface IHoverable
     {

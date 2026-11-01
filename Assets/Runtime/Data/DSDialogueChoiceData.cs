@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-namespace Soulpace.Dialogues.Data
+namespace AnimaForge.Dialogues.Data
 {
     using ScriptableObjects;
     

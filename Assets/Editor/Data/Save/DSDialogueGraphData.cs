@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace Soulpace.Dialogues.Editor.Data.Save
+namespace AnimaForge.Dialogues.Editor.Data.Save
 {
     /// <summary>
     /// Complete dialogue graph data stored in a single ScriptableObject.

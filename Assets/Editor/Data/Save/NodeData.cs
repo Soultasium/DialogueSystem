@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
-using Soulpace.Dialogues.Data;
+using AnimaForge.Dialogues.Data;
 using UnityEngine;
 
-namespace Soulpace.Dialogues.Editor.Data.Save
+namespace AnimaForge.Dialogues.Editor.Data.Save
 {
     /// <summary>
     /// Serializable data for a single dialogue node.
@@ -45,7 +45,7 @@ namespace Soulpace.Dialogues.Editor.Data.Save
             _id = Guid.NewGuid().ToString();
             _name = "New Dialogue";
             _text = "Dialogue text";
-            _nodeType = NodeType.SingleChoice;
+            _nodeType = NodeType.Default;
             _position = Vector2.zero;
             _groupId = null;
             _isTextExpanded = true;

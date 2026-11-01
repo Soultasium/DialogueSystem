@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Soulpace.Dialogues.ScriptableObjects
+namespace AnimaForge.Dialogues.ScriptableObjects
 {
     public class DSDialogueGroupSO : ScriptableObject
     {

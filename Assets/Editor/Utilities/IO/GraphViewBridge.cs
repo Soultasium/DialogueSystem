@@ -1,16 +1,16 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Soulpace.Dialogues.Data;
-using Soulpace.Dialogues.Editor.Data.Save;
-using Soulpace.Dialogues.Editor.Elements;
-using Soulpace.Dialogues.Editor.Utilities.UndoRedo;
+using AnimaForge.Dialogues.Data;
+using AnimaForge.Dialogues.Editor.Data.Save;
+using AnimaForge.Dialogues.Editor.Elements;
+using AnimaForge.Dialogues.Editor.Utilities.UndoRedo;
 using UnityEditor;
 using UnityEditor.Experimental.GraphView;
 using UnityEngine;
-using GraphView = Soulpace.Dialogues.Editor.Elements.GraphView;
+using GraphView = AnimaForge.Dialogues.Editor.Elements.GraphView;
 
-namespace Soulpace.Dialogues.Editor.Utilities.IO
+namespace AnimaForge.Dialogues.Editor.Utilities.IO
 {
     /// <summary>
     /// Bridge between the visual DSGraphView and the data model DSDialogueGraphData.
@@ -164,16 +164,21 @@ namespace Soulpace.Dialogues.Editor.Utilities.IO
 
         private NodeBase CreateNodeElement(NodeData nodeData)
         {
+            // Legacy graphs stored a GUID as the node id and the readable name separately.
+            // The readable ID is the identity now, so fall back to the old name for those nodes.
+            string desiredId = Guid.TryParse(nodeData.Id, out _) ? nodeData.Name : nodeData.Id;
+            if (string.IsNullOrWhiteSpace(desiredId))
+                desiredId = null;
+
             var node = _graphView.CreateNode(
-                nodeData.Name,
                 nodeData.NodeType,
                 nodeData.Position,
-                shouldDraw: false);
+                shouldDraw: false,
+                desiredId: desiredId);
 
             if (node == null)
                 return null;
 
-            node.ID = nodeData.Id;
             node.Text = nodeData.Text;
             
             // Convert choices
@@ -253,7 +258,7 @@ namespace Soulpace.Dialogues.Editor.Utilities.IO
 
         private NodeData CreateNodeDataFromElement(NodeBase nodeBase)
         {
-            var nodeData = new NodeData(nodeBase.DialogueName, nodeBase.NodeType, nodeBase.GetPosition().position);
+            var nodeData = new NodeData(nodeBase.ID, nodeBase.NodeType, nodeBase.GetPosition().position);
             nodeData.SetId(nodeBase.ID);
             nodeData.SetText(nodeBase.Text);
             nodeData.SetGroupId(nodeBase.Group?.ID);

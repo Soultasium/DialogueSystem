@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEditor;
 #endif
 
-namespace Soulpace.Dialogues.ScriptableObjects
+namespace AnimaForge.Dialogues.ScriptableObjects
 {
     [CreateAssetMenu(fileName = "DialogueGraphConfig", menuName = "Dialogue System/Create Graph Config" , order = 1)]
     public class DSGraphConfig : ScriptableObject

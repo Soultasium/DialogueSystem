@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace Soulpace.Dialogues.ScriptableObjects
+namespace AnimaForge.Dialogues.ScriptableObjects
 {
     using Data;
     

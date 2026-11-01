@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace Soulpace.Dialogues.Runtime.Data
+namespace AnimaForge.Dialogues.Runtime.Data
 {
     /// <summary>
     /// Runtime dialogue graph data structure.

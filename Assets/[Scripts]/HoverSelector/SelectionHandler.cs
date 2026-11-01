@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-namespace Soulpace.Inputs
+namespace AnimaForge.Inputs
 {
     public class SelectionHandler : MonoBehaviour
     {

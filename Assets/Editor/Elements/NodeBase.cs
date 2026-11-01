@@ -1,16 +1,16 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Soulpace.Dialogues.Data;
-using Soulpace.Dialogues.Editor.Data.Save;
-using Soulpace.Dialogues.Editor.Utilities.Extensions;
-using Soulpace.Dialogues.Editor.Utilities.Styling;
-using Soulpace.Dialogues.Editor.Utilities.Text;
+using AnimaForge.Dialogues.Data;
+using AnimaForge.Dialogues.Editor.Data.Save;
+using AnimaForge.Dialogues.Editor.Utilities.Extensions;
+using AnimaForge.Dialogues.Editor.Utilities.Styling;
+using AnimaForge.Dialogues.Editor.Utilities.Text;
 using UnityEditor.Experimental.GraphView;
 using UnityEngine;
 using UnityEngine.UIElements;
 
-namespace Soulpace.Dialogues.Editor.Elements
+namespace AnimaForge.Dialogues.Editor.Elements
 {
     public class NodeBase : Node
     {
@@ -23,7 +23,6 @@ namespace Soulpace.Dialogues.Editor.Elements
         private const string ON_END_EVENT = "OnEnd";
 
         protected GraphView GraphView;
-        private Color _defaultBackgroundColor;
 
         private VisualElement _textSectionContainer;
         private TextField _textTextField;
@@ -37,8 +36,10 @@ namespace Soulpace.Dialogues.Editor.Elements
         private bool _isResizing = false;
         private Vector2 _lastMousePosition;
 
-        public string ID { get; set; }
-        public string DialogueName { get; set; }
+        /// <summary>
+        /// Human-readable node ID. Unique within the graph; assigned and renamed only through <see cref="Elements.GraphView"/>.
+        /// </summary>
+        public string ID { get; internal set; }
         public List<ChoiceSaveData> Choices { get; set; }
         public List<EventSaveData> Events { get; set; }
         public string Text { get; set; }
@@ -68,16 +69,13 @@ namespace Soulpace.Dialogues.Editor.Elements
             }
         }
 
-        public virtual void Initialize(string nodeName, GraphView graphView, Vector2 position)
+        public virtual void Initialize(GraphView graphView, Vector2 position)
         {
-            ID = Guid.NewGuid().ToString();
-            DialogueName = nodeName;
             Choices = new List<ChoiceSaveData>();
             Events = new List<EventSaveData>();
             Text = "Node";
 
             GraphView = graphView;
-            _defaultBackgroundColor = new Color(29f / 255f, 29f / 255f, 30f / 255f);
 
             SetPosition(new Rect(position, new Vector2(350f, 400f)));
             style.width = 350f;
@@ -139,38 +137,12 @@ namespace Soulpace.Dialogues.Editor.Elements
 
         protected virtual void DrawTitleContainer()
         {
-            TextField dialogueNameTextField = DSElementUtilities.CreateTextField(DialogueName,
-                onValueChange: callback =>
-                {
-                    TextField target = (TextField)callback.target;
-                    target.value = callback.newValue.RemoveSpecialCharacters();
-                    target.style.width = Mathf.Max(60f, target.value.Length * 7.5f);
-
-                    if (string.IsNullOrEmpty(target.value))
-                    {
-                        if (!string.IsNullOrEmpty(DialogueName)) ++GraphView.NameErrorsAmount;
-                    }
-                    else if (string.IsNullOrEmpty(DialogueName))
-                    {
-                        --GraphView.NameErrorsAmount;
-                    }
-
-                    if (Group == null)
-                    {
-                        GraphView.RemoveUngroupedNode(this);
-                        DialogueName = target.value;
-                        GraphView.AddUngroupedNode(this);
-                        return;
-                    }
-
-                    DSGroup currentGroup = Group;
-                    GraphView.RemoveGroupedNode(this, Group);
-                    DialogueName = target.value;
-                    GraphView.AddGroupedNode(this, currentGroup);
-                });
+            TextField dialogueNameTextField = DSElementUtilities.CreateTextField(ID, onValueChange: OnIdFieldChanged);
             
+            // Commit on Enter / focus loss only, so half-typed IDs are never uniquified.
+            dialogueNameTextField.isDelayed = true;
             dialogueNameTextField.style.flexGrow = 0;
-            dialogueNameTextField.style.width = Mathf.Max(60f, DialogueName.Length * 7.5f);
+            dialogueNameTextField.style.width = GetIdFieldWidth(ID);
             
             dialogueNameTextField.AddClasses(
                 "ds-node__textfield",
@@ -189,6 +161,19 @@ namespace Soulpace.Dialogues.Editor.Elements
             titleContainer.Insert(1, dialogueNameTextField);
             titleContainer.Insert(2, spacer);
         }
+
+        private void OnIdFieldChanged(ChangeEvent<string> callback)
+        {
+            TextField target = (TextField)callback.target;
+
+            // GraphView sanitizes, uniquifies and registers the ID; empty input keeps the old ID.
+            string committedId = GraphView.RenameNode(this, callback.newValue);
+
+            target.SetValueWithoutNotify(committedId);
+            target.style.width = GetIdFieldWidth(committedId);
+        }
+
+        private static float GetIdFieldWidth(string id) => Mathf.Max(60f, id.Length * 7.5f);
 
         // ── Input Container ──────────────────────────────────────────
 
@@ -484,6 +469,8 @@ namespace Soulpace.Dialogues.Editor.Elements
 
         // ── Utilities ────────────────────────────────────────────────
 
+        public List<Port> GetAllPorts() => this.Query<Port>().ToList();
+
         public void DisconnectAllPorts()
         {
             DisconnectInputPorts();
@@ -508,8 +495,5 @@ namespace Soulpace.Dialogues.Editor.Elements
             Port inputPort = (Port)inputContainer.Children().First();
             return !inputPort.connected;
         }
-
-        public void SetErrorStyle(Color color) => mainContainer.style.backgroundColor = color;
-        public void ResetStyle() => mainContainer.style.backgroundColor = _defaultBackgroundColor;
     }
 }

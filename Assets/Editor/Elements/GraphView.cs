@@ -1,17 +1,17 @@
 using System;
 using System.Collections.Generic;
-using Soulpace.Dialogues.Data;
-using Soulpace.Dialogues.Editor.Data.Save;
-using Soulpace.Dialogues.Editor.Data.Validation;
-using Soulpace.Dialogues.Editor.Utilities.Styling;
-using Soulpace.Dialogues.Editor.Utilities.Text;
-using Soulpace.Dialogues.Editor.Windows;
+using System.Linq;
+using AnimaForge.Dialogues.Data;
+using AnimaForge.Dialogues.Editor.Utilities.Naming;
+using AnimaForge.Dialogues.Editor.Utilities.Styling;
+using AnimaForge.Dialogues.Editor.Utilities.Text;
+using AnimaForge.Dialogues.Editor.Windows;
 using UnityEngine;
 using UnityEditor;
 using UnityEditor.Experimental.GraphView;
 using UnityEngine.UIElements;
 
-namespace Soulpace.Dialogues.Editor.Elements
+namespace AnimaForge.Dialogues.Editor.Elements
 {
     public class GraphView : UnityEditor.Experimental.GraphView.GraphView
     {
@@ -20,11 +20,10 @@ namespace Soulpace.Dialogues.Editor.Elements
         
         private MiniMap _minimap;
 
-        private SerializableDictionary<string, DSNodeErrorData> _ungroupedNodes;
-        private SerializableDictionary<string, DSGroupErrorData> _groups;
-        private SerializableDictionary<Group, SerializableDictionary<string, DSNodeErrorData>> _groupedNodes;
-
-        private int _nameErrorsAmount = 0;
+        /// <summary>
+        /// Graph-wide registry of node IDs. The single source of truth for ID uniqueness.
+        /// </summary>
+        private readonly Dictionary<string, NodeBase> _nodesById = new Dictionary<string, NodeBase>();
         
         /// <summary>
         /// When true, suppresses OnGraphModified events (used during loading)
@@ -46,25 +45,10 @@ namespace Soulpace.Dialogues.Editor.Elements
                 OnGraphModified?.Invoke();
             }
         }
-
-        public int NameErrorsAmount
-        {
-            get => _nameErrorsAmount;
-            set
-            {
-                _nameErrorsAmount = value;
-                // Note: EnableSaving/DisableSaving removed - handled by new system
-            }
-        }
-        
         
         public GraphView(EditorWindow editorWindow)
         {
             _editorWindow = editorWindow;
-            
-            _ungroupedNodes = new SerializableDictionary<string, DSNodeErrorData>();
-            _groups = new SerializableDictionary<string, DSGroupErrorData>();
-            _groupedNodes = new SerializableDictionary<Group, SerializableDictionary<string, DSNodeErrorData>>();
             
             AddManipulators();
             AddSearchWindow();
@@ -124,8 +108,7 @@ namespace Soulpace.Dialogues.Editor.Elements
             this.AddManipulator(new RectangleSelector());
 
             // Context menus disabled - using SearchWindow instead
-            // this.AddManipulator(CreateNodeContextualMenu("Add Node (Single Choice)", DSDialogueType.SingleChoice));
-            // this.AddManipulator(CreateNodeContextualMenu("Add Node (Multiple Choice)", DSDialogueType.MultipleChoice));
+            // this.AddManipulator(CreateNodeContextualMenu("Add Node (Single Choice)", NodeType.Default));
             // this.AddManipulator(CreateGroupContextualMenu());
         }
 
@@ -134,7 +117,7 @@ namespace Soulpace.Dialogues.Editor.Elements
             ContextualMenuManipulator contextualMenuManipulator = new ContextualMenuManipulator(
                 menuEvent => menuEvent.menu.AppendAction(
                     actionTitle,
-                    actionEvent => AddElement(CreateNode("DialogueName", nodeType,
+                    actionEvent => AddElement(CreateNode(nodeType,
                         GetLocalMousePosition(actionEvent.eventInfo.localMousePosition)))));
             
             return contextualMenuManipulator;
@@ -155,28 +138,31 @@ namespace Soulpace.Dialogues.Editor.Elements
 
         #region Elements Creation
 
-        public NodeBase CreateNode(string nodeName, NodeType type, Vector2 mousePosition,
-            bool shouldDraw = true)
+        /// <summary>
+        /// Creates a node and registers its ID. When <paramref name="desiredId"/> is null a
+        /// <c>Type_xxxxxx</c> ID is generated; otherwise it is sanitized and uniquified.
+        /// The caller is responsible for adding the node to the graph with AddElement.
+        /// </summary>
+        public NodeBase CreateNode(NodeType type, Vector2 position, bool shouldDraw = true, string desiredId = null)
         {
-            Type nodeType = type switch
+            (Type nodeClass, string idPrefix) = type switch
             {
-                NodeType.SingleChoice => typeof(SimpleNode),
-                NodeType.MultipleChoice => typeof(MultipleChoiceNodeBase),
-                NodeType.ChoiceNode => typeof(ChoiceNode),
+                NodeType.Default => (typeof(DefaultChoiceNode), "Text"),
+                NodeType.Event => (typeof(EventNode), "Event"),
                 _ => throw new ArgumentOutOfRangeException(nameof(type), type, null)
             };
             
-            NodeBase nodeBase = (NodeBase)Activator.CreateInstance(nodeType);
+            NodeBase nodeBase = (NodeBase)Activator.CreateInstance(nodeClass);
             
-            nodeBase.Initialize(nodeName, this, mousePosition);
+            nodeBase.Initialize(this, position);
+
+            RegisterNode(nodeBase, desiredId ?? UniqueIdUtility.Generate(idPrefix));
 
             if (shouldDraw)
             {
                 nodeBase.Draw();
             }
 
-            AddUngroupedNode(nodeBase);
-            
             NotifyGraphModified();
             
             return nodeBase;
@@ -194,8 +180,6 @@ namespace Soulpace.Dialogues.Editor.Elements
         public DSGroup CreateGroup(string title, Vector2 mousePosition)
         {
             DSGroup group = new DSGroup(title, mousePosition);
-            
-            AddGroup(group);
             
             AddElement(group);
 
@@ -216,58 +200,152 @@ namespace Soulpace.Dialogues.Editor.Elements
 
         #endregion
 
+        #region Node ID Registry
+
+        public int RegisteredNodeCount => _nodesById.Count;
+
+        public bool IsIdRegistered(string id) => id != null && _nodesById.ContainsKey(id);
+
+        public bool TryGetNode(string id, out NodeBase node)
+        {
+            node = null;
+            return id != null && _nodesById.TryGetValue(id, out node);
+        }
+
+        /// <summary>
+        /// Assigns a graph-unique ID to the node and stores it in the registry.
+        /// Returns the ID that was actually assigned.
+        /// </summary>
+        public string RegisterNode(NodeBase node, string desiredId)
+        {
+            UnregisterNode(node);
+
+            string sanitized = UniqueIdUtility.Sanitize(desiredId);
+
+            if (string.IsNullOrEmpty(sanitized))
+            {
+                sanitized = UniqueIdUtility.Generate("Node");
+            }
+
+            string uniqueId = UniqueIdUtility.MakeUnique(sanitized, _nodesById.ContainsKey);
+
+            node.ID = uniqueId;
+            _nodesById[uniqueId] = node;
+
+            return uniqueId;
+        }
+
+        /// <summary>
+        /// Renames a node. The requested ID is sanitized and uniquified (<c>Something</c>, <c>Something_1</c>, ...).
+        /// Empty input keeps the current ID. Returns the ID the node ended up with.
+        /// </summary>
+        public string RenameNode(NodeBase node, string desiredId)
+        {
+            string sanitized = UniqueIdUtility.Sanitize(desiredId);
+
+            if (string.IsNullOrEmpty(sanitized) || sanitized == node.ID)
+                return node.ID;
+
+            string uniqueId = UniqueIdUtility.MakeUnique(sanitized, _nodesById.ContainsKey);
+
+            UnregisterNode(node);
+
+            node.ID = uniqueId;
+            _nodesById[uniqueId] = node;
+
+            NotifyGraphModified();
+
+            return uniqueId;
+        }
+
+        public void UnregisterNode(NodeBase node)
+        {
+            if (node?.ID == null)
+                return;
+
+            if (_nodesById.TryGetValue(node.ID, out NodeBase registered) && registered == node)
+            {
+                _nodesById.Remove(node.ID);
+            }
+        }
+
+        #endregion
+
         #region Callbacks
 
         private void OnElementsDeleted()
         {
             deleteSelection = (operationName, askUser) =>
             {
-                int count = selection.Count;
-                for (int i = count -1; i >= 0; i--)
+                HashSet<GraphElement> elementsToDelete = CollectElementsToDelete();
+
+                if (elementsToDelete.Count == 0)
+                    return;
+
+                // Take nodes out of their groups first, so the groups never hold stale references.
+                foreach (NodeBase node in elementsToDelete.OfType<NodeBase>())
                 {
-                    switch (selection[i])
+                    if (node.Group != null && node.Group.containedElements.Contains(node))
                     {
-                        case DSGroup group:
-                        {
-                            List<NodeBase> nodesToDelete = new List<NodeBase>();
-                            foreach (GraphElement groupElement in group.containedElements)
-                            {
-                                if (groupElement is not NodeBase groupNode)
-                                    continue;
-
-                                nodesToDelete.Add(groupNode);
-                            }
-
-                            for (int j = nodesToDelete.Count - 1; j >= 0; j--)
-                            {
-                                group.RemoveElement(nodesToDelete[j]);
-                            }
-
-                            RemoveGroup(group);
-                            RemoveElement(group);
-                            break;
-                        }                        
-                        case NodeBase node:
-                        {
-                            node.Group?.RemoveElement(node);
-                            RemoveUngroupedNode(node);
-                            
-                            node.DisconnectAllPorts();
-                            
-                            RemoveElement(node);
-                            break;
-                        }
-                        case Edge edge:
-                        {
-                            RemoveElement(edge);
-                            break;
-                        }
+                        node.Group.RemoveElement(node);
                     }
                 }
-                
-                // Notify that graph was modified
-                NotifyGraphModified();
+
+                ClearSelection();
+
+                // One call removes groups, nodes and edges. graphViewChanged unregisters IDs and notifies once.
+                DeleteElements(elementsToDelete);
+
+                // Make sure no port keeps a reference to a deleted edge.
+                foreach (Edge edge in elementsToDelete.OfType<Edge>())
+                {
+                    edge.input?.Disconnect(edge);
+                    edge.output?.Disconnect(edge);
+                }
             };
+        }
+
+        /// <summary>
+        /// Selected nodes, the nodes inside selected groups, the groups themselves and every edge
+        /// connected to a node that is going away.
+        /// </summary>
+        private HashSet<GraphElement> CollectElementsToDelete()
+        {
+            HashSet<GraphElement> elements = new HashSet<GraphElement>();
+
+            foreach (ISelectable selectable in selection)
+            {
+                switch (selectable)
+                {
+                    case DSGroup group:
+                        elements.Add(group);
+                        foreach (GraphElement contained in group.containedElements)
+                        {
+                            if (contained is NodeBase groupedNode)
+                                elements.Add(groupedNode);
+                        }
+                        break;
+                    case NodeBase node:
+                        elements.Add(node);
+                        break;
+                    case Edge edge:
+                        elements.Add(edge);
+                        break;
+                }
+            }
+
+            foreach (NodeBase node in elements.OfType<NodeBase>().ToList())
+            {
+                foreach (Port port in node.GetAllPorts())
+                {
+                    foreach (Edge edge in port.connections)
+                    {
+                        elements.Add(edge);
+                    }
+                }
+            }
+
+            return elements;
         }
 
         private void OnGroupElementsAdded()
@@ -276,13 +354,10 @@ namespace Soulpace.Dialogues.Editor.Elements
             {
                 foreach (GraphElement element in elements)
                 {
-                    if (element is not NodeBase node)
-                        continue;
-
-                    DSGroup dsGroup = (DSGroup)group;
-                    
-                    RemoveUngroupedNode(node);
-                    AddGroupedNode(node, dsGroup);
+                    if (element is NodeBase node)
+                    {
+                        node.Group = (DSGroup)group;
+                    }
                 }
             };
         }
@@ -293,11 +368,10 @@ namespace Soulpace.Dialogues.Editor.Elements
             {
                 foreach (GraphElement element in elements)
                 {
-                    if (element is not NodeBase node)
-                        continue;
-
-                    RemoveGroupedNode(node, group);
-                    AddUngroupedNode(node);
+                    if (element is NodeBase node)
+                    {
+                        node.Group = null;
+                    }
                 }
             };
         }
@@ -306,27 +380,9 @@ namespace Soulpace.Dialogues.Editor.Elements
         {
             groupTitleChanged = (group, newTitle) =>
             {
-                DSGroup dsGroup = (DSGroup)group;
+                group.title = newTitle.RemoveSpecialCharacters();
 
-                dsGroup.title = newTitle.RemoveSpecialCharacters();
-
-                if (string.IsNullOrEmpty(dsGroup.title))
-                {
-                    if (!string.IsNullOrEmpty(dsGroup.OldTitle))
-                    {
-                        ++NameErrorsAmount;
-                    }
-                }
-                else if (string.IsNullOrEmpty(dsGroup.OldTitle))
-                {
-                    --NameErrorsAmount;
-                }
-
-                RemoveGroup(dsGroup);
-                
-                dsGroup.OldTitle = dsGroup.title;
-                
-                AddGroup(dsGroup);
+                NotifyGraphModified();
             };
         }
 
@@ -334,36 +390,21 @@ namespace Soulpace.Dialogues.Editor.Elements
         {
             graphViewChanged = (changes) =>
             {
-                bool modified = false;
-                
-                if (changes.edgesToCreate != null)
-                {
-                    foreach (var edge in changes.edgesToCreate)
-                    {
-                        NodeBase nextNodeBase = (NodeBase)edge.input.node;
-
-                        ChoiceSaveData choiceData = (ChoiceSaveData)edge.output.userData;
-
-                        choiceData.NodeID = nextNodeBase.ID;
-                    }
-                    modified = changes.edgesToCreate.Count > 0;
-                }
+                bool modified = changes.edgesToCreate is { Count: > 0 };
 
                 if (changes.elementsToRemove != null)
                 {
-                    foreach (var element in changes.elementsToRemove)
+                    foreach (GraphElement element in changes.elementsToRemove)
                     {
-                        if (element is not Edge edge)
-                            continue;
-
-                        ChoiceSaveData choiceData = (ChoiceSaveData)edge.output.userData;
-
-                        choiceData.NodeID = "";
+                        if (element is NodeBase node)
+                        {
+                            UnregisterNode(node);
+                        }
                     }
-                    modified = modified || changes.elementsToRemove.Count > 0;
+
+                    modified |= changes.elementsToRemove.Count > 0;
                 }
 
-                // Notify that graph was modified
                 if (modified)
                 {
                     NotifyGraphModified();
@@ -371,197 +412,6 @@ namespace Soulpace.Dialogues.Editor.Elements
 
                 return changes;
             };
-        }
-
-        #endregion
-        
-        #region Repeated Elements
-        
-        public void AddUngroupedNode(NodeBase nodeBase)
-        {
-            string nodeName = nodeBase.DialogueName.ToLower();
-
-            if (!_ungroupedNodes.TryGetValue(nodeName, out var ungroupedNode))
-            {
-                DSNodeErrorData nodeErrorData = new DSNodeErrorData();
-                
-                nodeErrorData.Nodes.Add(nodeBase);
-                
-                _ungroupedNodes.Add(nodeName, nodeErrorData);
-
-                return;
-            }
-
-            List<NodeBase> ungroupedNodesList = ungroupedNode.Nodes;
-
-            ungroupedNodesList.Add(nodeBase);
-
-            Color errorColor = _ungroupedNodes[nodeName].ErrorData.Color;
-
-            nodeBase.SetErrorStyle(errorColor);
-
-            if (ungroupedNodesList.Count == 2)
-            {
-                
-                ++NameErrorsAmount
-                    ;
-                ungroupedNodesList[0].SetErrorStyle(errorColor);
-            }
-        }
-
-        public void RemoveUngroupedNode(NodeBase nodeBase)
-        {
-            string nodeName = nodeBase.DialogueName.ToLower();
-             
-            List<NodeBase> ungroupedNodesList = _ungroupedNodes[nodeName].Nodes;
-             
-            ungroupedNodesList.Remove(nodeBase);
-             
-            nodeBase.ResetStyle();
-
-            if (ungroupedNodesList.Count == 1)
-            {
-                --NameErrorsAmount;
-                
-                ungroupedNodesList[0].ResetStyle();
-                
-                return;
-            }
-
-            if (ungroupedNodesList.Count == 0)
-            {
-                _ungroupedNodes.Remove(nodeName);
-            }
-        }
-
-        private void AddGroup(DSGroup group)
-        {
-            string groupName = group.title.ToLower();
-
-            if (!_groups.ContainsKey(groupName))
-            {
-                DSGroupErrorData groupErrorData = new DSGroupErrorData();
-
-                groupErrorData.Groups.Add(group);
-
-                _groups.Add(groupName, groupErrorData);
-
-                return;
-            }
-            
-            List<DSGroup> groupsList = _groups[groupName].Groups;
-            
-            groupsList.Add(group);
-            
-            Color errorColor = _groups[groupName].ErrorData.Color;
-            
-            group.SetErrorStyle(errorColor);
-
-            if (groupsList.Count == 2)
-            {
-                ++NameErrorsAmount
-                    ;
-                
-                groupsList[0].SetErrorStyle(errorColor);
-            }
-        }
-
-        private void RemoveGroup(DSGroup group)
-        {
-            string oldGroupName = group.OldTitle.ToLower();
-
-            List<DSGroup> groupsList = _groups[oldGroupName].Groups;
-            
-            _groups[oldGroupName].Groups.Remove(group);
-            
-            group.ResetStyle();
-
-            if (groupsList.Count == 1)
-            {
-                --NameErrorsAmount
-                    ;
-                
-                groupsList[0].ResetStyle();
-                
-                return;
-            }
-
-            if (groupsList.Count == 0)
-            {
-                _groups.Remove(oldGroupName);
-            }
-        }
-
-        public void AddGroupedNode(NodeBase nodeBase, DSGroup group)
-        {
-            string nodeName = nodeBase.DialogueName.ToLower();
-            
-            nodeBase.Group = group;
-
-            if (!_groupedNodes.ContainsKey(group))
-            {
-                _groupedNodes.Add(group, new SerializableDictionary<string, DSNodeErrorData>());
-            }
-
-            if (!_groupedNodes[group].ContainsKey(nodeName))
-            {
-                DSNodeErrorData nodeErrorData = new DSNodeErrorData();
-
-                nodeErrorData.Nodes.Add(nodeBase);
-                
-                _groupedNodes[group].Add(nodeName, nodeErrorData);
-                
-                return;
-            }
-            
-            List<NodeBase> groupedNodesList = _groupedNodes[group][nodeName].Nodes;
-            
-            groupedNodesList.Add(nodeBase);
-
-            Color errorColor = _groupedNodes[group][nodeName].ErrorData.Color;
-
-            nodeBase.SetErrorStyle(errorColor);
-
-            if (groupedNodesList.Count == 2)
-            {
-                ++NameErrorsAmount
-                    ;
-                
-                groupedNodesList[0].SetErrorStyle(errorColor);
-            }
-        }
-
-        public void RemoveGroupedNode(NodeBase nodeBase, Group group)
-        {
-            string nodeName = nodeBase.DialogueName.ToLower();
-
-            nodeBase.Group = null;
-
-            List<NodeBase> groupedNodesList = _groupedNodes[group][nodeName].Nodes;
-
-            groupedNodesList.Remove(nodeBase);
-            
-            nodeBase.ResetStyle();
-
-            if (groupedNodesList.Count == 1)
-            {
-                --NameErrorsAmount
-                    ;
-                
-                groupedNodesList[0].ResetStyle();
-                
-                return;
-            }
-
-            if (groupedNodesList.Count == 0)
-            {
-                _groupedNodes[group].Remove(nodeName);
-
-                if (_groupedNodes[group].Count == 0)
-                {
-                    _groupedNodes.Remove(group);
-                }
-            }
         }
 
         #endregion
@@ -646,11 +496,7 @@ namespace Soulpace.Dialogues.Editor.Elements
         {
             graphElements.ForEach(graphElement => RemoveElement(graphElement));
             
-            _groups.Clear();
-            _groupedNodes.Clear();
-            _ungroupedNodes.Clear();
-
-            NameErrorsAmount = 0;
+            _nodesById.Clear();
         }
 
         public void ToggleMiniMap()

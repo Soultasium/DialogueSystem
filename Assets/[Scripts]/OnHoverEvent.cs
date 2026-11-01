@@ -1,8 +1,8 @@
-using Soulpace.Inputs;
+using AnimaForge.Inputs;
 using UnityEngine;
 using UnityEngine.Events;
 
-namespace Soulpace
+namespace AnimaForge
 {
 	public class OnHoverEvent : MonoBehaviour, ISelectable
 	{

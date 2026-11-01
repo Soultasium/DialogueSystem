@@ -1,9 +1,9 @@
 using System.Collections.Generic;
-using Soulpace.Dialogues.Runtime.Data;
+using AnimaForge.Dialogues.Runtime.Data;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace Soulpace.Dialogues.Runtime.UI
+namespace AnimaForge.Dialogues.Runtime.UI
 {
     /// <summary>
     /// Simple dialogue UI that displays text and choices.

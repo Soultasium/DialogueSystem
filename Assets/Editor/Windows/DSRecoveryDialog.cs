@@ -1,8 +1,8 @@
-using Soulpace.Dialogues.Editor.Data.Save;
+using AnimaForge.Dialogues.Editor.Data.Save;
 using UnityEditor;
 using UnityEngine;
 
-namespace Soulpace.Dialogues.Editor.Windows
+namespace AnimaForge.Dialogues.Editor.Windows
 {
     /// <summary>
     /// Dialog shown when unsaved work is detected from a previous session.

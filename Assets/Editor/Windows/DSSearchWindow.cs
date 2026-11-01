@@ -1,11 +1,11 @@
 using System.Collections.Generic;
-using Soulpace.Dialogues.Data;
-using Soulpace.Dialogues.Editor.Elements;
+using AnimaForge.Dialogues.Data;
+using AnimaForge.Dialogues.Editor.Elements;
 using UnityEditor.Experimental.GraphView;
 using UnityEngine;
-using GraphView = Soulpace.Dialogues.Editor.Elements.GraphView;
+using GraphView = AnimaForge.Dialogues.Editor.Elements.GraphView;
 
-namespace Soulpace.Dialogues.Editor.Windows
+namespace AnimaForge.Dialogues.Editor.Windows
 {
     public class DSSearchWindow : ScriptableObject, ISearchWindowProvider
     {
@@ -28,20 +28,15 @@ namespace Soulpace.Dialogues.Editor.Windows
             {
                 new SearchTreeGroupEntry(new GUIContent("Create Element")),
                 new SearchTreeGroupEntry(new GUIContent("Dialogue Node"), 1),
-                new SearchTreeEntry(new GUIContent("Single Choice", _indentationIcon))
+                new SearchTreeEntry(new GUIContent("Default Choice", _indentationIcon))
                 {
                     level = 2,
-                    userData = NodeType.SingleChoice
+                    userData = NodeType.Default
                 },
-                new SearchTreeEntry(new GUIContent("Multiple Choice", _indentationIcon))
+                new SearchTreeEntry(new GUIContent("Event Node", _indentationIcon))
                 {
                     level = 2,
-                    userData = NodeType.MultipleChoice
-                },
-                new SearchTreeEntry(new GUIContent("Choice Node", _indentationIcon))
-                {
-                    level = 2,
-                    userData = NodeType.ChoiceNode
+                    userData = NodeType.Event
                 },
                 new SearchTreeGroupEntry(new GUIContent("Dialogue Group"), 1),
                 new SearchTreeEntry(new GUIContent("Single Group", _indentationIcon))
@@ -60,27 +55,18 @@ namespace Soulpace.Dialogues.Editor.Windows
             
             switch (searchTreeEntry.userData)
             {
-                case NodeType.SingleChoice:
+                case NodeType.Default:
                 {
-                    NodeBase nodeBase = _graphView.CreateNode("DialogueName", NodeType.SingleChoice, localMousePosition);
+                    NodeBase nodeBase = _graphView.CreateNode(NodeType.Default, localMousePosition);
                     _graphView.AddElement(nodeBase);
                     return true;
                 }
-                
-                case NodeType.MultipleChoice:
+                case NodeType.Event:
                 {
-                    NodeBase nodeBase = _graphView.CreateNode("DialogueName", NodeType.MultipleChoice, localMousePosition);
+                    NodeBase nodeBase = _graphView.CreateNode(NodeType.Event, localMousePosition);
                     _graphView.AddElement(nodeBase);
                     return true;
                 }
-
-                case NodeType.ChoiceNode:
-                {
-                    NodeBase nodeBase = _graphView.CreateNode("DialogueName", NodeType.ChoiceNode, localMousePosition);
-                    _graphView.AddElement(nodeBase);
-                    return true;
-                }
-
                 case Group _:
                 {
                     _graphView.CreateGroup("DialogueGroup", localMousePosition);

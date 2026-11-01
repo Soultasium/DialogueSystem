@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Soulpace
+namespace AnimaForge
 {
     public class CameraHelper : MonoBehaviour
     {

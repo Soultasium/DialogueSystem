@@ -1,10 +1,10 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using Soulpace.Dialogues.Runtime.Data;
+using AnimaForge.Dialogues.Runtime.Data;
 using UnityEngine;
 
-namespace Soulpace.Dialogues.Runtime
+namespace AnimaForge.Dialogues.Runtime
 {
     /// <summary>
     /// Simple dialogue runner that plays through dialogue graphs

@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-namespace Soulpace.Dialogues.Data
+namespace AnimaForge.Dialogues.Data
 {
     public class SerializableDictionary
     {

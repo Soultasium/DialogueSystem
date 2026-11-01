@@ -1,15 +1,15 @@
-using Soulpace.Dialogues.Editor.Data.Config;
-using Soulpace.Dialogues.Editor.Data.Save;
-using Soulpace.Dialogues.Editor.Elements;
-using Soulpace.Dialogues.Editor.UI.Toolbar;
-using Soulpace.Dialogues.Editor.Utilities.IO;
-using Soulpace.Dialogues.Editor.Utilities.Styling;
-using Soulpace.Dialogues.Editor.Utilities.UndoRedo;
+using AnimaForge.Dialogues.Editor.Data.Config;
+using AnimaForge.Dialogues.Editor.Data.Save;
+using AnimaForge.Dialogues.Editor.Elements;
+using AnimaForge.Dialogues.Editor.UI.Toolbar;
+using AnimaForge.Dialogues.Editor.Utilities.IO;
+using AnimaForge.Dialogues.Editor.Utilities.Styling;
+using AnimaForge.Dialogues.Editor.Utilities.UndoRedo;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.UIElements;
 
-namespace Soulpace.Dialogues.Editor.Windows
+namespace AnimaForge.Dialogues.Editor.Windows
 {
     /// <summary>
     /// Main editor window for the Dialogue System.

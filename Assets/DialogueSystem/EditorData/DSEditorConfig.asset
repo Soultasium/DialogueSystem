@@ -11,7 +11,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7e9535ed3f362bd489c2ae581fb4063b, type: 3}
   m_Name: DSEditorConfig
-  m_EditorClassIdentifier: Assembly-CSharp-Editor::Soulpace.Dialogues.Editor.Data.Config.DSEditorConfig
+  m_EditorClassIdentifier: Assembly-CSharp-Editor::AnimaForge.Dialogues.Editor.Data.Config.DSEditorConfig
   _graphsPath: Assets/DialogueSystem/EditorData/Graphs
   _tempPath: Assets/DialogueSystem/Temp
   _runtimeDialoguesPath: Assets/DialogueSystem/Dialogues

@@ -1,11 +1,11 @@
 using System;
 using System.IO;
-using Soulpace.Dialogues.Editor.Data.Config;
-using Soulpace.Dialogues.Editor.Data.Save;
+using AnimaForge.Dialogues.Editor.Data.Config;
+using AnimaForge.Dialogues.Editor.Data.Save;
 using UnityEditor;
 using UnityEngine;
 
-namespace Soulpace.Dialogues.Editor.Utilities.IO
+namespace AnimaForge.Dialogues.Editor.Utilities.IO
 {
     /// <summary>
     /// Manages the current graph editing session including dirty state and auto-save.

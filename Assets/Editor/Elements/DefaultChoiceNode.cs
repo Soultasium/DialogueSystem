@@ -1,20 +1,20 @@
-using Soulpace.Dialogues.Data;
-using Soulpace.Dialogues.Editor.Data.Save;
-using Soulpace.Dialogues.Editor.Utilities.Extensions;
-using Soulpace.Dialogues.Editor.Utilities.Styling;
+using AnimaForge.Dialogues.Data;
+using AnimaForge.Dialogues.Editor.Data.Save;
+using AnimaForge.Dialogues.Editor.Utilities.Extensions;
+using AnimaForge.Dialogues.Editor.Utilities.Styling;
 using UnityEditor.Experimental.GraphView;
 using UnityEngine;
 using UnityEngine.UIElements;
 
-namespace Soulpace.Dialogues.Editor.Elements
+namespace AnimaForge.Dialogues.Editor.Elements
 {
-    public class MultipleChoiceNodeBase : NodeBase
+    public class DefaultChoiceNode : NodeBase
     {
-        public override void Initialize(string nodeName, GraphView graphView, Vector2 position)
+        public override void Initialize(GraphView graphView, Vector2 position)
         {
-            base.Initialize(nodeName, graphView, position);
+            base.Initialize(graphView, position);
 
-            NodeType = Dialogues.Data.NodeType.MultipleChoice;
+            NodeType = NodeType.Default;
 
             ChoiceSaveData choiceData = new ChoiceSaveData()
             {

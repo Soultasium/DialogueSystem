@@ -3,7 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace Soulpace.Dialogues.Runtime
+namespace AnimaForge.Dialogues.Runtime
 {
     /// <summary>
     /// Enumeration of dialogue event types (mirrors editor version)

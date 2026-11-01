@@ -1,4 +1,4 @@
-namespace Soulpace.Inputs
+namespace AnimaForge.Inputs
 {
     public interface ISelectable : IHoverable
     {

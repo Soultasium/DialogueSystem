@@ -1,13 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using Soulpace.Dialogues.Editor.Data.Config;
-using Soulpace.Dialogues.Editor.Data.Save;
-using Soulpace.Dialogues.Runtime.Data;
+using AnimaForge.Dialogues.Editor.Data.Config;
+using AnimaForge.Dialogues.Editor.Data.Save;
+using AnimaForge.Dialogues.Runtime.Data;
 using UnityEditor;
 using UnityEngine;
 
-namespace Soulpace.Dialogues.Editor.Utilities.IO
+namespace AnimaForge.Dialogues.Editor.Utilities.IO
 {
     /// <summary>
     /// Exports dialogue graph data to JSON format for runtime use
