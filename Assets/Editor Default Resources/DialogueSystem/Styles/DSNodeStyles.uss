@@ -12,9 +12,31 @@
 
 /* ── Title / DialogueName ───────────────────────────────────────── */
 
+/* The ID field is only as wide as its text (NodeBase sets the width), so the rest of the title bar
+   stays free for dragging the node. It still shrinks when the node is narrower than the text. */
 .ds-node__filename-textfield {
+    flex-grow: 0;
     flex-shrink: 1;
     min-width: 60px;
+}
+
+/* Extra room above the content, so the top of the title bar can be grabbed without hitting the
+   top resize handle. */
+.ds-node #title {
+    padding-top: 6px;
+    /* Unity's default title bar spreads its children with space-between. With a narrow ID field that
+       pushes the field away from the pencil, so pack everything to the left instead. */
+    justify-content: flex-start;
+}
+
+/* The built-in title label is empty (the ID field replaces it); it must not take any space. */
+.ds-node #title-label {
+    display: none;
+}
+
+/* Keep the collapse button on the right edge of the title bar. */
+.ds-node #title-button-container {
+    margin-left: auto;
 }
 
 .ds-node__pencil-icon {
@@ -33,16 +55,26 @@
 /* ── Vertical-fill chain ────────────────────────────────────────── */
 /*
  *  Node (height set by resize)
- *    Layer (unnamed, flex-grow set via SetupStretch walk)
- *      #node-border  (flex-grow set via SetupStretch walk)
- *        #title      (flex-shrink: 0)
- *        #contents   (flex-grow: 1, flex-direction: column)
- *          collapsible-area  (flex-grow set via SetupStretch)
- *            #extension  (flex-grow: 1)
+ *    Layer (unnamed)                      <- NodeStretchHelper (C#)
+ *      #node-border                       <- NodeStretchHelper (C#)
+ *        #title      (flex-shrink: 0)     <- USS below
+ *        #contents   (flex-grow: 1)       <- USS below
+ *          collapsible-area (unnamed)     <- NodeStretchHelper (C#)
+ *            #extension  (flex-grow: 1)   <- USS below
  *              .ds-node__quote-textfield  (flex-grow: 1)
  *                .unity-base-text-field__input  (flex-grow: 1)
  */
 
+.ds-node #title {
+    flex-shrink: 0;
+}
+
+.ds-node #contents {
+    flex-grow: 1;
+    flex-direction: column;
+}
+
+.ds-node #extension,
 .ds-node__extension-container {
     flex-grow: 1;
     flex-direction: column;
@@ -59,6 +91,8 @@
 
 .ds-node__text-section {
     flex-grow: 1;
+    flex-shrink: 1;
+    min-height: 60px;
     flex-direction: column;
     background-color: rgba(40, 40, 40, 1);
 }
@@ -101,125 +135,24 @@
     flex-direction: column;
 }
 
+/* The minimum size lives on the text section, a min-height on this inner element would not
+   stop the section from shrinking and the field would overflow over the rows below it. */
 .ds-node__quote-textfield > .unity-base-text-field__input {
     flex-grow: 1;
-    min-height: 60px;
+    min-height: 0;
     white-space: normal;
 }
 
 /* ── Events section ─────────────────────────────────────────────── */
 
 .ds-node__events-container {
+    flex-grow: 0;
     flex-shrink: 0;
-    background-color: rgba(50, 50, 50, 1);
+    min-height: 60px;
+    background-color: var(--ds-node-events-bg);
     border-bottom-left-radius: 4px;
     border-bottom-right-radius: 4px;
     padding: 4px 4px 8px 4px;
-}
-
-.ds-node__events-header {
-    flex-direction: row;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 4px;
-    padding: 0 4px;
-}
-
-.ds-node__events-label {
-    color: rgb(200, 200, 200);
-    font-size: 11px;
-    -unity-font-style: bold;
-}
-
-.ds-node__event-add-button {
-    width: 20px; height: 20px;
-    font-size: 14px;
-    -unity-text-align: middle-center;
-    padding: 0; margin: 0;
-    background-color: rgba(80, 130, 80, 1);
-    border-radius: 3px;
-}
-
-.ds-node__event-add-button:hover {
-    background-color: rgba(100, 160, 100, 1);
-}
-
-.ds-node__event-ports-row {
-    flex-direction: row;
-    flex-wrap: wrap;
-    justify-content: flex-start;
-    align-items: flex-start;
-    min-height: 60px;
-}
-
-.ds-node__event-column {
-    flex-direction: column;
-    align-items: center;
-    margin: 2px 4px;
-    min-width: 50px;
-}
-
-.ds-node__event-box-static {
-    border-radius: 4px;
-    padding: 4px 8px;
-    min-width: 50px;
-    align-items: center;
-}
-
-.ds-node__event-box-start {
-    background-color: rgba(60, 120, 60, 1);
-}
-
-.ds-node__event-box-end {
-    background-color: rgba(120, 60, 60, 1);
-}
-
-.ds-node__event-box-custom {
-    background-color: rgba(80, 80, 110, 1);
-    border-radius: 4px;
-    padding: 2px 4px;
-    min-width: 50px;
-    align-items: center;
-}
-
-.ds-node__event-box-custom:hover {
-    background-color: rgba(90, 90, 130, 1);
-}
-
-.ds-node__event-label {
-    color: white;
-    font-size: 10px;
-    -unity-text-align: middle-center;
-}
-
-.ds-node__event-delete-button {
-    width: 16px; height: 16px;
-    font-size: 10px;
-    -unity-text-align: middle-center;
-    padding: 0;
-    margin-bottom: 2px;
-    background-color: rgba(130, 60, 60, 1);
-    border-radius: 3px;
-}
-
-.ds-node__event-delete-button:hover {
-    background-color: rgba(180, 70, 70, 1);
-}
-
-.ds-node__event-port {
-    align-self: center;
-}
-
-.ds-node__event-port-start .port .connectorBox {
-    background-color: rgb(100, 200, 100);
-}
-
-.ds-node__event-port-end .port .connectorBox {
-    background-color: rgb(200, 100, 100);
-}
-
-.ds-node__event-port-custom .port .connectorBox {
-    background-color: rgb(230, 180, 60);
 }
 
 /* ── Resizable node ─────────────────────────────────────────────── */
@@ -230,7 +163,8 @@
 }
 
 /* Note: the Layer and collapsible-area intermediate elements cannot be
-   targeted by USS — they are set via SetupStretch() in C# on first layout. */
+   targeted by USS, NodeStretchHelper sets them in C# on first layout.
+   The real minimum height is set per node type by NodeBase.MinHeight. */
 
 .ds-node__resize-handle {
     position: absolute;
@@ -253,10 +187,147 @@
     cursor: resize-vertical;
 }
 
-.ds-node__resize-handle--corner {
+.ds-node__resize-handle--left {
+    top: var(--ds-metrics-window-pixels-6);
+    bottom: var(--ds-metrics-window-pixels-6);
+    left: 0;
+    width: var(--ds-metrics-window-pixels-4);
+    cursor: resize-horizontal;
+}
+
+.ds-node__resize-handle--top {
+    left: 10px;
+    right: 10px;
+    top: 0;
+    height: 2px;
+    cursor: resize-vertical;
+}
+
+.ds-node__resize-handle--corner,
+.ds-node__resize-handle--top-left,
+.ds-node__resize-handle--top-right,
+.ds-node__resize-handle--bottom-left {
     width: 12px;
     height: 12px;
+}
+
+/* Top corners are flatter, so they take less of the title bar. */
+.ds-node__resize-handle--top-left,
+.ds-node__resize-handle--top-right {
+    width: 10px;
+    height: 6px;
+}
+
+.ds-node__resize-handle--corner {
     right: 0;
     bottom: 0;
     cursor: resize-up-left;
+}
+
+.ds-node__resize-handle--top-left {
+    left: 0;
+    top: 0;
+    cursor: resize-up-left;
+}
+
+.ds-node__resize-handle--top-right {
+    right: 0;
+    top: 0;
+    cursor: resize-up-right;
+}
+
+.ds-node__resize-handle--bottom-left {
+    left: 0;
+    bottom: 0;
+    cursor: resize-up-right;
+}
+
+/* ── OnStart | OnEnd row ────────────────────────────────────────── */
+/* Two equal halves; each Event port is centred in its half and edges leave downwards. */
+
+.ds-node__event-slots {
+    flex-direction: row;
+    align-items: flex-start;
+}
+
+.ds-node__event-slot {
+    flex-grow: 1;
+    flex-basis: 0;
+    flex-direction: column;
+    align-items: center;
+}
+
+.ds-node__event-slot-label {
+    color: rgb(200, 200, 200);
+    font-size: 10px;
+    -unity-text-align: middle-center;
+    margin-bottom: 2px;
+}
+
+.ds-node__event-slot-port {
+    align-self: center;
+}
+
+/* ── Node type colours ──────────────────────────────────────────── */
+/* Colours come from DSVariables.uss. The default rule comes first, so a type rule with the same
+   specificity wins. A custom node type (typeId "Shop") adds:  .ds-node--shop #title { ... } */
+
+.ds-node #title {
+    background-color: var(--ds-node-type-default);
+}
+
+.ds-node--text #title {
+    background-color: var(--ds-node-type-text);
+}
+
+.ds-node--choice #title {
+    background-color: var(--ds-node-type-choice);
+}
+
+.ds-node--event #title {
+    background-color: var(--ds-node-type-event);
+}
+
+.ds-node--condition #title {
+    background-color: var(--ds-node-type-condition);
+}
+
+/* ── Port kind colours ──────────────────────────────────────────── */
+/* GraphView ports read their connector and edge colour from the --port-color property. */
+
+.ds-port--flow {
+    --port-color: var(--ds-port-flow);
+}
+
+.ds-port--event {
+    --port-color: var(--ds-port-event);
+}
+
+.ds-port--condition {
+    --port-color: var(--ds-port-condition);
+}
+
+/* Direct rules as well, in case the built-in port style does not read --port-color. */
+.ds-port--flow > #connector {
+    border-color: var(--ds-port-flow);
+}
+
+.ds-port--flow > #connector > #cap {
+    background-color: var(--ds-port-flow);
+}
+
+.ds-port--event > #connector {
+    border-color: var(--ds-port-event);
+}
+
+.ds-port--event > #connector > #cap {
+    background-color: var(--ds-port-event);
+}
+
+.ds-port--condition > #connector {
+    border-color: var(--ds-port-condition);
+}
+
+.ds-port--condition > #connector > #cap {
+    background-color: var(--ds-port-condition);
 }

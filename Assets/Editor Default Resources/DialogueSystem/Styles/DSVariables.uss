@@ -55,34 +55,40 @@
     --ds-metrics-window-pixels-1000: 1000px;
 
     /* =============================================================
-       NODE COLOURS  –  previously hardcoded inline in DSNode.cs
+       NODE TYPE COLOURS  –  title bar of each node type.
+       Change a value here and every node of that type follows.
+       A custom node type picks its colour by defining
+       .ds-node--<typeId> #title { background-color: ... } in any loaded style sheet.
        ============================================================= */
 
-    /* Text section background */
+    --ds-node-type-default: rgb(80, 80, 85);   /* neutral, used by custom node types */
+    --ds-node-type-text:      rgb(50, 100, 170);  /* blue   */
+    --ds-node-type-choice:    rgb(190, 120, 30);  /* amber  */
+    --ds-node-type-event:     rgb(120, 70, 170);  /* purple */
+    --ds-node-type-condition: rgb(30, 140, 130);  /* teal   */
+
+    /* =============================================================
+       PORT KIND COLOURS  –  connector and edge colour of each port kind.
+       ============================================================= */
+
+    --ds-port-flow:      rgb(200, 200, 200);  /* neutral light gray */
+    --ds-port-event:     rgb(160, 100, 220);  /* purple */
+    --ds-port-condition: rgb(50, 190, 170);   /* teal   */
+
+    /* =============================================================
+       NODE BODY
+       ============================================================= */
+
     --ds-node-text-bg:       rgba(40, 40, 40, 1);
     --ds-node-text-bg-hover: rgba(45, 45, 45, 1);
+    --ds-node-events-bg:     rgba(50, 50, 50, 1);
+    --ds-node-label-color:   rgb(200, 200, 200);
+    --ds-node-title-color:   rgb(235, 235, 235);
 
-    /* Events section background */
-    --ds-node-events-bg: rgba(50, 50, 50, 1);
+    /* =============================================================
+       MINIMAP
+       ============================================================= */
 
-    /* Generic label tint inside nodes */
-    --ds-node-label-color: rgb(200, 200, 200);
-
-    /* Add-event (+) button */
-    --ds-node-event-add-color:       rgba(80, 130, 80, 1);
-    --ds-node-event-add-color-hover: rgba(100, 160, 100, 1);
-
-    /* OnStart event box */
-    --ds-node-event-start-color: rgba(60, 120, 60, 1);
-
-    /* OnEnd event box */
-    --ds-node-event-end-color: rgba(120, 60, 60, 1);
-
-    /* Custom event box */
-    --ds-node-event-custom-color:       rgba(80, 80, 110, 1);
-    --ds-node-event-custom-color-hover: rgba(90, 90, 130, 1);
-
-    /* Delete (×) button on custom events */
-    --ds-node-event-delete-color:       rgba(130, 60, 60, 1);
-    --ds-node-event-delete-color-hover: rgba(180, 70, 70, 1);
+    --ds-minimap-bg:     #1D1D1E;
+    --ds-minimap-border: #333333;
 }

@@ -1,7 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using AnimaForge.Dialogues.Data;
+using AnimaForge.Dialogues.Editor.Elements.Nodes;
+using AnimaForge.Dialogues.Editor.Elements.Ports;
 using AnimaForge.Dialogues.Editor.Utilities.Naming;
 using AnimaForge.Dialogues.Editor.Utilities.Styling;
 using AnimaForge.Dialogues.Editor.Utilities.Text;
@@ -62,13 +63,6 @@ namespace AnimaForge.Dialogues.Editor.Elements
             OnGraphViewChanged();
             
             AddStyles();
-            AddMiniMapStyles();
-            
-            RegisterCallback<KeyDownEvent>(evt =>
-            {
-                if (evt.keyCode == KeyCode.T)
-                    CreateTestNode(GetLocalMousePosition(evt.originalMousePosition));
-            });
         }
 
         #region Overrides
@@ -77,18 +71,11 @@ namespace AnimaForge.Dialogues.Editor.Elements
         {
             List<Port> compatiblePorts = new List<Port>();
 
+            // Kind, direction, different node and each node's own CanConnect rule.
             ports.ForEach(port =>
             {
-                if (startPort == port)
-                    return;
-
-                if (startPort.node == port.node)
-                    return;
-
-                if (startPort.direction == port.direction)
-                    return;
-
-                compatiblePorts.Add(port);
+                if (PortCompatibility.AreCompatible(startPort, port))
+                    compatiblePorts.Add(port);
             });
             
             return compatiblePorts;
@@ -108,16 +95,16 @@ namespace AnimaForge.Dialogues.Editor.Elements
             this.AddManipulator(new RectangleSelector());
 
             // Context menus disabled - using SearchWindow instead
-            // this.AddManipulator(CreateNodeContextualMenu("Add Node (Single Choice)", NodeType.Default));
+            // this.AddManipulator(CreateNodeContextualMenu("Add Text Node", TextNode.TYPE_ID));
             // this.AddManipulator(CreateGroupContextualMenu());
         }
 
-        private IManipulator CreateNodeContextualMenu(string actionTitle, NodeType nodeType)
+        private IManipulator CreateNodeContextualMenu(string actionTitle, string typeId)
         {
             ContextualMenuManipulator contextualMenuManipulator = new ContextualMenuManipulator(
                 menuEvent => menuEvent.menu.AppendAction(
                     actionTitle,
-                    actionEvent => AddElement(CreateNode(nodeType,
+                    actionEvent => AddElement(CreateNode(typeId,
                         GetLocalMousePosition(actionEvent.eventInfo.localMousePosition)))));
             
             return contextualMenuManipulator;
@@ -139,24 +126,29 @@ namespace AnimaForge.Dialogues.Editor.Elements
         #region Elements Creation
 
         /// <summary>
-        /// Creates a node and registers its ID. When <paramref name="desiredId"/> is null a
+        /// Creates a node of the given type id and registers its ID. When <paramref name="desiredId"/> is null a
         /// <c>Type_xxxxxx</c> ID is generated; otherwise it is sanitized and uniquified.
         /// The caller is responsible for adding the node to the graph with AddElement.
+        /// Returns null (and logs an error) for an unknown type id.
         /// </summary>
-        public NodeBase CreateNode(NodeType type, Vector2 position, bool shouldDraw = true, string desiredId = null)
+        public NodeBase CreateNode(string typeId, Vector2 position, bool shouldDraw = true, string desiredId = null)
         {
-            (Type nodeClass, string idPrefix) = type switch
+            // Temporary built-in factory; replaced by attribute-based discovery when custom nodes are supported.
+            NodeBase nodeBase = typeId switch
             {
-                NodeType.Default => (typeof(DefaultChoiceNode), "Text"),
-                NodeType.Event => (typeof(EventNode), "Event"),
-                _ => throw new ArgumentOutOfRangeException(nameof(type), type, null)
+                TextNode.TYPE_ID => new TextNode(),
+                _ => null
             };
-            
-            NodeBase nodeBase = (NodeBase)Activator.CreateInstance(nodeClass);
+
+            if (nodeBase == null)
+            {
+                Debug.LogError($"[DialogueGraph] Unknown node type id '{typeId}'.");
+                return null;
+            }
             
             nodeBase.Initialize(this, position);
 
-            RegisterNode(nodeBase, desiredId ?? UniqueIdUtility.Generate(idPrefix));
+            RegisterNode(nodeBase, desiredId ?? UniqueIdUtility.Generate(nodeBase.TypeId));
 
             if (shouldDraw)
             {
@@ -168,14 +160,6 @@ namespace AnimaForge.Dialogues.Editor.Elements
             return nodeBase;
         }
         
-        public TestNode CreateTestNode(Vector2 mousePosition)
-        {
-            TestNode node = new TestNode();
-            node.Initialize(mousePosition);
-            node.Draw();
-            AddElement(node);
-            return node;
-        }
         
         public DSGroup CreateGroup(string title, Vector2 mousePosition)
         {
@@ -438,6 +422,8 @@ namespace AnimaForge.Dialogues.Editor.Elements
                 anchored = false,
             };
             
+            _minimap.AddToClassList("ds-minimap");
+            
             _minimap.SetPosition(new Rect(15, 50, 200, 180));
             
             Add(_minimap);
@@ -456,22 +442,11 @@ namespace AnimaForge.Dialogues.Editor.Elements
 
         private void AddStyles()
         {
+            // Variables first: the other sheets read their colours from it.
             this.AddStyleSheets(
+                "DialogueSystem/Styles/DSVariables.uss",
                 "DialogueSystem/Styles/DSGraphViewStyles.uss",
                 "DialogueSystem/Styles/DSNodeStyles.uss");
-        }
-
-        private void AddMiniMapStyles()
-        {
-            StyleColor backgroundColor = new StyleColor(new Color32(29, 29, 30, 255));
-            StyleColor borderColor = new StyleColor(new Color32(51, 51, 51, 255));
-            
-            _minimap.style.backgroundColor = backgroundColor;
-            
-            _minimap.style.borderTopColor = borderColor;
-            _minimap.style.borderBottomColor = borderColor;
-            _minimap.style.borderLeftColor = borderColor;
-            _minimap.style.borderRightColor = borderColor;
         }
 
         #endregion

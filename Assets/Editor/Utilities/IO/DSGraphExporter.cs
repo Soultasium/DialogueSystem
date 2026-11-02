@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using AnimaForge.Dialogues.Editor.Data.Config;
 using AnimaForge.Dialogues.Editor.Data.Save;
+using AnimaForge.Dialogues.Editor.Elements.Ports;
 using AnimaForge.Dialogues.Runtime.Data;
 using UnityEditor;
 using UnityEngine;
@@ -75,11 +76,15 @@ namespace AnimaForge.Dialogues.Editor.Utilities.IO
                 Version = graphData.Version
             };
 
-            // Build connection lookup: sourceNodeId:portIndex -> targetNodeId
+            // Build flow connection lookup: sourceNodeId:sourcePortId -> targetNodeId
+            // Temporary: the readable asset export replaces this JSON path.
             var connectionLookup = new Dictionary<string, string>();
             foreach (var connection in graphData.Connections)
             {
-                string key = $"{connection.SourceNodeId}:{connection.SourcePortIndex}";
+                if (connection.Kind != PortKind.Flow)
+                    continue;
+
+                string key = $"{connection.SourceNodeId}:{connection.SourcePortId}";
                 connectionLookup[key] = connection.TargetNodeId;
             }
 
@@ -101,39 +106,36 @@ namespace AnimaForge.Dialogues.Editor.Utilities.IO
                 var runtimeNode = new DialogueNodeRuntime
                 {
                     Id = node.Id,
-                    Name = node.Name,
+                    Name = node.Id,
                     Text = node.Text,
-                    DialogueType = (int)node.NodeType,
+                    DialogueType = 0,
                     GroupId = node.GroupId
                 };
 
-                // Convert choices with connections
-                for (int i = 0; i < node.Choices.Count; i++)
+                if (node.Choices.Count == 0)
                 {
-                    var choice = node.Choices[i];
-                    string connectionKey = $"{node.Id}:{i}";
+                    // A text node has one Exit port, exported as a single choice without text.
+                    connectionLookup.TryGetValue($"{node.Id}:{PortIds.EXIT}", out string nextNodeId);
 
-                    var runtimeChoice = new DialogueChoiceRuntime
+                    runtimeNode.Choices.Add(new DialogueChoiceRuntime
+                    {
+                        Id = $"{node.Id}:{PortIds.EXIT}",
+                        Text = string.Empty,
+                        NextNodeId = nextNodeId
+                    });
+                }
+
+                foreach (var choice in node.Choices)
+                {
+                    connectionLookup.TryGetValue($"{node.Id}:{PortIds.ChoiceExit(choice.Id)}", out string nextNodeId);
+
+                    runtimeNode.Choices.Add(new DialogueChoiceRuntime
                     {
                         Id = choice.Id,
                         Text = choice.Text,
-                        NextNodeId = connectionLookup.ContainsKey(connectionKey) 
-                            ? connectionLookup[connectionKey] 
-                            : null
-                    };
-                    runtimeNode.Choices.Add(runtimeChoice);
+                        NextNodeId = nextNodeId
+                    });
                 }
-
-                // Convert events
-                // foreach (var evt in node.OnStartEvents)
-                // {
-                //     runtimeNode.OnStartEvents.Add(ConvertEvent(evt));
-                // }
-                //
-                // foreach (var evt in node.OnEndEvents)
-                // {
-                //     runtimeNode.OnEndEvents.Add(ConvertEvent(evt));
-                // }
 
                 runtime.Nodes.Add(runtimeNode);
             }
@@ -141,28 +143,6 @@ namespace AnimaForge.Dialogues.Editor.Utilities.IO
             return runtime;
         }
 
-        private static DialogueEventRuntime ConvertEvent(DSDialogueEventData eventData)
-        {
-            var runtime = new DialogueEventRuntime
-            {
-                Id = eventData.Id,
-                Name = eventData.Name,
-                EventType = (int)eventData.EventType,
-                IsEnabled = eventData.IsEnabled,
-                ExecutionOrder = eventData.ExecutionOrder
-            };
-
-            foreach (var param in eventData.Parameters)
-            {
-                runtime.Parameters.Add(new EventParameterRuntime
-                {
-                    Key = param.Key,
-                    Value = param.Value
-                });
-            }
-
-            return runtime;
-        }
 
         /// <summary>
         /// Get JSON string without writing to file

@@ -1,57 +1,64 @@
 using System;
+using AnimaForge.Dialogues.Editor.Elements.Ports;
 using UnityEngine;
 
 namespace AnimaForge.Dialogues.Editor.Data.Save
 {
     /// <summary>
-    /// Serializable data for a connection between two nodes
+    /// Serializable data for a connection between two ports.
+    /// Ports are addressed by node ID plus port ID (never by index), so layout changes cannot break saved links.
     /// </summary>
     [Serializable]
     public class DSConnectionData
     {
         [SerializeField] private string _id;
         [SerializeField] private string _sourceNodeId;
-        [SerializeField] private int _sourcePortIndex;
+        [SerializeField] private string _sourcePortId;
         [SerializeField] private string _targetNodeId;
-        [SerializeField] private int _targetPortIndex;
+        [SerializeField] private string _targetPortId;
+        [SerializeField] private PortKind _kind;
 
         public string Id => _id;
         public string SourceNodeId => _sourceNodeId;
-        public int SourcePortIndex => _sourcePortIndex;
+        public string SourcePortId => _sourcePortId;
         public string TargetNodeId => _targetNodeId;
-        public int TargetPortIndex => _targetPortIndex;
+        public string TargetPortId => _targetPortId;
+        public PortKind Kind => _kind;
 
         public DSConnectionData()
         {
             _id = Guid.NewGuid().ToString();
             _sourceNodeId = string.Empty;
-            _sourcePortIndex = 0;
+            _sourcePortId = string.Empty;
             _targetNodeId = string.Empty;
-            _targetPortIndex = 0;
+            _targetPortId = string.Empty;
+            _kind = PortKind.Flow;
         }
 
-        public DSConnectionData(string sourceNodeId, int sourcePortIndex, string targetNodeId, int targetPortIndex = 0)
+        public DSConnectionData(string sourceNodeId, string sourcePortId, string targetNodeId, string targetPortId, PortKind kind)
         {
             _id = Guid.NewGuid().ToString();
             _sourceNodeId = sourceNodeId;
-            _sourcePortIndex = sourcePortIndex;
+            _sourcePortId = sourcePortId;
             _targetNodeId = targetNodeId;
-            _targetPortIndex = targetPortIndex;
+            _targetPortId = targetPortId;
+            _kind = kind;
         }
 
         // Setters
         public void SetId(string id) => _id = id;
         public void SetSourceNodeId(string nodeId) => _sourceNodeId = nodeId;
-        public void SetSourcePortIndex(int index) => _sourcePortIndex = index;
+        public void SetSourcePortId(string portId) => _sourcePortId = portId;
         public void SetTargetNodeId(string nodeId) => _targetNodeId = nodeId;
-        public void SetTargetPortIndex(int index) => _targetPortIndex = index;
+        public void SetTargetPortId(string portId) => _targetPortId = portId;
+        public void SetKind(PortKind kind) => _kind = kind;
 
         /// <summary>
         /// Creates a unique key for this connection (useful for comparison)
         /// </summary>
         public string GetConnectionKey()
         {
-            return $"{_sourceNodeId}:{_sourcePortIndex}->{_targetNodeId}:{_targetPortIndex}";
+            return $"{_sourceNodeId}:{_sourcePortId}->{_targetNodeId}:{_targetPortId}";
         }
 
         public DSConnectionData Clone()
@@ -60,9 +67,10 @@ namespace AnimaForge.Dialogues.Editor.Data.Save
             {
                 _id = _id,
                 _sourceNodeId = _sourceNodeId,
-                _sourcePortIndex = _sourcePortIndex,
+                _sourcePortId = _sourcePortId,
                 _targetNodeId = _targetNodeId,
-                _targetPortIndex = _targetPortIndex
+                _targetPortId = _targetPortId,
+                _kind = _kind
             };
         }
 
@@ -71,16 +79,16 @@ namespace AnimaForge.Dialogues.Editor.Data.Save
             if (obj is DSConnectionData other)
             {
                 return _sourceNodeId == other._sourceNodeId &&
-                       _sourcePortIndex == other._sourcePortIndex &&
+                       _sourcePortId == other._sourcePortId &&
                        _targetNodeId == other._targetNodeId &&
-                       _targetPortIndex == other._targetPortIndex;
+                       _targetPortId == other._targetPortId;
             }
             return false;
         }
 
         public override int GetHashCode()
         {
-            return HashCode.Combine(_sourceNodeId, _sourcePortIndex, _targetNodeId, _targetPortIndex);
+            return HashCode.Combine(_sourceNodeId, _sourcePortId, _targetNodeId, _targetPortId);
         }
     }
 }

@@ -1,0 +1,473 @@
+using System.Collections.Generic;
+using System.Linq;
+using AnimaForge.Dialogues.Editor.Data.Save;
+using AnimaForge.Dialogues.Editor.Elements.Ports;
+using AnimaForge.Dialogues.Editor.Utilities.Extensions;
+using AnimaForge.Dialogues.Editor.Utilities.Styling;
+using UnityEditor.Experimental.GraphView;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace AnimaForge.Dialogues.Editor.Elements.Nodes
+{
+    /// <summary>
+    /// Base class of every dialogue node. Owns everything shared between node types: the editable ID,
+    /// the id-addressed port registry, the Enter/Exit and OnStart/OnEnd builders, resizing, the context
+    /// menu and the save/load hooks.
+    /// <para>
+    /// To add a node type, derive from this class, override <see cref="TypeId"/>, declare ports in
+    /// <see cref="BuildPorts"/> (for example <see cref="AddFlowEnter"/> / <see cref="AddFlowExit"/>) and add
+    /// content in <see cref="BuildBody"/>.
+    /// </para>
+    /// </summary>
+    public abstract class NodeBase : Node
+    {
+        private const float MIN_WIDTH = 200f;
+        private const float MAX_WIDTH = 800f;
+        private const float DEFAULT_MIN_HEIGHT = 150f;
+        private const float MAX_HEIGHT = 800f;
+
+        // ID field: width follows the text, with a few characters of room to keep typing.
+        private const float ID_FIELD_MIN_WIDTH = 60f;
+        private const float ID_FIELD_CHAR_WIDTH = 7.5f;
+        private const int ID_FIELD_EXTRA_CHARS = 3;
+
+        private readonly Dictionary<string, Port> _ports = new Dictionary<string, Port>();
+
+        [System.Flags]
+        private enum ResizeEdge
+        {
+            None = 0,
+            Left = 1,
+            Right = 2,
+            Top = 4,
+            Bottom = 8
+        }
+
+        private bool _isResizing;
+        private Vector2 _resizeStartMouse;
+        private Rect _resizeStartRect;
+        private Vector2 _savedSize = new Vector2(350f, 400f);
+
+        protected GraphView GraphView;
+
+        /// <summary>
+        /// Human-readable node ID. Unique within the graph; assigned and renamed only through <see cref="Elements.GraphView"/>.
+        /// </summary>
+        public string ID { get; internal set; }
+
+        /// <summary>
+        /// Stable string that identifies the node type. Used as the ID prefix and saved with the node.
+        /// </summary>
+        public abstract string TypeId { get; }
+
+        public DSGroup Group { get; set; }
+
+        /// <summary>
+        /// Smallest height the user can resize the node to. Must fit the title, the port rows and every
+        /// fixed-size section (such as the OnStart | OnEnd row), so those never get clipped.
+        /// </summary>
+        protected virtual float MinHeight => DEFAULT_MIN_HEIGHT;
+
+        public IReadOnlyCollection<Port> Ports => _ports.Values;
+
+        public override bool expanded
+        {
+            get => base.expanded;
+            set
+            {
+                if (value && !base.expanded)
+                {
+                    style.minHeight = MinHeight;
+                    style.width = _savedSize.x;
+                    style.height = _savedSize.y;
+                }
+                else if (!value && base.expanded)
+                {
+                    _savedSize = new Vector2(resolvedStyle.width, resolvedStyle.height);
+                    style.height = StyleKeyword.Auto;
+                    style.minHeight = StyleKeyword.Auto;
+                }
+                base.expanded = value;
+            }
+        }
+
+        #region Lifecycle
+
+        public virtual void Initialize(GraphView graphView, Vector2 position)
+        {
+            GraphView = graphView;
+
+            SetPosition(new Rect(position, _savedSize));
+            style.width = _savedSize.x;
+            style.height = _savedSize.y;
+            style.minHeight = MinHeight;
+
+            mainContainer.AddToClassList("ds-node__main-container");
+            extensionContainer.AddToClassList("ds-node__extension-container");
+            AddToClassList("ds-node");
+            AddToClassList("ds-node--resizable");
+            AddToClassList($"ds-node--{TypeId.ToLowerInvariant()}");
+        }
+
+        public void Draw()
+        {
+            DrawTitleContainer();
+            BuildPorts();
+            BuildBody();
+            SetupResizeHandles();
+
+            RefreshExpandedState();
+
+            this.ExecuteOnceOnLayout(() => NodeStretchHelper.Apply(this));
+        }
+
+        /// <summary>
+        /// Declare the node's ports (Enter/Exit and so on). Called after the title is drawn.
+        /// </summary>
+        protected abstract void BuildPorts();
+
+        /// <summary>
+        /// Add the node's content to the extension container. Called after <see cref="BuildPorts"/>.
+        /// </summary>
+        protected virtual void BuildBody() { }
+
+        #endregion
+
+        #region Save / Load
+
+        public virtual NodeData ToData()
+        {
+            NodeData data = new NodeData(ID, TypeId, GetPosition().position);
+            data.SetGroupId(Group?.ID);
+            data.SetCustomSize(GetCurrentSize());
+            return data;
+        }
+
+        public virtual void ApplyData(NodeData data)
+        {
+            if (data.CustomSize.x > 0f && data.CustomSize.y > 0f)
+            {
+                _savedSize = data.CustomSize;
+                style.width = _savedSize.x;
+                style.height = _savedSize.y;
+            }
+        }
+
+        private Vector2 GetCurrentSize()
+        {
+            if (!expanded)
+                return _savedSize;
+
+            float width = resolvedStyle.width;
+            float height = resolvedStyle.height;
+
+            if (float.IsNaN(width) || float.IsNaN(height) || width <= 0f || height <= 0f)
+                return _savedSize;
+
+            return new Vector2(width, height);
+        }
+
+        #endregion
+
+        #region Ports
+
+        /// <summary>
+        /// Optional extra rule for connections. Both nodes are asked, and either may refuse.
+        /// <paramref name="mine"/> is this node's port; <paramref name="other"/> is the candidate partner.
+        /// Kind, direction and "different node" are already checked by the time this is called.
+        /// </summary>
+        public virtual bool CanConnect(DSPortInfo mine, Port other) => true;
+
+        public Port GetPort(string portId) =>
+            portId != null && _ports.TryGetValue(portId, out Port port) ? port : null;
+
+        public List<Port> GetAllPorts() => _ports.Values.ToList();
+
+        /// <summary>
+        /// Creates and registers a port without adding it to the node's layout.
+        /// Logs an error and returns null if the id is empty or already used on this node.
+        /// </summary>
+        protected Port AddPort(string id, PortKind kind, Direction direction, Port.Capacity capacity,
+            Orientation orientation = Orientation.Horizontal, string label = "")
+        {
+            if (string.IsNullOrEmpty(id))
+            {
+                Debug.LogError($"[{GetType().Name}] Port id must not be empty.");
+                return null;
+            }
+
+            if (_ports.ContainsKey(id))
+            {
+                Debug.LogError($"[{GetType().Name}] Duplicate port id '{id}' on node '{ID}'. Port ids must be unique per node.");
+                return null;
+            }
+
+            Port port = InstantiatePort(orientation, direction, capacity, typeof(bool));
+            port.portName = label;
+            port.userData = new DSPortInfo(id, kind);
+            port.AddToClassList("ds-port");
+            port.AddToClassList($"ds-port--{kind.ToString().ToLowerInvariant()}");
+
+            _ports.Add(id, port);
+            return port;
+        }
+
+        /// <summary>
+        /// Flow input on the left of the top row (accepts several incoming links).
+        /// </summary>
+        protected Port AddFlowEnter(string id = PortIds.ENTER, string label = "Enter")
+        {
+            Port port = AddPort(id, PortKind.Flow, Direction.Input, Port.Capacity.Multi, Orientation.Horizontal, label);
+            if (port != null)
+                inputContainer.Add(port);
+            return port;
+        }
+
+        /// <summary>
+        /// Flow output on the right of the top row.
+        /// </summary>
+        protected Port AddFlowExit(string id = PortIds.EXIT, string label = "Exit")
+        {
+            Port port = AddPort(id, PortKind.Flow, Direction.Output, Port.Capacity.Single, Orientation.Horizontal, label);
+            if (port != null)
+                outputContainer.Add(port);
+            return port;
+        }
+
+        /// <summary>
+        /// Port of an attachment node (Event or Condition kind), placed in the input or output container
+        /// depending on its direction.
+        /// </summary>
+        protected Port AddAttachmentPort(PortKind kind, Direction direction, Orientation orientation = Orientation.Vertical,
+            string id = PortIds.ATTACH, string label = "", Port.Capacity capacity = Port.Capacity.Single)
+        {
+            Port port = AddPort(id, kind, direction, capacity, orientation, label);
+            if (port == null)
+                return null;
+
+            if (direction == Direction.Input)
+                inputContainer.Add(port);
+            else
+                outputContainer.Add(port);
+
+            return port;
+        }
+
+        /// <summary>
+        /// Creates a labelled Event slot (vertical output port that accepts several events) and adds it to
+        /// <paramref name="parent"/>. Returns the slot element.
+        /// </summary>
+        protected VisualElement AddEventSlot(string id, string label, VisualElement parent)
+        {
+            VisualElement slot = new VisualElement();
+            slot.AddToClassList("ds-node__event-slot");
+
+            Label slotLabel = new Label(label);
+            slotLabel.AddToClassList("ds-node__event-slot-label");
+            slot.Add(slotLabel);
+
+            Port port = AddPort(id, PortKind.Event, Direction.Output, Port.Capacity.Multi, Orientation.Vertical);
+            if (port != null)
+            {
+                port.AddToClassList("ds-node__event-slot-port");
+                slot.Add(port);
+            }
+
+            parent.Add(slot);
+            return slot;
+        }
+
+        /// <summary>
+        /// Adds the standard <c>OnStart | OnEnd</c> row at the bottom of the extension container:
+        /// two equal halves, each port centred in its half, edges leaving downwards.
+        /// </summary>
+        protected void AddEventSlotsRow()
+        {
+            VisualElement container = new VisualElement();
+            container.AddToClassList("ds-node__events-container");
+
+            VisualElement row = new VisualElement();
+            row.AddToClassList("ds-node__event-slots");
+
+            AddEventSlot(PortIds.ON_START, "OnStart", row);
+            AddEventSlot(PortIds.ON_END, "OnEnd", row);
+
+            container.Add(row);
+            extensionContainer.Add(container);
+        }
+
+        public void DisconnectAllPorts() => DisconnectPorts(null);
+        public void DisconnectInputPorts() => DisconnectPorts(Direction.Input);
+        public void DisconnectOutputPorts() => DisconnectPorts(Direction.Output);
+
+        private void DisconnectPorts(Direction? direction)
+        {
+            List<Edge> edges = _ports.Values
+                .Where(port => port.connected && (direction == null || port.direction == direction))
+                .SelectMany(port => port.connections)
+                .Distinct()
+                .ToList();
+
+            if (edges.Count > 0)
+            {
+                GraphView.DeleteElements(edges);
+            }
+        }
+
+        #endregion
+
+        #region Title (ID)
+
+        protected virtual void DrawTitleContainer()
+        {
+            TextField idTextField = DSElementUtilities.CreateTextField(ID, onValueChange: OnIdFieldChanged);
+
+            // Commit on Enter / focus loss only, so half-typed IDs are never uniquified.
+            idTextField.isDelayed = true;
+
+            idTextField.AddClasses(
+                "ds-node__textfield",
+                "ds-node__filename-textfield",
+                "ds-node__textfield__hidden");
+
+            // Only the field's width follows the text (see FitIdFieldWidth), so the rest of the title bar
+            // stays free for dragging the node.
+            FitIdFieldWidth(idTextField, ID);
+            idTextField.RegisterCallback<KeyUpEvent>(_ => FitIdFieldWidth(idTextField, idTextField.text));
+
+            Label pencilIcon = new Label("✏");
+            pencilIcon.AddToClassList("ds-node__pencil-icon");
+            pencilIcon.pickingMode = PickingMode.Ignore;
+
+            titleContainer.Insert(0, pencilIcon);
+            titleContainer.Insert(1, idTextField);
+        }
+
+        private void OnIdFieldChanged(ChangeEvent<string> callback)
+        {
+            TextField target = (TextField)callback.target;
+
+            // GraphView sanitizes, uniquifies and registers the ID; empty input keeps the old ID.
+            string committedId = GraphView.RenameNode(this, callback.newValue);
+
+            target.SetValueWithoutNotify(committedId);
+            FitIdFieldWidth(target, committedId);
+        }
+
+        /// <summary>
+        /// Sizes the ID field to its text plus some room to keep typing. The USS min-width and
+        /// flex-shrink still apply, so a narrow node can shrink it.
+        /// </summary>
+        private static void FitIdFieldWidth(TextField field, string text)
+        {
+            int length = string.IsNullOrEmpty(text) ? 0 : text.Length;
+            field.style.width = Mathf.Max(ID_FIELD_MIN_WIDTH, (length + ID_FIELD_EXTRA_CHARS) * ID_FIELD_CHAR_WIDTH);
+        }
+
+        #endregion
+
+        #region Resize
+
+        private void SetupResizeHandles()
+        {
+            // Edges first, corners last so the corners win where handles overlap.
+            AddResizeHandle("left", ResizeEdge.Left);
+            AddResizeHandle("right", ResizeEdge.Right);
+            AddResizeHandle("top", ResizeEdge.Top);
+            AddResizeHandle("bottom", ResizeEdge.Bottom);
+            AddResizeHandle("top-left", ResizeEdge.Top | ResizeEdge.Left);
+            AddResizeHandle("top-right", ResizeEdge.Top | ResizeEdge.Right);
+            AddResizeHandle("bottom-left", ResizeEdge.Bottom | ResizeEdge.Left);
+            AddResizeHandle("corner", ResizeEdge.Bottom | ResizeEdge.Right);
+        }
+
+        private void AddResizeHandle(string name, ResizeEdge edges)
+        {
+            VisualElement handle = new VisualElement();
+            handle.AddClasses("ds-node__resize-handle", $"ds-node__resize-handle--{name}");
+
+            RegisterResizeEvents(handle, edges);
+
+            Add(handle);
+            handle.BringToFront();
+        }
+
+        private void RegisterResizeEvents(VisualElement handle, ResizeEdge edges)
+        {
+            handle.RegisterCallback<MouseDownEvent>(evt =>
+            {
+                if (evt.button != 0) return;
+
+                _isResizing = true;
+                _resizeStartMouse = evt.mousePosition;
+                _resizeStartRect = GetPosition();
+                handle.CaptureMouse();
+                evt.StopPropagation();
+            });
+
+            handle.RegisterCallback<MouseMoveEvent>(evt =>
+            {
+                if (!_isResizing) return;
+
+                // Mouse delta is in screen space, the node lives in the zoomed content space.
+                float zoom = GraphView != null && GraphView.scale > 0f ? GraphView.scale : 1f;
+                Vector2 delta = (evt.mousePosition - _resizeStartMouse) / zoom;
+
+                Rect rect = _resizeStartRect;
+
+                if ((edges & ResizeEdge.Right) != 0)
+                {
+                    rect.width = Mathf.Clamp(_resizeStartRect.width + delta.x, MIN_WIDTH, MAX_WIDTH);
+                }
+                else if ((edges & ResizeEdge.Left) != 0)
+                {
+                    // The right edge stays put, so the node origin moves by the width change.
+                    rect.width = Mathf.Clamp(_resizeStartRect.width - delta.x, MIN_WIDTH, MAX_WIDTH);
+                    rect.x = _resizeStartRect.xMax - rect.width;
+                }
+
+                if ((edges & ResizeEdge.Bottom) != 0)
+                {
+                    rect.height = Mathf.Clamp(_resizeStartRect.height + delta.y, MinHeight, MAX_HEIGHT);
+                }
+                else if ((edges & ResizeEdge.Top) != 0)
+                {
+                    rect.height = Mathf.Clamp(_resizeStartRect.height - delta.y, MinHeight, MAX_HEIGHT);
+                    rect.y = _resizeStartRect.yMax - rect.height;
+                }
+
+                style.width = rect.width;
+                style.height = rect.height;
+                SetPosition(rect);
+                evt.StopPropagation();
+            });
+
+            handle.RegisterCallback<MouseUpEvent>(evt =>
+            {
+                if (!_isResizing) return;
+
+                _isResizing = false;
+                handle.ReleaseMouse();
+                evt.StopPropagation();
+            });
+        }
+
+        #endregion
+
+        #region Context Menu
+
+        public override void BuildContextualMenu(ContextualMenuPopulateEvent evt)
+        {
+            evt.menu.AppendAction("Disconnect Input Ports", _ => DisconnectInputPorts());
+            evt.menu.AppendAction("Disconnect Output Ports", _ => DisconnectOutputPorts());
+            evt.menu.AppendAction("Disconnect All Ports", _ => DisconnectAllPorts());
+            evt.menu.AppendSeparator();
+            evt.menu.AppendAction("Add Selected to New Group",
+                _ => GraphView.CreateGroup("DialogueGroup", GetPosition().position));
+            base.BuildContextualMenu(evt);
+        }
+
+        #endregion
+    }
+}

@@ -5,3 +5,9 @@ GridBackground
     --thick-line-color: var(--ds-colors-grid-light-gray-3);
     --spacing: var(--ds-metrics-grid-25);
 }
+
+.ds-minimap
+{
+    background-color: var(--ds-minimap-bg);
+    border-color: var(--ds-minimap-border);
+}

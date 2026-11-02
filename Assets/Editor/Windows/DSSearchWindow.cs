@@ -1,6 +1,5 @@
 using System.Collections.Generic;
-using AnimaForge.Dialogues.Data;
-using AnimaForge.Dialogues.Editor.Elements;
+using AnimaForge.Dialogues.Editor.Elements.Nodes;
 using UnityEditor.Experimental.GraphView;
 using UnityEngine;
 using GraphView = AnimaForge.Dialogues.Editor.Elements.GraphView;
@@ -28,15 +27,10 @@ namespace AnimaForge.Dialogues.Editor.Windows
             {
                 new SearchTreeGroupEntry(new GUIContent("Create Element")),
                 new SearchTreeGroupEntry(new GUIContent("Dialogue Node"), 1),
-                new SearchTreeEntry(new GUIContent("Default Choice", _indentationIcon))
+                new SearchTreeEntry(new GUIContent("Text Node", _indentationIcon))
                 {
                     level = 2,
-                    userData = NodeType.Default
-                },
-                new SearchTreeEntry(new GUIContent("Event Node", _indentationIcon))
-                {
-                    level = 2,
-                    userData = NodeType.Event
+                    userData = TextNode.TYPE_ID
                 },
                 new SearchTreeGroupEntry(new GUIContent("Dialogue Group"), 1),
                 new SearchTreeEntry(new GUIContent("Single Group", _indentationIcon))
@@ -55,15 +49,12 @@ namespace AnimaForge.Dialogues.Editor.Windows
             
             switch (searchTreeEntry.userData)
             {
-                case NodeType.Default:
+                case string typeId:
                 {
-                    NodeBase nodeBase = _graphView.CreateNode(NodeType.Default, localMousePosition);
-                    _graphView.AddElement(nodeBase);
-                    return true;
-                }
-                case NodeType.Event:
-                {
-                    NodeBase nodeBase = _graphView.CreateNode(NodeType.Event, localMousePosition);
+                    NodeBase nodeBase = _graphView.CreateNode(typeId, localMousePosition);
+                    if (nodeBase == null)
+                        return false;
+
                     _graphView.AddElement(nodeBase);
                     return true;
                 }

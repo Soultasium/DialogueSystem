@@ -24,7 +24,7 @@ namespace AnimaForge.Dialogues.Editor.Utilities.IO
         }
 
         /// <summary>
-        /// Get all available graphs (both old and new formats)
+        /// Get all available graphs
         /// </summary>
         public List<DSGraphInfo> GetAllGraphs()
         {
@@ -46,18 +46,7 @@ namespace AnimaForge.Dialogues.Editor.Utilities.IO
                     {
                         Name = newFormat.GraphName,
                         Path = path,
-                        IsLegacyFormat = false,
                         LastModified = newFormat.LastModifiedTimestamp
-                    });
-                }
-                else if (asset is DSGraphSaveDataSO legacyFormat)
-                {
-                    graphs.Add(new DSGraphInfo
-                    {
-                        Name = legacyFormat.FileName,
-                        Path = path,
-                        IsLegacyFormat = true,
-                        LastModified = 0 // Legacy format doesn't have timestamp
                     });
                 }
             }
@@ -69,27 +58,14 @@ namespace AnimaForge.Dialogues.Editor.Utilities.IO
         }
 
         /// <summary>
-        /// Load a graph, converting from legacy format if necessary
+        /// Load a graph
         /// </summary>
         public DSDialogueGraphData LoadGraph(string path)
         {
             if (string.IsNullOrEmpty(path))
                 return null;
 
-            var asset = AssetDatabase.LoadAssetAtPath<ScriptableObject>(path);
-            
-            if (asset is DSDialogueGraphData newFormat)
-            {
-                return newFormat;
-            }
-            
-            if (asset is DSGraphSaveDataSO legacyFormat)
-            {
-                // Convert legacy format to new format
-                return DSGraphDataConverter.ConvertFromLegacy(legacyFormat);
-            }
-            
-            return null;
+            return AssetDatabase.LoadAssetAtPath<DSDialogueGraphData>(path);
         }
 
         /// <summary>
@@ -194,41 +170,6 @@ namespace AnimaForge.Dialogues.Editor.Utilities.IO
             return duplicate;
         }
 
-        /// <summary>
-        /// Migrate a legacy graph to new format
-        /// </summary>
-        public bool MigrateLegacyGraph(string legacyPath)
-        {
-            var legacyAsset = AssetDatabase.LoadAssetAtPath<DSGraphSaveDataSO>(legacyPath);
-            if (legacyAsset == null)
-                return false;
-
-            var newFormat = DSGraphDataConverter.ConvertFromLegacy(legacyAsset);
-            if (newFormat == null)
-                return false;
-
-            // Save new format with same name but different extension/location
-            string directory = Path.GetDirectoryName(legacyPath);
-            string name = Path.GetFileNameWithoutExtension(legacyPath);
-            
-            // Remove "Graph" suffix if present (legacy naming convention)
-            if (name.EndsWith("Graph"))
-            {
-                name = name.Substring(0, name.Length - 5);
-            }
-            
-            string newPath = Path.Combine(directory, $"{name}.asset");
-            
-            // If file already exists, add a suffix
-            int counter = 1;
-            while (AssetDatabase.LoadAssetAtPath<ScriptableObject>(newPath) != null)
-            {
-                newPath = Path.Combine(directory, $"{name}_v2_{counter}.asset");
-                counter++;
-            }
-
-            return SaveGraph(newFormat, newPath);
-        }
 
         /// <summary>
         /// Check if a graph with the given name exists
@@ -353,7 +294,6 @@ namespace AnimaForge.Dialogues.Editor.Utilities.IO
     {
         public string Name { get; set; }
         public string Path { get; set; }
-        public bool IsLegacyFormat { get; set; }
         public long LastModified { get; set; }
         
         public DateTime LastModifiedDateTime => 

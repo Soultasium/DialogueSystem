@@ -11,6 +11,11 @@ namespace AnimaForge.Dialogues.Editor.Data.Save
     [CreateAssetMenu(fileName = "NewDialogueGraph", menuName = "Dialogue System/Dialogue Graph", order = 1)]
     public class DSDialogueGraphData : ScriptableObject
     {
+        /// <summary>
+        /// Format version. 2 = readable node IDs and connections addressed by port id.
+        /// </summary>
+        public const int CURRENT_VERSION = 2;
+
         [SerializeField] private string _graphId;
         [SerializeField] private string _graphName;
         [SerializeField] private long _lastModifiedTimestamp;
@@ -38,7 +43,7 @@ namespace AnimaForge.Dialogues.Editor.Data.Save
             _graphId = Guid.NewGuid().ToString();
             _graphName = graphName;
             _lastModifiedTimestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-            _version = 1;
+            _version = CURRENT_VERSION;
             
             _nodes = new List<NodeData>();
             _groups = new List<DSGroupData>();
@@ -53,6 +58,8 @@ namespace AnimaForge.Dialogues.Editor.Data.Save
             _graphName = graphName;
             MarkModified();
         }
+
+        public void SetVersion(int version) => _version = version;
 
         /// <summary>
         /// Mark the graph as modified (updates timestamp)
@@ -157,12 +164,13 @@ namespace AnimaForge.Dialogues.Editor.Data.Save
             MarkModified();
         }
 
-        public void RemoveConnectionByPorts(string sourceNodeId, int sourcePortIndex, string targetNodeId)
+        public void RemoveConnectionByPorts(string sourceNodeId, string sourcePortId, string targetNodeId, string targetPortId)
         {
             _connections.RemoveAll(c => 
                 c.SourceNodeId == sourceNodeId && 
-                c.SourcePortIndex == sourcePortIndex && 
-                c.TargetNodeId == targetNodeId);
+                c.SourcePortId == sourcePortId && 
+                c.TargetNodeId == targetNodeId &&
+                c.TargetPortId == targetPortId);
             MarkModified();
         }
 

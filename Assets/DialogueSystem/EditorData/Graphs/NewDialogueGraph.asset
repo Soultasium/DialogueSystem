@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 45133521cf2aa8a4daf3b088d1d825dd, type: 3}
+  m_Name: NewDialogueGraph
+  m_EditorClassIdentifier: Assembly-CSharp-Editor::AnimaForge.Dialogues.Editor.Data.Save.DSDialogueGraphData
+  _graphId: c9a6f70d-41e7-42b7-b71e-8ebe1357b77d
+  _graphName: NewDialogueGraph
+  _lastModifiedTimestamp: 1793574301
+  _version: 2
+  _nodes:
+  - _id: Text_e6f90f
+    _typeId: Text
+    _text: Node
+    _position: {x: 516, y: 307}
+    _groupId: 
+    _isTextExpanded: 1
+    _customSize: {x: 350, y: 400}
+    _choices: []
+    _legacyName: 
+  _groups: []
+  _connections: []

@@ -419,7 +419,6 @@ namespace AnimaForge.Dialogues.Editor.UI.Toolbar
                     {
                         Name = currentName,
                         Path = UNSAVED_GRAPH_PATH,
-                        IsLegacyFormat = false,
                         LastModified = 0
                     };
 
@@ -627,13 +626,6 @@ namespace AnimaForge.Dialogues.Editor.UI.Toolbar
                     var unsavedBadge = new Label("(new)");
                     unsavedBadge.AddToClassList("ds-graph-list-item__unsaved-badge");
                     _button.Add(unsavedBadge);
-                }
-                // Legacy format indicator
-                else if (graphInfo.IsLegacyFormat)
-                {
-                    var legacyBadge = new Label("(old)");
-                    legacyBadge.AddToClassList("ds-graph-list-item__legacy");
-                    _button.Add(legacyBadge);
                 }
 
                 _button.Add(_nameLabel);

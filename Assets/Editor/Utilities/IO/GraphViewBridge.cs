@@ -1,9 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using AnimaForge.Dialogues.Data;
 using AnimaForge.Dialogues.Editor.Data.Save;
 using AnimaForge.Dialogues.Editor.Elements;
+using AnimaForge.Dialogues.Editor.Elements.Nodes;
+using AnimaForge.Dialogues.Editor.Elements.Ports;
 using AnimaForge.Dialogues.Editor.Utilities.UndoRedo;
 using UnityEditor;
 using UnityEditor.Experimental.GraphView;
@@ -140,6 +141,7 @@ namespace AnimaForge.Dialogues.Editor.Utilities.IO
                     }
                 });
 
+                _graphData.SetVersion(DSDialogueGraphData.CURRENT_VERSION);
                 _graphData.MarkModified();
                 EditorUtility.SetDirty(_graphData);
             }
@@ -164,14 +166,16 @@ namespace AnimaForge.Dialogues.Editor.Utilities.IO
 
         private NodeBase CreateNodeElement(NodeData nodeData)
         {
-            // Legacy graphs stored a GUID as the node id and the readable name separately.
+            // Graphs saved before node IDs became readable stored a GUID as the id and the readable name separately.
             // The readable ID is the identity now, so fall back to the old name for those nodes.
-            string desiredId = Guid.TryParse(nodeData.Id, out _) ? nodeData.Name : nodeData.Id;
+            string desiredId = Guid.TryParse(nodeData.Id, out _) ? nodeData.LegacyName : nodeData.Id;
             if (string.IsNullOrWhiteSpace(desiredId))
                 desiredId = null;
 
+            string typeId = string.IsNullOrEmpty(nodeData.TypeId) ? TextNode.TYPE_ID : nodeData.TypeId;
+
             var node = _graphView.CreateNode(
-                nodeData.NodeType,
+                typeId,
                 nodeData.Position,
                 shouldDraw: false,
                 desiredId: desiredId);
@@ -179,15 +183,7 @@ namespace AnimaForge.Dialogues.Editor.Utilities.IO
             if (node == null)
                 return null;
 
-            node.Text = nodeData.Text;
-            
-            // Convert choices
-            node.Choices = nodeData.Choices.Select(c => new ChoiceSaveData
-            {
-                Text = c.Text,
-                NodeID = null // Will be set by connections
-            }).ToList();
-
+            node.ApplyData(nodeData);
             node.Draw();
             
             _graphView.AddElement(node);
@@ -210,27 +206,19 @@ namespace AnimaForge.Dialogues.Editor.Utilities.IO
             if (!_nodeElementMap.TryGetValue(connectionData.TargetNodeId, out var targetNode))
                 return null;
 
-            // Get output port at the specified index
-            var outputPorts = sourceNode.outputContainer.Children().OfType<Port>().ToList();
-            if (connectionData.SourcePortIndex >= outputPorts.Count)
+            // Ports are looked up by id. Connections from graphs saved before typed ports have no port ids and are skipped.
+            Port outputPort = sourceNode.GetPort(connectionData.SourcePortId);
+            Port inputPort = targetNode.GetPort(connectionData.TargetPortId);
+
+            if (outputPort == null || inputPort == null)
                 return null;
 
-            var outputPort = outputPorts[connectionData.SourcePortIndex];
-            
-            // Get input port (usually index 0)
-            var inputPort = targetNode.inputContainer.Children().OfType<Port>().FirstOrDefault();
-            if (inputPort == null)
+            if (outputPort.direction != Direction.Output || !PortCompatibility.AreCompatible(outputPort, inputPort))
                 return null;
 
             var edge = outputPort.ConnectTo(inputPort);
             _graphView.AddElement(edge);
             _connectionElementMap[connectionData.Id] = edge;
-
-            // Update the choice's NodeID
-            if (connectionData.SourcePortIndex < sourceNode.Choices.Count)
-            {
-                sourceNode.Choices[connectionData.SourcePortIndex].NodeID = connectionData.TargetNodeId;
-            }
 
             return edge;
         }
@@ -258,18 +246,7 @@ namespace AnimaForge.Dialogues.Editor.Utilities.IO
 
         private NodeData CreateNodeDataFromElement(NodeBase nodeBase)
         {
-            var nodeData = new NodeData(nodeBase.ID, nodeBase.NodeType, nodeBase.GetPosition().position);
-            nodeData.SetId(nodeBase.ID);
-            nodeData.SetText(nodeBase.Text);
-            nodeData.SetGroupId(nodeBase.Group?.ID);
-
-            // Add choices
-            foreach (var choice in nodeBase.Choices)
-            {
-                nodeData.AddChoice(new ChoiceData(choice.Text));
-            }
-
-            return nodeData;
+            return nodeBase.ToData();
         }
 
         private DSConnectionData CreateConnectionDataFromElement(Edge edge)
@@ -279,18 +256,15 @@ namespace AnimaForge.Dialogues.Editor.Utilities.IO
             if (edge.input?.node is not NodeBase inputNode)
                 return null;
 
-            // Find port index
-            var outputPorts = outputNode.outputContainer.Children().OfType<Port>().ToList();
-            int portIndex = outputPorts.IndexOf(edge.output);
-
-            if (portIndex < 0)
+            if (edge.output.userData is not DSPortInfo outputInfo || edge.input.userData is not DSPortInfo inputInfo)
                 return null;
 
             return new DSConnectionData(
                 outputNode.ID,
-                portIndex,
+                outputInfo.Id,
                 inputNode.ID,
-                0);
+                inputInfo.Id,
+                outputInfo.Kind);
         }
 
         #endregion

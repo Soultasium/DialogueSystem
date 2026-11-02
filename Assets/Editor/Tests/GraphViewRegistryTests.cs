@@ -1,6 +1,7 @@
 using System.Linq;
-using AnimaForge.Dialogues.Data;
 using AnimaForge.Dialogues.Editor.Elements;
+using AnimaForge.Dialogues.Editor.Elements.Nodes;
+using AnimaForge.Dialogues.Editor.Elements.Ports;
 using NUnit.Framework;
 using UnityEditor.Experimental.GraphView;
 using UnityEngine;
@@ -19,9 +20,9 @@ namespace AnimaForge.Dialogues.Tests.Editor
             _graphView = new DSGraphView(null);
         }
 
-        private NodeBase AddNode(NodeType type = NodeType.Default, string desiredId = null)
+        private NodeBase AddNode(string typeId = TextNode.TYPE_ID, string desiredId = null)
         {
-            NodeBase node = _graphView.CreateNode(type, Vector2.zero, shouldDraw: true, desiredId: desiredId);
+            NodeBase node = _graphView.CreateNode(typeId, Vector2.zero, shouldDraw: true, desiredId: desiredId);
             _graphView.AddElement(node);
             return node;
         }
@@ -34,11 +35,12 @@ namespace AnimaForge.Dialogues.Tests.Editor
         [Test]
         public void CreateNode_GeneratesRegisteredIdContainingType()
         {
-            NodeBase text = AddNode(NodeType.Default);
-            NodeBase evt = AddNode(NodeType.Event);
+            NodeBase text = AddNode();
+            NodeBase other = AddNode();
 
             StringAssert.StartsWith("Text_", text.ID);
-            StringAssert.StartsWith("Event_", evt.ID);
+            StringAssert.StartsWith("Text_", other.ID);
+            Assert.AreNotEqual(text.ID, other.ID);
             Assert.IsTrue(_graphView.TryGetNode(text.ID, out NodeBase found));
             Assert.AreSame(text, found);
             Assert.AreEqual(2, _graphView.RegisteredNodeCount);
@@ -171,8 +173,8 @@ namespace AnimaForge.Dialogues.Tests.Editor
 
         private static Edge ConnectFirstOutputToInput(NodeBase source, NodeBase target)
         {
-            Port output = source.GetAllPorts().First(port => port.direction == Direction.Output);
-            Port input = target.GetAllPorts().First(port => port.direction == Direction.Input);
+            Port output = source.GetPort(PortIds.EXIT);
+            Port input = target.GetPort(PortIds.ENTER);
 
             return output.ConnectTo(input);
         }
