@@ -32,6 +32,21 @@ namespace AnimaForge.Dialogues.Editor.Windows
                     level = 2,
                     userData = TextNode.TYPE_ID
                 },
+                new SearchTreeEntry(new GUIContent("Choice Node", _indentationIcon))
+                {
+                    level = 2,
+                    userData = ChoiceNode.TYPE_ID
+                },
+                new SearchTreeEntry(new GUIContent("Event Node", _indentationIcon))
+                {
+                    level = 2,
+                    userData = EventNode.TYPE_ID
+                },
+                new SearchTreeEntry(new GUIContent("Condition Node", _indentationIcon))
+                {
+                    level = 2,
+                    userData = ConditionNode.TYPE_ID
+                },
                 new SearchTreeGroupEntry(new GUIContent("Dialogue Group"), 1),
                 new SearchTreeEntry(new GUIContent("Single Group", _indentationIcon))
                 {

@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp-Editor::AnimaForge.Dialogues.Editor.Data.Save.DSDialogueGraphData
   _graphId: 6606ca8d-487a-4b74-9120-76b3cdccf4cc
   _graphName: NewDialogueGraph (1)
-  _lastModifiedTimestamp: 1793638388
+  _lastModifiedTimestamp: 1793665909
   _version: 2
   _nodes:
   - _id: Text_f02638
@@ -71,41 +71,84 @@ MonoBehaviour:
     _customSize: {x: 281, y: 320}
     _choices: []
     _legacyName: 
+  - _id: Choice_bbb7e2
+    _typeId: Choice
+    _text: Dialogue text
+    _position: {x: 2049, y: 222}
+    _groupId: 
+    _isTextExpanded: 1
+    _customSize: {x: 339, y: 258}
+    _choices:
+    - _id: f3df4477
+      _text: Choice text
+    - _id: 5b260aea
+      _text: Choice text
+    _legacyName: 
+  - _id: Event_0474c2
+    _typeId: Event
+    _text: Dialogue text
+    _position: {x: 2136, y: 524}
+    _groupId: 
+    _isTextExpanded: 1
+    _customSize: {x: 220, y: 70}
+    _choices: []
+    _legacyName: 
+  - _id: Condition_f892ba
+    _typeId: Condition
+    _text: Dialogue text
+    _position: {x: 2356, y: 506}
+    _groupId: 
+    _isTextExpanded: 1
+    _customSize: {x: 200, y: 73}
+    _choices: []
+    _legacyName: 
   _groups:
   - _id: c8e4a047-7a97-4ac4-ae55-9d564f88a917
     _title: DialogueGroup
-    _position: {x: 63.000023, y: 18.999996}
+    _position: {x: 63, y: 19}
     _nodeIds:
     - Text_f02638
     - Assd
   _connections:
-  - _id: 86217d83-2214-4c3e-ac39-00fbb1dbd555
+  - _id: f15add75-0f8a-4e65-bd5a-74395f415615
     _sourceNodeId: Text_f02638
     _sourcePortId: exit
     _targetNodeId: Assd
     _targetPortId: enter
     _kind: 0
-  - _id: dca598b0-db1d-4665-9bcb-3e436c3e6930
+  - _id: 699ab83a-ad48-447c-9c68-2b9bf28759be
     _sourceNodeId: Assd
     _sourcePortId: exit
     _targetNodeId: Text_3f790e
     _targetPortId: enter
     _kind: 0
-  - _id: 4f00ddd1-f4d7-4458-b660-3b9ee50d26da
+  - _id: f435754e-bc9d-4ad1-b12c-c7cbcb558aa7
     _sourceNodeId: Text_4c9db2
     _sourcePortId: exit
     _targetNodeId: Text_f02638
     _targetPortId: enter
     _kind: 0
-  - _id: e0f9aa0b-b135-4df5-91b4-8bdabbdf69b3
+  - _id: a1ff0232-0edd-44db-a9de-a0d6a851b97e
     _sourceNodeId: Text_3f790e
     _sourcePortId: exit
     _targetNodeId: Test
     _targetPortId: enter
     _kind: 0
-  - _id: fe919adc-fbd6-4878-b476-718d88bc1089
+  - _id: 9e73b598-974a-4f26-b86f-56575ae99666
     _sourceNodeId: Test
     _sourcePortId: exit
     _targetNodeId: Test_1
     _targetPortId: enter
     _kind: 0
+  - _id: abc7bd4d-d570-4676-b3aa-7a07e9baba2d
+    _sourceNodeId: Test_1
+    _sourcePortId: exit
+    _targetNodeId: Choice_bbb7e2
+    _targetPortId: enter
+    _kind: 0
+  - _id: e2d4f51a-d0a7-4d30-b188-c5508539c423
+    _sourceNodeId: Choice_bbb7e2
+    _sourcePortId: onStart
+    _targetNodeId: Event_0474c2
+    _targetPortId: attach
+    _kind: 1

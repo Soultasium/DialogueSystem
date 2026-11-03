@@ -83,6 +83,8 @@
     --ds-node-text-bg-hover: rgba(45, 45, 45, 1);
     --ds-node-events-bg:     rgba(50, 50, 50, 1);
     --ds-node-label-color:   rgb(200, 200, 200);
+    --ds-node-label-muted:   rgb(140, 140, 140);
+    --ds-node-body-bg:       rgba(35, 35, 35, 1);
     --ds-node-title-color:   rgb(235, 235, 235);
 
     /* =============================================================

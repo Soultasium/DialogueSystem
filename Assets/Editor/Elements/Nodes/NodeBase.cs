@@ -22,7 +22,7 @@ namespace AnimaForge.Dialogues.Editor.Elements.Nodes
     /// </summary>
     public abstract class NodeBase : Node
     {
-        private const float MIN_WIDTH = 200f;
+        private const float DEFAULT_MIN_WIDTH = 200f;
         private const float MAX_WIDTH = 800f;
         private const float DEFAULT_MIN_HEIGHT = 150f;
         private const float MAX_HEIGHT = 800f;
@@ -48,6 +48,7 @@ namespace AnimaForge.Dialogues.Editor.Elements.Nodes
         private Vector2 _resizeStartMouse;
         private Rect _resizeStartRect;
         private Vector2 _savedSize = new Vector2(350f, 400f);
+        private bool _heightFollowsContent;
 
         protected GraphView GraphView;
 
@@ -68,6 +69,28 @@ namespace AnimaForge.Dialogues.Editor.Elements.Nodes
         /// fixed-size section (such as the OnStart | OnEnd row), so those never get clipped.
         /// </summary>
         protected virtual float MinHeight => DEFAULT_MIN_HEIGHT;
+
+        /// <summary>
+        /// Smallest width the user can resize the node to.
+        /// </summary>
+        protected virtual float MinWidth => DEFAULT_MIN_WIDTH;
+
+        /// <summary>
+        /// Size of a freshly created node. Override it in a derived node, for example to make a node
+        /// without content small.
+        /// </summary>
+        protected virtual Vector2 DefaultSize => new Vector2(350f, 400f);
+
+        /// <summary>
+        /// True while the node's height is driven by its content and not by a size the user dragged.
+        /// A derived node that measures its own content sets it and then calls <see cref="SetContentHeight"/>.
+        /// The first manual vertical resize turns it off.
+        /// </summary>
+        protected bool HeightFollowsContent
+        {
+            get => _heightFollowsContent;
+            set => _heightFollowsContent = value;
+        }
 
         public IReadOnlyCollection<Port> Ports => _ports.Values;
 
@@ -97,6 +120,7 @@ namespace AnimaForge.Dialogues.Editor.Elements.Nodes
         public virtual void Initialize(GraphView graphView, Vector2 position)
         {
             GraphView = graphView;
+            _savedSize = DefaultSize;
 
             SetPosition(new Rect(position, _savedSize));
             style.width = _savedSize.x;
@@ -136,21 +160,60 @@ namespace AnimaForge.Dialogues.Editor.Elements.Nodes
 
         #region Save / Load
 
+        /// <summary>
+        /// Applies <see cref="MinHeight"/> to the node. Call after <see cref="MinHeight"/> changed.
+        /// </summary>
+        protected void ApplyMinHeight()
+        {
+            if (expanded)
+                style.minHeight = MinHeight;
+        }
+
+        /// <summary>
+        /// Tells the graph that the node's content changed, so it is marked as modified.
+        /// </summary>
+        protected void NotifyModified() => GraphView?.NotifyGraphModified();
+
+        /// <summary>
+        /// Sets the node height from its content. Does nothing once the user resized the node by hand.
+        /// </summary>
+        protected void SetContentHeight(float height)
+        {
+            if (!_heightFollowsContent || !expanded)
+                return;
+
+            _savedSize.y = height;
+            style.height = height;
+        }
+
         public virtual NodeData ToData()
         {
             NodeData data = new NodeData(ID, TypeId, GetPosition().position);
             data.SetGroupId(Group?.ID);
-            data.SetCustomSize(GetCurrentSize());
+            Vector2 size = GetCurrentSize();
+
+            // A height that only follows the content is not saved, so the node keeps fitting after a reload.
+            if (_heightFollowsContent)
+                size.y = 0f;
+
+            data.SetCustomSize(size);
             return data;
         }
 
         public virtual void ApplyData(NodeData data)
         {
-            if (data.CustomSize.x > 0f && data.CustomSize.y > 0f)
+            if (data.CustomSize.x > 0f)
             {
-                _savedSize = data.CustomSize;
+                _savedSize.x = data.CustomSize.x;
                 style.width = _savedSize.x;
+            }
+
+            // A saved height means the user resized the node by hand.
+            if (data.CustomSize.y > 0f)
+            {
+                _savedSize.y = data.CustomSize.y;
                 style.height = _savedSize.y;
+                _heightFollowsContent = false;
             }
         }
 
@@ -297,6 +360,32 @@ namespace AnimaForge.Dialogues.Editor.Elements.Nodes
             extensionContainer.Add(container);
         }
 
+        /// <summary>
+        /// Removes a port from the registry and deletes every edge connected to it. The caller is responsible
+        /// for taking the port element out of the node's layout.
+        /// </summary>
+        protected void RemovePort(string id)
+        {
+            if (id == null || !_ports.TryGetValue(id, out Port port))
+                return;
+
+            List<Edge> edges = port.connections.ToList();
+
+            if (edges.Count > 0 && GraphView != null)
+            {
+                GraphView.DeleteElements(edges);
+            }
+
+            // Make sure neither end keeps a reference to a deleted edge.
+            foreach (Edge edge in edges)
+            {
+                edge.input?.Disconnect(edge);
+                edge.output?.Disconnect(edge);
+            }
+
+            _ports.Remove(id);
+        }
+
         public void DisconnectAllPorts() => DisconnectPorts(null);
         public void DisconnectInputPorts() => DisconnectPorts(Direction.Input);
         public void DisconnectOutputPorts() => DisconnectPorts(Direction.Output);
@@ -418,12 +507,12 @@ namespace AnimaForge.Dialogues.Editor.Elements.Nodes
 
                 if ((edges & ResizeEdge.Right) != 0)
                 {
-                    rect.width = Mathf.Clamp(_resizeStartRect.width + delta.x, MIN_WIDTH, MAX_WIDTH);
+                    rect.width = Mathf.Clamp(_resizeStartRect.width + delta.x, MinWidth, MAX_WIDTH);
                 }
                 else if ((edges & ResizeEdge.Left) != 0)
                 {
                     // The right edge stays put, so the node origin moves by the width change.
-                    rect.width = Mathf.Clamp(_resizeStartRect.width - delta.x, MIN_WIDTH, MAX_WIDTH);
+                    rect.width = Mathf.Clamp(_resizeStartRect.width - delta.x, MinWidth, MAX_WIDTH);
                     rect.x = _resizeStartRect.xMax - rect.width;
                 }
 
@@ -436,6 +525,9 @@ namespace AnimaForge.Dialogues.Editor.Elements.Nodes
                     rect.height = Mathf.Clamp(_resizeStartRect.height - delta.y, MinHeight, MAX_HEIGHT);
                     rect.y = _resizeStartRect.yMax - rect.height;
                 }
+
+                if ((edges & (ResizeEdge.Top | ResizeEdge.Bottom)) != 0)
+                    _heightFollowsContent = false;
 
                 style.width = rect.width;
                 style.height = rect.height;

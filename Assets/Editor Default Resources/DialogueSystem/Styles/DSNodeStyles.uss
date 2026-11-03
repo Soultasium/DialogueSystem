@@ -78,7 +78,7 @@
 .ds-node__extension-container {
     flex-grow: 1;
     flex-direction: column;
-    background-color: rgba(0, 0, 0, 0);
+    background-color: var(--ds-node-body-bg);
 }
 
 .ds-node__custom-data-container {
@@ -266,6 +266,96 @@
 
 .ds-node__event-slot-port {
     align-self: center;
+}
+
+/* ── Event / Condition nodes ────────────────────────────────────── */
+/* ID-only nodes: the single attachment port sits on the right edge. An input port placed in the
+   output container is mirrored here, so the connector is at the edge and its label to the left. */
+
+.ds-node__port-right {
+    flex-direction: row-reverse;
+}
+
+/* ── Choice node ────────────────────────────────────────────────── */
+/* Everything in the extension container keeps its natural height (flex-shrink: 0): ChoiceNode measures
+   it to set the node's minimum height, so the node grows with its choices. */
+
+/* "fallback" label of the Exit port: small and gray. */
+.ds-node__fallback-port #type,
+.ds-node__fallback-port .connectorText {
+    font-size: 9px;
+    color: var(--ds-node-label-muted);
+}
+
+.ds-node__choices {
+    flex-grow: 0;
+    flex-shrink: 0;
+    flex-direction: column;
+    background-color: var(--ds-node-text-bg);
+}
+
+/* Condition | Text | Delete | Exit */
+.ds-node__choice-row {
+    flex-direction: row;
+    align-items: stretch;
+    padding: 2px 0;
+    border-bottom-width: 1px;
+    border-bottom-color: rgba(0, 0, 0, 0.35);
+    background-color: var(--ds-node-text-bg);
+}
+
+.ds-node__choice-row:hover {
+    background-color: var(--ds-node-text-bg-hover);
+}
+
+.ds-node__choice-port {
+    flex-shrink: 0;
+    align-self: center;
+}
+
+/* The width follows the node width; the height follows the wrapped text. */
+.ds-node__choice-textfield {
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 0;
+    min-width: 40px;
+    margin: 2px 4px;
+}
+
+.ds-node__choice-textfield > .unity-base-text-field__input {
+    white-space: normal;
+    min-height: 20px;
+}
+
+.ds-node__choice-delete-button {
+    flex-shrink: 0;
+    align-self: center;
+    width: 18px;
+    height: 18px;
+    margin: 0 2px;
+    padding: 0;
+    font-size: 10px;
+    color: var(--ds-node-label-muted);
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+}
+
+.ds-node__choice-delete-button:hover {
+    color: var(--ds-node-label-color);
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+.ds-node__choice-actions {
+    flex-grow: 0;
+    flex-shrink: 0;
+    flex-direction: row;
+    justify-content: center;
+    padding: 4px 0 6px 0;
+    background-color: var(--ds-node-text-bg);
+}
+
+.ds-node__choice-add-button {
+    flex-grow: 0;
 }
 
 /* ── Node type colours ──────────────────────────────────────────── */

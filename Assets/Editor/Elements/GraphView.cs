@@ -137,6 +137,9 @@ namespace AnimaForge.Dialogues.Editor.Elements
             NodeBase nodeBase = typeId switch
             {
                 TextNode.TYPE_ID => new TextNode(),
+                ChoiceNode.TYPE_ID => new ChoiceNode(),
+                EventNode.TYPE_ID => new EventNode(),
+                ConditionNode.TYPE_ID => new ConditionNode(),
                 _ => null
             };
 
