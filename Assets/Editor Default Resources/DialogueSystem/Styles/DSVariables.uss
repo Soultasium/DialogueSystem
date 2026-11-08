@@ -74,6 +74,16 @@
     --ds-port-flow:      rgb(200, 200, 200);  /* neutral light gray */
     --ds-port-event:     rgb(160, 100, 220);  /* purple */
     --ds-port-condition: rgb(50, 190, 170);   /* teal   */
+    --ds-port-neutral:   rgb(130, 130, 135);  /* unconnected bridge */
+
+    /* =============================================================
+       BRIDGE NODE  –  the rhombus that extends a connection.
+       The outline is painted in C# (USS cannot draw polygons) and reads these variables.
+       ============================================================= */
+
+    --ds-bridge-fill:            rgb(45, 45, 48);
+    --ds-bridge-border:          rgb(130, 130, 135);
+    --ds-bridge-border-selected: rgb(144, 213, 255);
 
     /* =============================================================
        NODE BODY

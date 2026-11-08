@@ -42,6 +42,7 @@ namespace AnimaForge.Dialogues.Editor.UI.Toolbar
         private Button _pingAssetButton;
         private Button _saveButton;
         private Button _saveAsButton;
+        private Button _exportButton;
         private Button _toggleButton;
         private Button _newGraphButton;
         private ScrollView _graphListScrollView;
@@ -69,6 +70,7 @@ namespace AnimaForge.Dialogues.Editor.UI.Toolbar
 
         public event Action OnSaveRequested;
         public event Action OnSaveAsRequested;
+        public event Action OnExportRequested;
         public event Action<string> OnRenameRequested;
 
         public SideToolbar(
@@ -173,6 +175,13 @@ namespace AnimaForge.Dialogues.Editor.UI.Toolbar
             };
             _saveAsButton.AddToClassList("ds-toolbar__save-as-button");
 
+            _exportButton = new Button(() => OnExportRequested?.Invoke())
+            {
+                text = "Export",
+                tooltip = "Export the graph as a readable Dialogue Graph Asset"
+            };
+            _exportButton.AddToClassList("ds-toolbar__save-as-button");
+
             // Toggle button on the RIGHT (outside content wrapper)
             _toggleButton = new Button(ToggleExpanded)
             {
@@ -185,6 +194,7 @@ namespace AnimaForge.Dialogues.Editor.UI.Toolbar
             _toolbarContent.Add(_pingAssetButton);
             _toolbarContent.Add(_saveButton);
             _toolbarContent.Add(_saveAsButton);
+            _toolbarContent.Add(_exportButton);
             
             // Add content wrapper and toggle to toolbar
             toolbar.Add(_toolbarContent);
@@ -316,6 +326,7 @@ namespace AnimaForge.Dialogues.Editor.UI.Toolbar
             _pingAssetButton.SetEnabled(false);
             _saveButton.SetEnabled(false);
             _saveAsButton.SetEnabled(false);
+            _exportButton.SetEnabled(false);
             _saveButton.RemoveFromClassList("ds-toolbar__save-button--dirty");
         }
 
@@ -328,6 +339,7 @@ namespace AnimaForge.Dialogues.Editor.UI.Toolbar
             _graphNameField.SetEnabled(true);
             _saveButton.SetEnabled(true);
             _saveAsButton.SetEnabled(true);
+            _exportButton.SetEnabled(true);
             
             // Only enable ping if the graph is actually saved to disk
             bool isSaved = !string.IsNullOrEmpty(_activeGraphPath) && _activeGraphPath != UNSAVED_GRAPH_PATH;

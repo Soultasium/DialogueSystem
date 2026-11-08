@@ -4,6 +4,7 @@ using AnimaForge.Dialogues.Editor.Data.Save;
 using AnimaForge.Dialogues.Editor.Elements.Ports;
 using AnimaForge.Dialogues.Editor.Utilities.Extensions;
 using AnimaForge.Dialogues.Editor.Utilities.Styling;
+using AnimaForge.Dialogues.Runtime.Data;
 using UnityEditor.Experimental.GraphView;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -15,9 +16,9 @@ namespace AnimaForge.Dialogues.Editor.Elements.Nodes
     /// the id-addressed port registry, the Enter/Exit and OnStart/OnEnd builders, resizing, the context
     /// menu and the save/load hooks.
     /// <para>
-    /// To add a node type, derive from this class, override <see cref="TypeId"/>, declare ports in
-    /// <see cref="BuildPorts"/> (for example <see cref="AddFlowEnter"/> / <see cref="AddFlowExit"/>) and add
-    /// content in <see cref="BuildBody"/>.
+    /// To add a node type, derive from this class, tag it with <see cref="DialogueNodeAttribute"/>, declare
+    /// ports in <see cref="BuildPorts"/> (for example <see cref="AddFlowEnter"/> / <see cref="AddFlowExit"/>) and
+    /// add content in <see cref="BuildBody"/>. See <c>ExampleCustomNode</c> for a complete sample.
     /// </para>
     /// </summary>
     public abstract class NodeBase : Node
@@ -59,8 +60,10 @@ namespace AnimaForge.Dialogues.Editor.Elements.Nodes
 
         /// <summary>
         /// Stable string that identifies the node type. Used as the ID prefix and saved with the node.
+        /// By default it is the type id from the class's <see cref="DialogueNodeAttribute"/>, so a derived
+        /// node does not have to override it.
         /// </summary>
-        public abstract string TypeId { get; }
+        public virtual string TypeId => NodeRegistry.GetTypeId(GetType());
 
         public DSGroup Group { get; set; }
 
@@ -82,6 +85,31 @@ namespace AnimaForge.Dialogues.Editor.Elements.Nodes
         protected virtual Vector2 DefaultSize => new Vector2(350f, 400f);
 
         /// <summary>
+        /// Whether the node shows the editable ID title bar. A node without one (for example the bridge)
+        /// has no ID field; its ID is still generated and saved.
+        /// </summary>
+        protected virtual bool HasTitle => true;
+
+        /// <summary>
+        /// Whether the user can resize the node with the edge and corner handles.
+        /// </summary>
+        protected virtual bool IsResizable => true;
+
+        /// <summary>
+        /// Whether the user can change the node's height. A node whose height always fits its content (no
+        /// content, or content that sizes itself) returns false, so only the width handles are offered.
+        /// A derived node that adds content below the ports overrides this to return true.
+        /// </summary>
+        protected virtual bool IsVerticallyResizable => true;
+
+        /// <summary>
+        /// When true, the node has no fixed height: the layout sizes it to its content, so it grows and shrinks
+        /// by itself when content is added, removed or wrapped. Use it together with <see cref="IsVerticallyResizable"/>
+        /// returning false.
+        /// </summary>
+        protected virtual bool AutoHeight => false;
+
+        /// <summary>
         /// True while the node's height is driven by its content and not by a size the user dragged.
         /// A derived node that measures its own content sets it and then calls <see cref="SetContentHeight"/>.
         /// The first manual vertical resize turns it off.
@@ -101,9 +129,8 @@ namespace AnimaForge.Dialogues.Editor.Elements.Nodes
             {
                 if (value && !base.expanded)
                 {
-                    style.minHeight = MinHeight;
                     style.width = _savedSize.x;
-                    style.height = _savedSize.y;
+                    ApplyHeightStyle();
                 }
                 else if (!value && base.expanded)
                 {
@@ -124,22 +151,27 @@ namespace AnimaForge.Dialogues.Editor.Elements.Nodes
 
             SetPosition(new Rect(position, _savedSize));
             style.width = _savedSize.x;
-            style.height = _savedSize.y;
-            style.minHeight = MinHeight;
+            ApplyHeightStyle();
 
             mainContainer.AddToClassList("ds-node__main-container");
             extensionContainer.AddToClassList("ds-node__extension-container");
             AddToClassList("ds-node");
-            AddToClassList("ds-node--resizable");
+
+            if (IsResizable)
+                AddToClassList("ds-node--resizable");
             AddToClassList($"ds-node--{TypeId.ToLowerInvariant()}");
         }
 
         public void Draw()
         {
-            DrawTitleContainer();
+            if (HasTitle)
+                DrawTitleContainer();
+
             BuildPorts();
             BuildBody();
-            SetupResizeHandles();
+
+            if (IsResizable)
+                SetupResizeHandles();
 
             RefreshExpandedState();
 
@@ -165,8 +197,21 @@ namespace AnimaForge.Dialogues.Editor.Elements.Nodes
         /// </summary>
         protected void ApplyMinHeight()
         {
-            if (expanded)
+            if (expanded && !AutoHeight)
                 style.minHeight = MinHeight;
+        }
+
+        private void ApplyHeightStyle()
+        {
+            if (AutoHeight)
+            {
+                style.height = StyleKeyword.Auto;
+                style.minHeight = StyleKeyword.Auto;
+                return;
+            }
+
+            style.minHeight = MinHeight;
+            style.height = _savedSize.y;
         }
 
         /// <summary>
@@ -179,7 +224,7 @@ namespace AnimaForge.Dialogues.Editor.Elements.Nodes
         /// </summary>
         protected void SetContentHeight(float height)
         {
-            if (!_heightFollowsContent || !expanded)
+            if (!_heightFollowsContent || !expanded || AutoHeight)
                 return;
 
             _savedSize.y = height;
@@ -208,14 +253,23 @@ namespace AnimaForge.Dialogues.Editor.Elements.Nodes
                 style.width = _savedSize.x;
             }
 
-            // A saved height means the user resized the node by hand.
-            if (data.CustomSize.y > 0f)
+            // A saved height means the user resized the node by hand. Nodes whose height fits their content
+            // ignore it (graphs saved before the height was locked may still carry one).
+            if (IsVerticallyResizable && data.CustomSize.y > 0f)
             {
                 _savedSize.y = data.CustomSize.y;
                 style.height = _savedSize.y;
                 _heightFollowsContent = false;
             }
         }
+
+        /// <summary>
+        /// Adds this node's own data to its entry in the exported <see cref="DialogueGraphAsset"/>.
+        /// Id, Type, Group, OnStart/OnEnd events and flow <c>Links</c> are filled in by the exporter already;
+        /// set <c>Text</c> or anything else here. It is called on a node restored with <see cref="ApplyData"/>,
+        /// so read the node's saved state, not its UI.
+        /// </summary>
+        public virtual void ExportTo(DialogueNodeEntry entry) { }
 
         private Vector2 GetCurrentSize()
         {
@@ -242,6 +296,19 @@ namespace AnimaForge.Dialogues.Editor.Elements.Nodes
         /// </summary>
         public virtual bool CanConnect(DSPortInfo mine, Port other) => true;
 
+        /// <summary>
+        /// Called by the graph view after every edge change and after loading, so a node can enable or disable
+        /// its ports depending on what is connected. Does nothing by default.
+        /// </summary>
+        public virtual void RefreshConnectionState() { }
+
+        /// <summary>
+        /// Called by the graph view just before <paramref name="newEdge"/> (which touches one of this node's ports)
+        /// is added. Returns the existing edges that must be removed because the new one replaces them.
+        /// Nothing by default.
+        /// </summary>
+        public virtual IEnumerable<Edge> GetConflictingEdges(Edge newEdge) => Enumerable.Empty<Edge>();
+
         public Port GetPort(string portId) =>
             portId != null && _ports.TryGetValue(portId, out Port port) ? port : null;
 
@@ -262,11 +329,11 @@ namespace AnimaForge.Dialogues.Editor.Elements.Nodes
 
             if (_ports.ContainsKey(id))
             {
-                Debug.LogError($"[{GetType().Name}] Duplicate port id '{id}' on node '{ID}'. Port ids must be unique per node.");
+                ReportDuplicatePort(id);
                 return null;
             }
 
-            Port port = InstantiatePort(orientation, direction, capacity, typeof(bool));
+            Port port = Port.Create<DSEdge>(orientation, direction, capacity, typeof(bool));
             port.portName = label;
             port.userData = new DSPortInfo(id, kind);
             port.AddToClassList("ds-port");
@@ -275,6 +342,13 @@ namespace AnimaForge.Dialogues.Editor.Elements.Nodes
             _ports.Add(id, port);
             return port;
         }
+
+        /// <summary>
+        /// Called when a node declares the same port id twice. Logs an error by default;
+        /// overridable so tests can verify the refusal without polluting the Console.
+        /// </summary>
+        protected virtual void ReportDuplicatePort(string id) =>
+            Debug.LogError($"[{GetType().Name}] Duplicate port id '{id}' on node '{ID}'. Port ids must be unique per node.");
 
         /// <summary>
         /// Flow input on the left of the top row (accepts several incoming links).
@@ -463,6 +537,10 @@ namespace AnimaForge.Dialogues.Editor.Elements.Nodes
             // Edges first, corners last so the corners win where handles overlap.
             AddResizeHandle("left", ResizeEdge.Left);
             AddResizeHandle("right", ResizeEdge.Right);
+
+            if (!IsVerticallyResizable)
+                return;
+
             AddResizeHandle("top", ResizeEdge.Top);
             AddResizeHandle("bottom", ResizeEdge.Bottom);
             AddResizeHandle("top-left", ResizeEdge.Top | ResizeEdge.Left);

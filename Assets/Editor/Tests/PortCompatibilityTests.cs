@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using AnimaForge.Dialogues.Editor.Elements.Nodes;
 using AnimaForge.Dialogues.Editor.Elements.Ports;
 using NUnit.Framework;
@@ -137,10 +138,10 @@ namespace AnimaForge.Dialogues.Tests.Editor
             node.Initialize(_graphView, Vector2.zero);
             _graphView.RegisterNode(node, node.TypeId);
 
-            UnityEngine.TestTools.LogAssert.Expect(LogType.Error, new System.Text.RegularExpressions.Regex("Duplicate port id"));
             node.Draw();
 
             Assert.AreEqual(1, node.Ports.Count);
+            CollectionAssert.AreEqual(new[] { "same" }, node.ReportedDuplicates);
         }
 
         #region Test nodes
@@ -190,6 +191,11 @@ namespace AnimaForge.Dialogues.Tests.Editor
         private class DuplicatePortNode : NodeBase
         {
             public override string TypeId => "Duplicate";
+
+            public readonly List<string> ReportedDuplicates = new List<string>();
+
+            // Capture instead of logging, so the expected error does not appear in the Console.
+            protected override void ReportDuplicatePort(string id) => ReportedDuplicates.Add(id);
 
             protected override void BuildPorts()
             {

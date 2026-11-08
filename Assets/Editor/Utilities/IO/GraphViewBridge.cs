@@ -81,6 +81,9 @@ namespace AnimaForge.Dialogues.Editor.Utilities.IO
                 {
                     CreateConnectionElement(connectionData);
                 }
+
+                // Bridges show their kind and occupied corners from the restored links.
+                _graphView.RefreshBridges();
             }
             finally
             {
@@ -216,7 +219,7 @@ namespace AnimaForge.Dialogues.Editor.Utilities.IO
             if (outputPort.direction != Direction.Output || !PortCompatibility.AreCompatible(outputPort, inputPort))
                 return null;
 
-            var edge = outputPort.ConnectTo(inputPort);
+            var edge = outputPort.ConnectTo<DSEdge>(inputPort);
             _graphView.AddElement(edge);
             _connectionElementMap[connectionData.Id] = edge;
 
@@ -264,7 +267,7 @@ namespace AnimaForge.Dialogues.Editor.Utilities.IO
                 outputInfo.Id,
                 inputNode.ID,
                 inputInfo.Id,
-                outputInfo.Kind);
+                BridgeResolver.GetEffectiveKind(edge.output));
         }
 
         #endregion

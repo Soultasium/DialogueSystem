@@ -87,6 +87,18 @@
     background-color: rgba(0, 0, 0, 0);
 }
 
+/* Unity paints the input and output containers (and the divider between them) in different shades,
+   which splits the port row into visible segments. Give the whole row the node body colour instead. */
+.ds-node #top,
+.ds-node #input,
+.ds-node #output {
+    background-color: var(--ds-node-body-bg);
+}
+
+.ds-node #divider {
+    display: none;
+}
+
 /* ── Text section ───────────────────────────────────────────────── */
 
 .ds-node__text-section {
@@ -272,8 +284,21 @@
 /* ID-only nodes: the single attachment port sits on the right edge. An input port placed in the
    output container is mirrored here, so the connector is at the edge and its label to the left. */
 
-.ds-node__port-right {
+/* Unity's `.port.input` rule pins an input port to the left of its container, so it needs the extra
+   specificity (and align-self) to reach the very right edge of the node. */
+.ds-port.ds-node__port-right {
+    align-self: flex-end;
     flex-direction: row-reverse;
+}
+
+.ds-port.ds-node__port-left {
+    align-self: flex-start;
+}
+
+/* The side ports of an ID-only node show only the connector, no label. */
+.ds-node__port-left .connectorText,
+.ds-node__port-right .connectorText {
+    display: none;
 }
 
 /* ── Choice node ────────────────────────────────────────────────── */
@@ -285,6 +310,19 @@
 .ds-node__fallback-port .connectorText {
     font-size: 9px;
     color: var(--ds-node-label-muted);
+}
+
+/* The Choice node's height is measured from its content, so the events row must not reserve extra
+   space (the 60px minimum is only needed by Text nodes, whose text area can shrink). */
+.ds-node--choice .ds-node__events-container {
+    min-height: 0;
+    padding-bottom: 2px;
+}
+
+/* No spacing below the vertical event ports, so the node ends right under them. */
+.ds-node--choice .ds-node__event-slot-port {
+    margin-bottom: 0;
+    padding-bottom: 0;
 }
 
 .ds-node__choices {
@@ -420,4 +458,94 @@
 
 .ds-port--condition > #connector > #cap {
     background-color: var(--ds-port-condition);
+}
+
+.ds-port--neutral {
+    --port-color: var(--ds-port-neutral);
+}
+
+.ds-port--neutral > #connector {
+    border-color: var(--ds-port-neutral);
+}
+
+.ds-port--neutral > #connector > #cap {
+    background-color: var(--ds-port-neutral);
+}
+
+/* ── Bridge node ────────────────────────────────────────────────── */
+/* A rhombus with one port pair at each corner. The node chrome (title, body, border) is hidden, the
+   diamond is painted by BridgeNode and its ports are positioned on the four corners here. */
+
+.ds-node--bridge {
+    min-width: 0;
+    min-height: 0;
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+}
+
+.ds-node--bridge .ds-node__main-container,
+.ds-node--bridge #selection-border {
+    display: none;
+}
+
+.ds-bridge__diamond {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+.ds-bridge__diamond--selected {
+    --ds-bridge-border: var(--ds-bridge-border-selected);
+}
+
+/* Each port is a small box centred on its corner; both halves of a corner overlap exactly. */
+.ds-bridge__port {
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    padding: 0;
+    align-items: center;
+    justify-content: center;
+    translate: -50% -50%;
+}
+
+.ds-bridge__port #connector {
+    margin: 0;
+}
+
+.ds-bridge__port #type {
+    display: none;
+}
+
+.ds-bridge__port--n {
+    left: 50%;
+    top: 0;
+}
+
+.ds-bridge__port--e {
+    left: 100%;
+    top: 50%;
+}
+
+.ds-bridge__port--s {
+    left: 50%;
+    top: 100%;
+}
+
+.ds-bridge__port--w {
+    left: 0;
+    top: 50%;
+}
+
+/* A half that cannot be used right now: the other half of the corner shows instead. */
+.ds-port--hidden {
+    display: none;
+}
+
+/* A corner that refuses new links (the bridge already has its two connections). */
+.ds-port--disabled {
+    opacity: 0.3;
 }

@@ -88,11 +88,11 @@ namespace AnimaForge.Dialogues.Runtime.UI
             ClearChoices();
         }
 
-        private void OnDialogueText(string nodeName, string text)
+        private void OnDialogueText(string nodeId, string text)
         {
             if (_nameText != null)
             {
-                _nameText.text = nodeName;
+                _nameText.text = nodeId;
             }
 
             if (_dialogueText != null)
@@ -107,15 +107,15 @@ namespace AnimaForge.Dialogues.Runtime.UI
                 }
             }
 
-            // Show continue button for single choice, hide for multiple choice
+            // Text nodes continue with a button; choice nodes present their choices instead
             var currentNode = _dialogueRunner.CurrentNode;
             if (_continueButton != null && currentNode != null)
             {
-                _continueButton.gameObject.SetActive(currentNode.IsSingleChoice);
+                _continueButton.gameObject.SetActive(!currentNode.IsChoice);
             }
         }
 
-        private void OnChoicesPresented(List<DialogueChoiceRuntime> choices)
+        private void OnChoicesPresented(List<DialogueChoiceEntry> choices)
         {
             ClearChoices();
 

@@ -20,12 +20,10 @@ namespace AnimaForge.Dialogues.Editor.Elements.Nodes
     /// A node always keeps at least one choice.
     /// </para>
     /// </summary>
+    [DialogueNode(TYPE_ID, "Dialogue Node/Choice Node")]
     public class ChoiceNode : NodeBase
     {
         public const string TYPE_ID = "Choice";
-
-        private const float BASE_MIN_HEIGHT = 150f;
-        private const float CONTENT_PADDING = 8f;
 
         private sealed class ChoiceRow
         {
@@ -38,7 +36,6 @@ namespace AnimaForge.Dialogues.Editor.Elements.Nodes
         private List<ChoiceData> _choices = new List<ChoiceData>();
 
         private VisualElement _choicesContainer;
-        private float _contentMinHeight;
 
         public override string TypeId => TYPE_ID;
 
@@ -50,13 +47,13 @@ namespace AnimaForge.Dialogues.Editor.Elements.Nodes
             HeightFollowsContent = true;
         }
 
-        // Only a starting point: the height is replaced by the measured content height after the first layout.
+        // Only the width is used: the height is automatic.
         protected override Vector2 DefaultSize => new Vector2(350f, 260f);
 
-        /// <summary>
-        /// Grows with the content: every choice row and its wrapped text has to fit without clipping the rows below.
-        /// </summary>
-        protected override float MinHeight => Mathf.Max(BASE_MIN_HEIGHT, _contentMinHeight);
+        // The height always follows the choices, so the layout sizes the node: it grows when a choice is added
+        // or its text wraps, and shrinks again when one is removed. Only the width is user-controlled.
+        protected override bool IsVerticallyResizable => false;
+        protected override bool AutoHeight => true;
 
         #region Build
 
@@ -93,9 +90,6 @@ namespace AnimaForge.Dialogues.Editor.Elements.Nodes
             AddEventSlotsRow();
 
             RefreshDeleteButtons();
-
-            // Rows grow with their text, so the minimum height is re-measured whenever the layout changes.
-            extensionContainer.RegisterCallback<GeometryChangedEvent>(_ => UpdateContentMinHeight());
         }
 
         private void AddRow(ChoiceData choice)
@@ -178,7 +172,6 @@ namespace AnimaForge.Dialogues.Editor.Elements.Nodes
             _choices.Remove(choice);
 
             RefreshDeleteButtons();
-            UpdateContentMinHeight();
             NotifyModified();
 
             return true;
@@ -205,43 +198,6 @@ namespace AnimaForge.Dialogues.Editor.Elements.Nodes
 
             choice.SetId(id);
             return choice;
-        }
-
-        #endregion
-
-        #region Height
-
-        private void UpdateContentMinHeight()
-        {
-            if (!expanded || panel == null)
-                return;
-
-            float nodeHeight = layout.height;
-            float extensionHeight = extensionContainer.layout.height;
-
-            if (float.IsNaN(nodeHeight) || float.IsNaN(extensionHeight))
-                return;
-
-            // Everything in the extension container has flex-shrink 0, so the children keep their natural height.
-            // What the node needs = the chrome around the extension container + the children.
-            float content = 0f;
-            foreach (VisualElement child in extensionContainer.Children())
-            {
-                if (child.resolvedStyle.display == DisplayStyle.None)
-                    continue;
-
-                content += child.layout.height + child.resolvedStyle.marginTop + child.resolvedStyle.marginBottom;
-            }
-
-            float needed = nodeHeight - extensionHeight + content + CONTENT_PADDING;
-
-            if (Mathf.Abs(needed - _contentMinHeight) > 0.5f)
-            {
-                _contentMinHeight = needed;
-                ApplyMinHeight();
-            }
-
-            SetContentHeight(MinHeight);
         }
 
         #endregion

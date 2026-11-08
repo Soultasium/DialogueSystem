@@ -6,6 +6,7 @@ using AnimaForge.Dialogues.Editor.Utilities.IO;
 using NUnit.Framework;
 using UnityEditor.Experimental.GraphView;
 using UnityEngine;
+using UnityEngine.UIElements;
 using DSGraphView = AnimaForge.Dialogues.Editor.Elements.GraphView;
 
 namespace AnimaForge.Dialogues.Tests.Editor
@@ -60,9 +61,13 @@ namespace AnimaForge.Dialogues.Tests.Editor
             var evt = Create<EventNode>(EventNode.TYPE_ID);
             var condition = Create<ConditionNode>(ConditionNode.TYPE_ID);
 
-            Assert.AreEqual(1, evt.Ports.Count);
-            Assert.AreEqual(PortKind.Event, ((DSPortInfo)evt.GetPort(PortIds.ATTACH).userData).Kind);
-            Assert.AreEqual(Direction.Input, evt.GetPort(PortIds.ATTACH).direction);
+            // The Event node has an Event input on each side (only one side is usable at a time), and nothing else.
+            Assert.AreEqual(2, evt.Ports.Count);
+            foreach (string portId in new[] { EventNode.RIGHT_PORT_ID, EventNode.LEFT_PORT_ID })
+            {
+                Assert.AreEqual(PortKind.Event, ((DSPortInfo)evt.GetPort(portId).userData).Kind);
+                Assert.AreEqual(Direction.Input, evt.GetPort(portId).direction);
+            }
 
             Assert.AreEqual(1, condition.Ports.Count);
             Assert.AreEqual(PortKind.Condition, ((DSPortInfo)condition.GetPort(PortIds.ATTACH).userData).Kind);
@@ -97,7 +102,7 @@ namespace AnimaForge.Dialogues.Tests.Editor
         }
 
         [Test]
-        public void ChoiceNode_KeepsASavedHeight()
+        public void ChoiceNode_KeepsASavedWidth_ButIgnoresASavedHeight()
         {
             var data = new NodeData("Choice_saved", ChoiceNode.TYPE_ID, Vector2.zero);
             data.SetCustomSize(new Vector2(400f, 333f));
@@ -105,7 +110,28 @@ namespace AnimaForge.Dialogues.Tests.Editor
             var choice = Create<ChoiceNode>(ChoiceNode.TYPE_ID);
             choice.ApplyData(data);
 
-            Assert.AreEqual(new Vector2(400f, 333f), choice.ToData().CustomSize);
+            NodeData saved = choice.ToData();
+            Assert.AreEqual(400f, saved.CustomSize.x);
+            Assert.AreEqual(0f, saved.CustomSize.y, "The height always follows the choices.");
+        }
+
+        [Test]
+        public void EventAndConditionNodes_IgnoreASavedHeight_AndHaveNoVerticalHandles()
+        {
+            foreach (string typeId in new[] { EventNode.TYPE_ID, ConditionNode.TYPE_ID })
+            {
+                var data = new NodeData("N", typeId, Vector2.zero);
+                data.SetCustomSize(new Vector2(300f, 250f));
+
+                NodeBase node = Create<NodeBase>(typeId);
+                float defaultHeight = node.style.height.value.value;
+                node.ApplyData(data);
+
+                Assert.AreEqual(300f, node.style.width.value.value, typeId);
+                Assert.AreEqual(defaultHeight, node.style.height.value.value, typeId);
+                Assert.IsNull(node.Q(className: "ds-node__resize-handle--bottom"), typeId);
+                Assert.IsNotNull(node.Q(className: "ds-node__resize-handle--right"), typeId);
+            }
         }
 
         [Test]

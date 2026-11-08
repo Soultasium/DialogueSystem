@@ -133,15 +133,8 @@ namespace AnimaForge.Dialogues.Editor.Elements
         /// </summary>
         public NodeBase CreateNode(string typeId, Vector2 position, bool shouldDraw = true, string desiredId = null)
         {
-            // Temporary built-in factory; replaced by attribute-based discovery when custom nodes are supported.
-            NodeBase nodeBase = typeId switch
-            {
-                TextNode.TYPE_ID => new TextNode(),
-                ChoiceNode.TYPE_ID => new ChoiceNode(),
-                EventNode.TYPE_ID => new EventNode(),
-                ConditionNode.TYPE_ID => new ConditionNode(),
-                _ => null
-            };
+            // Built-in and user-derived nodes are both found through their [DialogueNode] attribute.
+            NodeBase nodeBase = NodeRegistry.Create(typeId);
 
             if (nodeBase == null)
             {
@@ -289,6 +282,9 @@ namespace AnimaForge.Dialogues.Editor.Elements
                     edge.input?.Disconnect(edge);
                     edge.output?.Disconnect(edge);
                 }
+
+                // A bridge next to a deleted node or edge frees its corners again.
+                RefreshBridges();
             };
         }
 
@@ -379,6 +375,11 @@ namespace AnimaForge.Dialogues.Editor.Elements
             {
                 bool modified = changes.edgesToCreate is { Count: > 0 };
 
+                if (modified)
+                {
+                    RemoveConflictingEdges(changes.edgesToCreate);
+                }
+
                 if (changes.elementsToRemove != null)
                 {
                     foreach (GraphElement element in changes.elementsToRemove)
@@ -395,10 +396,51 @@ namespace AnimaForge.Dialogues.Editor.Elements
                 if (modified)
                 {
                     NotifyGraphModified();
+
+                    // Edges from edgesToCreate are only added after this callback returns, so refresh afterwards.
+                    schedule.Execute(RefreshBridges);
                 }
 
                 return changes;
             };
+        }
+
+        /// <summary>
+        /// Deletes the links a node wants replaced by the links that are about to be created, for example the
+        /// links on the opposite side of an <see cref="EventNode"/>.
+        /// </summary>
+        private void RemoveConflictingEdges(List<Edge> edgesToCreate)
+        {
+            List<GraphElement> conflicts = new List<GraphElement>();
+
+            foreach (Edge newEdge in edgesToCreate)
+            {
+                foreach (Port port in new[] { newEdge.input, newEdge.output })
+                {
+                    if (port?.node is NodeBase node)
+                    {
+                        conflicts.AddRange(node.GetConflictingEdges(newEdge));
+                    }
+                }
+            }
+
+            if (conflicts.Count > 0)
+            {
+                DeleteElements(conflicts.Distinct().ToList());
+            }
+        }
+
+        /// <summary>
+        /// Re-applies the occupancy rules (two connections, one in and one out, kind colour) of every
+        /// <see cref="BridgeNode"/>. Runs after every edge change and after loading.
+        /// </summary>
+        public void RefreshBridges()
+        {
+            foreach (NodeBase node in nodes.ToList().OfType<NodeBase>())
+            {
+                // Bridges, and any node that enables or disables ports depending on its connections.
+                node.RefreshConnectionState();
+            }
         }
 
         #endregion

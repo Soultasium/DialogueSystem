@@ -8,6 +8,7 @@ namespace AnimaForge.Dialogues.Editor.Elements.Nodes
     /// <summary>
     /// A line of dialogue. Layout, top to bottom: ID, Enter | Exit, Text, OnStart | OnEnd.
     /// </summary>
+    [DialogueNode(TYPE_ID, "Dialogue Node/Text Node")]
     public class TextNode : NodeBase
     {
         public const string TYPE_ID = "Text";

@@ -450,6 +450,7 @@ namespace AnimaForge.Dialogues.Editor.Windows
 
             _sideToolbar.OnSaveRequested += OnSaveRequested;
             _sideToolbar.OnSaveAsRequested += OnSaveAsRequested;
+            _sideToolbar.OnExportRequested += OnExportRequested;
             _sideToolbar.OnRenameRequested += OnRenameRequested;
         }
 
@@ -591,6 +592,28 @@ namespace AnimaForge.Dialogues.Editor.Windows
                 _sideToolbar.RefreshGraphList();
                 _sideToolbar.SetActiveGraph(_session.CurrentGraphPath);
             }
+        }
+
+        /// <summary>
+        /// Exports the current graph as one readable DialogueGraphAsset and highlights it in the Project window.
+        /// </summary>
+        private void OnExportRequested()
+        {
+            if (_session == null || !_session.HasGraph)
+                return;
+
+            // Sync view to data so the export matches what is on screen, even before saving.
+            _bridge?.SaveViewToGraph();
+
+            var asset = DSGraphExporter.Export(_session.CurrentGraphData, _config);
+            if (asset == null)
+            {
+                EditorUtility.DisplayDialog("Export Failed", "The graph could not be exported. See the Console for details.", "OK");
+                return;
+            }
+
+            Debug.Log($"Graph exported to: {AssetDatabase.GetAssetPath(asset)}", asset);
+            EditorGUIUtility.PingObject(asset);
         }
 
         private void OnRenameRequested(string newName)

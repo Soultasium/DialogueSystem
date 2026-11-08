@@ -9,6 +9,7 @@ namespace AnimaForge.Dialogues.Editor.Elements.Nodes
     /// port that attaches to a choice's Condition port. This system does not evaluate conditions. It declares
     /// no Flow port, so it can never receive dialogue flow.
     /// </summary>
+    [DialogueNode(TYPE_ID, "Dialogue Node/Condition Node")]
     public class ConditionNode : NodeBase
     {
         public const string TYPE_ID = "Condition";
@@ -19,6 +20,9 @@ namespace AnimaForge.Dialogues.Editor.Elements.Nodes
         protected override Vector2 DefaultSize => new Vector2(220f, 70f);
         protected override float MinWidth => 160f;
         protected override float MinHeight => 64f;
+
+        // Nothing below the port row, so the height is fixed. A derived condition that adds content returns true.
+        protected override bool IsVerticallyResizable => false;
 
         protected override void BuildPorts()
         {

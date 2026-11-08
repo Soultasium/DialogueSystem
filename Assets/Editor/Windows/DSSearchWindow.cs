@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using AnimaForge.Dialogues.Editor.Elements.Nodes;
 using UnityEditor.Experimental.GraphView;
 using UnityEngine;
@@ -25,37 +26,54 @@ namespace AnimaForge.Dialogues.Editor.Windows
         {
             List<SearchTreeEntry> searchTreeEntries = new List<SearchTreeEntry>()
             {
-                new SearchTreeGroupEntry(new GUIContent("Create Element")),
-                new SearchTreeGroupEntry(new GUIContent("Dialogue Node"), 1),
-                new SearchTreeEntry(new GUIContent("Text Node", _indentationIcon))
-                {
-                    level = 2,
-                    userData = TextNode.TYPE_ID
-                },
-                new SearchTreeEntry(new GUIContent("Choice Node", _indentationIcon))
-                {
-                    level = 2,
-                    userData = ChoiceNode.TYPE_ID
-                },
-                new SearchTreeEntry(new GUIContent("Event Node", _indentationIcon))
-                {
-                    level = 2,
-                    userData = EventNode.TYPE_ID
-                },
-                new SearchTreeEntry(new GUIContent("Condition Node", _indentationIcon))
-                {
-                    level = 2,
-                    userData = ConditionNode.TYPE_ID
-                },
-                new SearchTreeGroupEntry(new GUIContent("Dialogue Group"), 1),
-                new SearchTreeEntry(new GUIContent("Single Group", _indentationIcon))
-                {
-                    level = 2,
-                    userData = new Group()
-                }
+                new SearchTreeGroupEntry(new GUIContent("Create Element"))
             };
-            
+
+            AddNodeEntries(searchTreeEntries);
+
+            searchTreeEntries.Add(new SearchTreeGroupEntry(new GUIContent("Dialogue Group"), 1));
+            searchTreeEntries.Add(new SearchTreeEntry(new GUIContent("Single Group", _indentationIcon))
+            {
+                level = 2,
+                userData = new Group()
+            });
+
             return searchTreeEntries;
+        }
+
+        /// <summary>
+        /// Adds one entry per node type found by <see cref="NodeRegistry"/>. Every segment of a menu path
+        /// except the last becomes a group, created once, so "Dialogue Node/Text Node" lists under "Dialogue Node".
+        /// </summary>
+        private void AddNodeEntries(List<SearchTreeEntry> searchTreeEntries)
+        {
+            HashSet<string> createdGroups = new HashSet<string>();
+
+            foreach (NodeRegistry.Entry entry in NodeRegistry.Entries)
+            {
+                string[] segments = entry.MenuPath
+                    .Split('/')
+                    .Select(segment => segment.Trim())
+                    .Where(segment => segment.Length > 0)
+                    .ToArray();
+
+                if (segments.Length == 0)
+                    segments = new[] { entry.TypeId };
+
+                string groupPath = string.Empty;
+                for (int i = 0; i < segments.Length - 1; i++)
+                {
+                    groupPath = i == 0 ? segments[i] : $"{groupPath}/{segments[i]}";
+                    if (createdGroups.Add(groupPath))
+                        searchTreeEntries.Add(new SearchTreeGroupEntry(new GUIContent(segments[i]), i + 1));
+                }
+
+                searchTreeEntries.Add(new SearchTreeEntry(new GUIContent(segments[^1], _indentationIcon))
+                {
+                    level = segments.Length,
+                    userData = entry.TypeId
+                });
+            }
         }
 
         public bool OnSelectEntry(SearchTreeEntry searchTreeEntry, SearchWindowContext context)

@@ -1,5 +1,4 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using AnimaForge.Dialogues.Runtime.Data;
 using UnityEngine;
@@ -7,94 +6,67 @@ using UnityEngine;
 namespace AnimaForge.Dialogues.Runtime
 {
     /// <summary>
-    /// Simple dialogue runner that plays through dialogue graphs
+    /// Simple dialogue runner that plays through an exported <see cref="DialogueGraphAsset"/>.
+    /// <para>
+    /// Text nodes show their text and continue to <c>Next</c>. Choice nodes present their choices; conditions are not
+    /// evaluated here (that is up to a later system), so every choice is offered. Events attached to OnStart and
+    /// OnEnd are announced through <see cref="OnDialogueEvent"/>.
+    /// </para>
     /// </summary>
     public class DialogueRunner : MonoBehaviour
     {
         [Header("Configuration")]
-        [SerializeField] private TextAsset _dialogueJson;
+        [SerializeField] private DialogueGraphAsset _dialogue;
         [SerializeField] private AudioSource _audioSource;
         [SerializeField] private bool _autoStart = false;
 
         [Header("Debug")]
         [SerializeField] private bool _debugMode = false;
 
-        private DialogueGraphRuntime _graph;
-        private DialogueNodeRuntime _currentNode;
-        private DialogueEventExecutor _eventExecutor;
-        private DialogueEventContext _eventContext;
+        private DialogueNodeEntry _currentNode;
+        private readonly Dictionary<string, object> _variables = new Dictionary<string, object>();
 
         // Events
-        public event Action<DialogueNodeRuntime> OnNodeEntered;
-        public event Action<DialogueNodeRuntime> OnNodeExited;
-        public event Action<string, string> OnDialogueText; // (nodeName, text)
-        public event Action<List<DialogueChoiceRuntime>> OnChoicesPresented;
+        public event Action<DialogueNodeEntry> OnNodeEntered;
+        public event Action<DialogueNodeEntry> OnNodeExited;
+        public event Action<string, string> OnDialogueText; // (nodeId, text)
+        public event Action<List<DialogueChoiceEntry>> OnChoicesPresented;
+        public event Action<DialogueEventBase> OnDialogueEvent;
         public event Action OnDialogueStarted;
         public event Action OnDialogueEnded;
 
-        public DialogueGraphRuntime Graph => _graph;
-        public DialogueNodeRuntime CurrentNode => _currentNode;
+        public DialogueGraphAsset Graph => _dialogue;
+        public DialogueNodeEntry CurrentNode => _currentNode;
+        public AudioSource AudioSource => _audioSource;
         public bool IsRunning { get; private set; }
 
         private void Awake()
         {
-            InitializeEventExecutor();
+            if (_audioSource == null)
+                _audioSource = GetComponent<AudioSource>();
         }
 
         private void Start()
         {
-            if (_dialogueJson != null)
-            {
-                LoadDialogue(_dialogueJson.text);
-            }
-
-            if (_autoStart && _graph != null)
+            if (_autoStart && _dialogue != null)
             {
                 StartDialogue();
             }
         }
 
-        private void InitializeEventExecutor()
-        {
-            _eventContext = new DialogueEventContext
-            {
-                Runner = this,
-                DialogueTarget = gameObject,
-                AudioSource = _audioSource ?? GetComponent<AudioSource>()
-            };
-
-            _eventExecutor = new DialogueEventExecutor(_eventContext);
-        }
-
         /// <summary>
-        /// Load a dialogue from JSON string
+        /// Load a dialogue asset. Stops the dialogue that is running, if any.
         /// </summary>
-        public void LoadDialogue(string json)
+        public void LoadDialogue(DialogueGraphAsset dialogue)
         {
-            try
-            {
-                _graph = JsonUtility.FromJson<DialogueGraphRuntime>(json);
-                _graph.Initialize();
+            if (IsRunning)
+                StopDialogue();
 
-                if (_debugMode)
-                {
-                    Debug.Log($"Loaded dialogue: {_graph.GraphName} with {_graph.Nodes.Count} nodes");
-                }
-            }
-            catch (Exception ex)
-            {
-                Debug.LogError($"Failed to load dialogue: {ex.Message}");
-            }
-        }
+            _dialogue = dialogue;
 
-        /// <summary>
-        /// Load a dialogue from a TextAsset
-        /// </summary>
-        public void LoadDialogue(TextAsset jsonAsset)
-        {
-            if (jsonAsset != null)
+            if (_debugMode && _dialogue != null)
             {
-                LoadDialogue(jsonAsset.text);
+                Debug.Log($"Loaded dialogue: {_dialogue.GraphName} with {_dialogue.Nodes.Count} nodes");
             }
         }
 
@@ -103,15 +75,15 @@ namespace AnimaForge.Dialogues.Runtime
         /// </summary>
         public void StartDialogue()
         {
-            if (_graph == null)
+            if (_dialogue == null)
             {
                 Debug.LogError("No dialogue loaded");
                 return;
             }
 
-            _currentNode = _graph.GetStartingNode();
-            
-            if (_currentNode == null)
+            DialogueNodeEntry start = _dialogue.GetStartNode();
+
+            if (start == null)
             {
                 Debug.LogError("No starting node found");
                 return;
@@ -119,8 +91,8 @@ namespace AnimaForge.Dialogues.Runtime
 
             IsRunning = true;
             OnDialogueStarted?.Invoke();
-            
-            EnterNode(_currentNode);
+
+            EnterNode(start);
         }
 
         /// <summary>
@@ -128,28 +100,27 @@ namespace AnimaForge.Dialogues.Runtime
         /// </summary>
         public void StartDialogueFromNode(string nodeId)
         {
-            if (_graph == null)
+            if (_dialogue == null)
             {
                 Debug.LogError("No dialogue loaded");
                 return;
             }
 
-            var node = _graph.GetNode(nodeId);
+            DialogueNodeEntry node = _dialogue.GetNode(nodeId);
             if (node == null)
             {
                 Debug.LogError($"Node not found: {nodeId}");
                 return;
             }
 
-            _currentNode = node;
             IsRunning = true;
             OnDialogueStarted?.Invoke();
-            
-            EnterNode(_currentNode);
+
+            EnterNode(node);
         }
 
         /// <summary>
-        /// Make a choice (for multiple choice nodes)
+        /// Pick a choice of the current Choice node
         /// </summary>
         public void MakeChoice(int choiceIndex)
         {
@@ -162,29 +133,29 @@ namespace AnimaForge.Dialogues.Runtime
                 return;
             }
 
-            var choice = _currentNode.Choices[choiceIndex];
-            
+            DialogueChoiceEntry choice = _currentNode.Choices[choiceIndex];
+
             if (_debugMode)
             {
                 Debug.Log($"Choice selected: {choice.Text}");
             }
 
-            ExitNode(_currentNode);
-            GoToNode(choice.NextNodeId);
+            DialogueNodeEntry node = _currentNode;
+            ExitNode(node);
+            GoToNode(choice.Next);
         }
 
         /// <summary>
-        /// Continue to the next node (for single choice nodes)
+        /// Continue to the next node (for text nodes)
         /// </summary>
         public void Continue()
         {
             if (!IsRunning || _currentNode == null)
                 return;
 
-            ExitNode(_currentNode);
-            
-            string nextNodeId = _currentNode.GetNextNodeId();
-            GoToNode(nextNodeId);
+            DialogueNodeEntry node = _currentNode;
+            ExitNode(node);
+            GoToNode(node.GetNextId());
         }
 
         /// <summary>
@@ -205,59 +176,50 @@ namespace AnimaForge.Dialogues.Runtime
             OnDialogueEnded?.Invoke();
         }
 
-        private void EnterNode(DialogueNodeRuntime node)
+        private void EnterNode(DialogueNodeEntry node)
         {
             _currentNode = node;
-            
+
             if (_debugMode)
             {
-                Debug.Log($"Entering node: {node.Name}");
+                Debug.Log($"Entering node: {node.Id}");
             }
 
             OnNodeEntered?.Invoke(node);
-
-            // Execute OnStart events
-            if (node.OnStartEvents.Count > 0)
-            {
-                var events = ConvertEvents(node.OnStartEvents);
-                StartCoroutine(ExecuteEventsAndPresentNode(events, node));
-            }
-            else
-            {
-                PresentNode(node);
-            }
-        }
-
-        private IEnumerator ExecuteEventsAndPresentNode(List<DialogueEvent> events, DialogueNodeRuntime node)
-        {
-            yield return _eventExecutor.ExecuteEventsCoroutine(events);
+            RaiseEvents(node.OnStart);
             PresentNode(node);
         }
 
-        private void PresentNode(DialogueNodeRuntime node)
+        private void PresentNode(DialogueNodeEntry node)
         {
-            OnDialogueText?.Invoke(node.Name, node.Text);
-
-            if (node.IsMultipleChoice && node.Choices.Count > 0)
+            if (node.IsChoice)
             {
-                OnChoicesPresented?.Invoke(node.Choices);
+                if (node.Choices.Count > 0)
+                {
+                    OnChoicesPresented?.Invoke(node.Choices);
+                }
+                else
+                {
+                    // Nothing to pick from: use the fallback.
+                    DialogueNodeEntry current = node;
+                    ExitNode(current);
+                    GoToNode(current.Fallback);
+                }
+
+                return;
             }
+
+            OnDialogueText?.Invoke(node.Id, node.Text);
         }
 
-        private void ExitNode(DialogueNodeRuntime node)
+        private void ExitNode(DialogueNodeEntry node)
         {
             if (_debugMode)
             {
-                Debug.Log($"Exiting node: {node.Name}");
+                Debug.Log($"Exiting node: {node.Id}");
             }
 
-            // Execute OnEnd events
-            if (node.OnEndEvents.Count > 0)
-            {
-                var events = ConvertEvents(node.OnEndEvents);
-                _eventExecutor.ExecuteEvents(events);
-            }
-
+            RaiseEvents(node.OnEnd);
             OnNodeExited?.Invoke(node);
         }
 
@@ -267,15 +229,17 @@ namespace AnimaForge.Dialogues.Runtime
             {
                 // End of dialogue
                 IsRunning = false;
+                _currentNode = null;
                 OnDialogueEnded?.Invoke();
                 return;
             }
 
-            var node = _graph.GetNode(nodeId);
+            DialogueNodeEntry node = _dialogue.GetNode(nodeId);
             if (node == null)
             {
                 Debug.LogError($"Node not found: {nodeId}");
                 IsRunning = false;
+                _currentNode = null;
                 OnDialogueEnded?.Invoke();
                 return;
             }
@@ -283,26 +247,40 @@ namespace AnimaForge.Dialogues.Runtime
             EnterNode(node);
         }
 
-        private List<DialogueEvent> ConvertEvents(List<DialogueEventRuntime> runtimeEvents)
+        private void RaiseEvents(List<string> eventIds)
         {
-            var events = new List<DialogueEvent>();
-            foreach (var evt in runtimeEvents)
+            if (eventIds == null || eventIds.Count == 0)
+                return;
+
+            foreach (string eventId in eventIds)
             {
-                events.Add(evt.ToDialogueEvent());
+                DialogueEventBase dialogueEvent = _dialogue.GetEvent(eventId);
+
+                if (dialogueEvent == null)
+                {
+                    Debug.LogWarning($"Event not found in dialogue '{_dialogue.GraphName}': {eventId}");
+                    continue;
+                }
+
+                if (_debugMode)
+                {
+                    Debug.Log($"Dialogue event: {eventId}");
+                }
+
+                OnDialogueEvent?.Invoke(dialogueEvent);
             }
-            return events;
         }
 
         /// <summary>
-        /// Get a variable value from the event context
+        /// Get a variable value
         /// </summary>
         public T GetVariable<T>(string name, T defaultValue = default)
         {
-            if (_eventContext.Variables.TryGetValue(name, out var value))
+            if (_variables.TryGetValue(name, out var value))
             {
                 if (value is T typedValue)
                     return typedValue;
-                    
+
                 try
                 {
                     return (T)Convert.ChangeType(value, typeof(T));
@@ -316,19 +294,11 @@ namespace AnimaForge.Dialogues.Runtime
         }
 
         /// <summary>
-        /// Set a variable in the event context
+        /// Set a variable
         /// </summary>
         public void SetVariable(string name, object value)
         {
-            _eventContext.Variables[name] = value;
-        }
-
-        /// <summary>
-        /// Register a custom event handler
-        /// </summary>
-        public void RegisterEventHandler(IDialogueEventHandler handler)
-        {
-            _eventExecutor.RegisterHandler(handler);
+            _variables[name] = value;
         }
     }
 }
