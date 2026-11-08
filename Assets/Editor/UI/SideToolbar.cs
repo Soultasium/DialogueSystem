@@ -68,6 +68,9 @@ namespace AnimaForge.Dialogues.Editor.UI.Toolbar
         // Track if we have a graph loaded
         private bool _hasGraph = false;
 
+        // Track unsaved changes, so the unfold button can show them while the panel is folded
+        private bool _isGraphDirty = false;
+
         public event Action OnSaveRequested;
         public event Action OnSaveAsRequested;
         public event Action OnExportRequested;
@@ -313,6 +316,15 @@ namespace AnimaForge.Dialogues.Editor.UI.Toolbar
             _contentContainer.style.display = _isExpanded ? DisplayStyle.Flex : DisplayStyle.None;
             _toggleButton.text = _isExpanded ? FOLD_ICON : UNFOLD_ICON;
             // Note: buttons are hidden via overflow:hidden on toolbarContent, not manually
+            RefreshToggleButtonState();
+        }
+
+        /// <summary>
+        /// While the panel is folded the Save button is hidden, so the unfold button takes over its unsaved highlight.
+        /// </summary>
+        private void RefreshToggleButtonState()
+        {
+            _toggleButton.EnableInClassList("ds-toolbar__toggle-button--dirty", !_isExpanded && _hasGraph && _isGraphDirty);
         }
 
         /// <summary>
@@ -321,6 +333,8 @@ namespace AnimaForge.Dialogues.Editor.UI.Toolbar
         private void SetEmptyState()
         {
             _hasGraph = false;
+            _isGraphDirty = false;
+            RefreshToggleButtonState();
             _graphNameField.value = NO_GRAPH_PLACEHOLDER;
             _graphNameField.SetEnabled(false);
             _pingAssetButton.SetEnabled(false);
@@ -561,6 +575,9 @@ namespace AnimaForge.Dialogues.Editor.UI.Toolbar
             
             string displayName = isDirty ? $"{name}{DIRTY_INDICATOR}" : name;
             _graphNameField.value = displayName;
+
+            _isGraphDirty = isDirty;
+            RefreshToggleButtonState();
 
             // Update save button state
             if (isDirty)

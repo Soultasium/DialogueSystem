@@ -280,6 +280,19 @@ Button:active
     background-color: var(--ds-colors-window-brown-3);
 }
 
+/* Unfold button of a folded panel with unsaved changes: same look as the dirty Save button */
+.ds-toolbar__toggle-button--dirty
+{
+    background-color: var(--ds-colors-window-brown-4);
+    border-color: var(--ds-colors-window-yellow-2);
+    border-width: 2px;
+}
+
+.ds-toolbar__toggle-button--dirty:hover
+{
+    background-color: var(--ds-colors-window-brown-3);
+}
+
 .ds-toolbar__content
 {
     flex-grow: 1;

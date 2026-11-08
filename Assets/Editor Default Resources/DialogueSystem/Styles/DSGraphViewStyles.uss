@@ -11,3 +11,46 @@ GridBackground
     background-color: var(--ds-minimap-bg);
     border-color: var(--ds-minimap-border);
 }
+
+/* Show button of the graph view and minimize button of the minimap. Both sit 12px from the top and right
+   edge of their parent (the minimap itself is 10px from the edges), so they share the same spot. */
+.ds-minimap__button
+{
+    position: absolute;
+    width: 22px;
+    height: 22px;
+    min-width: 22px;
+    padding: 0;
+    margin: 0;
+    font-size: 12px;
+    -unity-text-align: middle-center;
+}
+
+/* The only part of the minimap that moves it. Stops short of the right edge to keep the minimize button clickable. */
+.ds-minimap__drag-bar
+{
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 28px;
+    height: 16px;
+    background-color: rgba(255, 255, 255, 0.08);
+    cursor: move-arrow;
+}
+
+.ds-minimap__drag-bar:hover
+{
+    background-color: rgba(255, 255, 255, 0.16);
+}
+
+.ds-minimap__button--show
+{
+    top: 12px;
+    right: 12px;
+}
+
+.ds-minimap__button--minimize
+{
+    top: 2px;
+    right: 2px;
+}

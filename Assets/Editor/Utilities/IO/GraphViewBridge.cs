@@ -16,7 +16,7 @@ namespace AnimaForge.Dialogues.Editor.Utilities.IO
     /// <summary>
     /// Bridge between the visual DSGraphView and the data model DSDialogueGraphData.
     /// Handles synchronization between visual elements and data.
-    /// Uses UndoBus for undo/redo support via Unity's built-in Undo system.
+    /// Uses UndoBus for undo/redo support (its own snapshot history, not Unity's Undo system).
     /// </summary>
     public class GraphViewBridge
     {
@@ -94,10 +94,10 @@ namespace AnimaForge.Dialogues.Editor.Utilities.IO
 
         /// <summary>
         /// Extract current visual state back to the data model.
-        /// Records undo state before syncing.
+        /// Records an undo step before syncing, but only when <paramref name="undoDescription"/> is given.
         /// </summary>
-        /// <param name="undoDescription">Description for the undo operation</param>
-        public void SaveViewToGraph(string undoDescription = "Modify Dialogue Graph")
+        /// <param name="undoDescription">Description for the undo step. Null syncs without recording history.</param>
+        public void SaveViewToGraph(string undoDescription = null)
         {
             if (_graphData == null)
                 return;
@@ -106,8 +106,9 @@ namespace AnimaForge.Dialogues.Editor.Utilities.IO
 
             try
             {
-                // Record state for undo BEFORE making any changes
-                _undoBus?.RecordUndo(undoDescription);
+                // Only real edits are recorded. Saving, auto-save and export sync the data without a history step.
+                if (undoDescription != null)
+                    _undoBus?.RecordUndo(undoDescription);
                 
                 _graphData.Clear();
 

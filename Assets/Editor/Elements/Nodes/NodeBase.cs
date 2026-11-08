@@ -620,6 +620,9 @@ namespace AnimaForge.Dialogues.Editor.Elements.Nodes
                 _isResizing = false;
                 handle.ReleaseMouse();
                 evt.StopPropagation();
+
+                // A resize changes the saved node size, so the graph has unsaved changes.
+                NotifyModified();
             });
         }
 

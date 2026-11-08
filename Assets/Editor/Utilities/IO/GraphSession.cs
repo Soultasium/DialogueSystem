@@ -9,7 +9,7 @@ namespace AnimaForge.Dialogues.Editor.Utilities.IO
 {
     /// <summary>
     /// Manages the current graph editing session including dirty state and auto-save.
-    /// Undo/redo is handled by Unity's built-in Undo system.
+    /// Undo/redo is handled by <c>UndoBus</c> (a snapshot history that does not touch Unity's Undo system).
     /// </summary>
     public class GraphSession : IDisposable
     {
@@ -64,6 +64,7 @@ namespace AnimaForge.Dialogues.Editor.Utilities.IO
             CleanupCurrentSession();
             
             _currentGraphData = ScriptableObject.CreateInstance<DSDialogueGraphData>();
+            KeepAlive(_currentGraphData);
             _currentGraphData.Initialize(graphName);
             _currentGraphPath = null;
             _isNewGraph = true;
@@ -94,6 +95,7 @@ namespace AnimaForge.Dialogues.Editor.Utilities.IO
 
             // Create a working copy
             _currentGraphData = loadedGraph.Clone();
+            KeepAlive(_currentGraphData);
             _currentGraphPath = assetPath;
             _isNewGraph = false;
             _lastSavedState = loadedGraph.Clone();
@@ -116,6 +118,7 @@ namespace AnimaForge.Dialogues.Editor.Utilities.IO
             CleanupCurrentSession();
 
             _currentGraphData = tempData.Clone();
+            KeepAlive(_currentGraphData);
             _currentGraphPath = metadata?.OriginalGraphPath;
             _isNewGraph = metadata?.WasNewGraph ?? true;
             _lastSavedState = null; // No saved state since this is recovery
@@ -429,6 +432,15 @@ namespace AnimaForge.Dialogues.Editor.Utilities.IO
             // For new graphs, renaming doesn't make it dirty - it's just metadata
             
             return true;
+        }
+
+        /// <summary>
+        /// The working copy only lives in memory. Without these flags Unity destroys it when the scene is reloaded
+        /// (for example when scene changes are discarded), after which saving and dirty tracking silently stop.
+        /// </summary>
+        private static void KeepAlive(DSDialogueGraphData data)
+        {
+            data.hideFlags = HideFlags.HideAndDontSave;
         }
 
         private void SetDirty(bool dirty)

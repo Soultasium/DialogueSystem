@@ -1,72 +1,128 @@
 using System;
+using System.Collections.Generic;
 using AnimaForge.Dialogues.Editor.Data.Save;
-using UnityEditor;
+using UnityEngine;
 
 namespace AnimaForge.Dialogues.Editor.Utilities.UndoRedo
 {
     /// <summary>
-    /// Thin wrapper around Unity's built-in Undo system for dialogue graph operations.
-    /// Provides a clean API and handles undo/redo event propagation.
+    /// Undo/redo history for one dialogue graph, kept as snapshots of the graph data.
+    /// It deliberately does not use Unity's global Undo system: that system marks the open scene as
+    /// modified and ties the graph data to the scene's undo state, so discarding scene changes would
+    /// revert or destroy the graph being edited.
     /// </summary>
     public class UndoBus : IDisposable
     {
+        private const int MAX_HISTORY = 100;
+
+        private readonly List<DSDialogueGraphData> _undoStack = new List<DSDialogueGraphData>();
+        private readonly List<DSDialogueGraphData> _redoStack = new List<DSDialogueGraphData>();
+
         private DSDialogueGraphData _graphData;
         private bool _disposed;
 
         /// <summary>
-        /// Fired when Unity performs an undo or redo operation.
+        /// Fired after an undo or redo changed the graph data.
         /// Listeners should reload the visual graph from the (now reverted) data.
         /// </summary>
         public event Action OnUndoRedoPerformed;
+
+        public bool CanUndo => _undoStack.Count > 0;
+        public bool CanRedo => _redoStack.Count > 0;
 
         /// <summary>
         /// Initialize with the graph data to track.
         /// </summary>
         public void Initialize(DSDialogueGraphData graphData)
         {
+            ClearHistory();
             _graphData = graphData;
-            Undo.undoRedoPerformed += HandleUndoRedo;
         }
 
         /// <summary>
-        /// Record the current state before making changes.
-        /// Call this BEFORE modifying the graph data.
+        /// Remembers the current state of the graph data. Call this BEFORE modifying the graph data.
+        /// A new change drops the redo history.
         /// </summary>
-        /// <param name="description">Description shown in Edit menu (e.g., "Add Node")</param>
+        /// <param name="description">Kept for readability at the call site.</param>
         public void RecordUndo(string description)
         {
             if (_graphData == null)
                 return;
 
-            Undo.RegisterCompleteObjectUndo(_graphData, description);
-            EditorUtility.SetDirty(_graphData);
+            Push(_undoStack, Snapshot(_graphData));
+            DiscardAll(_redoStack);
         }
 
         /// <summary>
-        /// Begin a grouped undo operation. Multiple RecordUndo calls within
-        /// the scope will be collapsed into a single undo step.
-        /// Usage: using (_undoBus.BeginGroup("Complex Operation")) { ... }
+        /// Restores the state before the last recorded change.
         /// </summary>
-        public UndoGroupScope BeginGroup(string name)
-        {
-            return new UndoGroupScope(name);
-        }
+        public bool PerformUndo() => Step(_undoStack, _redoStack);
 
         /// <summary>
-        /// Clear the undo history for the current graph data.
-        /// Call this after saving to prevent undoing past the save point.
+        /// Re-applies the last undone change.
+        /// </summary>
+        public bool PerformRedo() => Step(_redoStack, _undoStack);
+
+        /// <summary>
+        /// Forget the history. Call this after saving to prevent undoing past the save point.
         /// </summary>
         public void ClearHistory()
         {
-            if (_graphData != null)
+            DiscardAll(_undoStack);
+            DiscardAll(_redoStack);
+        }
+
+        private bool Step(List<DSDialogueGraphData> from, List<DSDialogueGraphData> to)
+        {
+            if (_graphData == null || from.Count == 0)
+                return false;
+
+            DSDialogueGraphData target = from[from.Count - 1];
+            from.RemoveAt(from.Count - 1);
+
+            // The opposite stack gets the state we are leaving.
+            Push(to, Snapshot(_graphData));
+
+            // The graph name belongs to the file, so history never changes it.
+            string name = _graphData.GraphName;
+            _graphData.CopyFrom(target);
+            _graphData.SetGraphName(name);
+            Discard(target);
+
+            OnUndoRedoPerformed?.Invoke();
+            return true;
+        }
+
+        private static DSDialogueGraphData Snapshot(DSDialogueGraphData source)
+        {
+            DSDialogueGraphData copy = source.Clone();
+            copy.hideFlags = HideFlags.HideAndDontSave;
+            return copy;
+        }
+
+        private static void Push(List<DSDialogueGraphData> stack, DSDialogueGraphData snapshot)
+        {
+            stack.Add(snapshot);
+
+            if (stack.Count > MAX_HISTORY)
             {
-                Undo.ClearUndo(_graphData);
+                Discard(stack[0]);
+                stack.RemoveAt(0);
             }
         }
 
-        private void HandleUndoRedo()
+        private static void DiscardAll(List<DSDialogueGraphData> stack)
         {
-            OnUndoRedoPerformed?.Invoke();
+            foreach (DSDialogueGraphData snapshot in stack)
+                Discard(snapshot);
+
+            stack.Clear();
+        }
+
+        private static void Discard(DSDialogueGraphData snapshot)
+        {
+            if (snapshot != null)
+                UnityEngine.Object.DestroyImmediate(snapshot);
         }
 
         public void Dispose()
@@ -75,28 +131,8 @@ namespace AnimaForge.Dialogues.Editor.Utilities.UndoRedo
                 return;
 
             _disposed = true;
-            Undo.undoRedoPerformed -= HandleUndoRedo;
+            ClearHistory();
             _graphData = null;
-        }
-    }
-
-    /// <summary>
-    /// Scope for grouping multiple undo operations into a single undo step.
-    /// </summary>
-    public readonly struct UndoGroupScope : IDisposable
-    {
-        private readonly int _group;
-
-        public UndoGroupScope(string name)
-        {
-            Undo.IncrementCurrentGroup();
-            _group = Undo.GetCurrentGroup();
-            Undo.SetCurrentGroupName(name);
-        }
-
-        public void Dispose()
-        {
-            Undo.CollapseUndoOperations(_group);
         }
     }
 }

@@ -6,6 +6,7 @@ using AnimaForge.Dialogues.Editor.Utilities.IO;
 using AnimaForge.Dialogues.Editor.Utilities.Styling;
 using AnimaForge.Dialogues.Editor.Utilities.UndoRedo;
 using UnityEditor;
+using UnityEditor.ShortcutManagement;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -47,6 +48,26 @@ namespace AnimaForge.Dialogues.Editor.Windows
         // Track if we're in the process of closing
         private bool _isClosing;
         
+
+        // Window-bound shortcuts. Unity's global Edit > Undo shortcut takes Ctrl+Z before the window's own key
+        // handling sees it, and it only knows Unity's Undo system, which the graph history doesn't use.
+        [Shortcut("Dialogue System/Undo", typeof(DialogueGraphEditorWindow), KeyCode.Z, ShortcutModifiers.Action)]
+        private static void UndoShortcut(ShortcutArguments args)
+        {
+            (args.context as DialogueGraphEditorWindow)?.PerformUndo();
+        }
+
+        [Shortcut("Dialogue System/Redo", typeof(DialogueGraphEditorWindow), KeyCode.Y, ShortcutModifiers.Action)]
+        private static void RedoShortcut(ShortcutArguments args)
+        {
+            (args.context as DialogueGraphEditorWindow)?.PerformRedo();
+        }
+
+        [Shortcut("Dialogue System/Redo (Shift+Z)", typeof(DialogueGraphEditorWindow), KeyCode.Z, ShortcutModifiers.Action | ShortcutModifiers.Shift)]
+        private static void RedoShiftShortcut(ShortcutArguments args)
+        {
+            (args.context as DialogueGraphEditorWindow)?.PerformRedo();
+        }
 
         [MenuItem("Dialogue System/Dialogue Graph", false, 0)]
         public static void OpenWindow()
@@ -331,6 +352,51 @@ namespace AnimaForge.Dialogues.Editor.Windows
 
             // Add styles
             rootVisualElement.AddStyleSheets("DialogueSystem/Styles/DSVariables.uss");
+
+            // Fallback for the shortcuts above: keys that reach the UI directly.
+            rootVisualElement.RegisterCallback<KeyDownEvent>(OnRootKeyDown, TrickleDown.TrickleDown);
+        }
+
+        private void OnRootKeyDown(KeyDownEvent evt)
+        {
+            bool ctrl = evt.ctrlKey || evt.commandKey;
+
+            if (!ctrl)
+                return;
+
+            if (evt.keyCode == KeyCode.Z && !evt.shiftKey)
+            {
+                PerformUndo();
+            }
+            else if (evt.keyCode == KeyCode.Y || (evt.keyCode == KeyCode.Z && evt.shiftKey))
+            {
+                PerformRedo();
+            }
+            else
+            {
+                return;
+            }
+
+            evt.StopImmediatePropagation();
+        }
+
+        private void PerformUndo()
+        {
+            if (_session == null || !_session.HasGraph || _undoBus == null)
+                return;
+
+            // Anything the view holds that was not synced yet becomes part of the history this way.
+            _bridge?.SaveViewToGraph();
+            _undoBus.PerformUndo();
+        }
+
+        private void PerformRedo()
+        {
+            if (_session == null || !_session.HasGraph || _undoBus == null)
+                return;
+
+            _bridge?.SaveViewToGraph();
+            _undoBus.PerformRedo();
         }
 
         private void CreateGraphView()
@@ -358,8 +424,8 @@ namespace AnimaForge.Dialogues.Editor.Windows
             if (_session == null || !_session.HasGraph)
                 return;
             
-            // Save the current view state to data (records undo)
-            _bridge?.SaveViewToGraph();
+            // Save the current view state to data (records an undo step)
+            _bridge?.SaveViewToGraph("Modify Dialogue Graph");
             
             // Mark the session as dirty
             _session.MarkDirty();
@@ -711,16 +777,15 @@ namespace AnimaForge.Dialogues.Editor.Windows
             if (_session == null || !_session.HasGraph || _bridge == null || _graphView == null)
                 return;
             
-            // Save view transform before reload
-            var viewPosition = _graphView.resolvedStyle.translate;
-            var viewScale = _graphView.resolvedStyle.scale;
+            // Save the pan and zoom of the graph content before reload
+            Vector3 viewPosition = _graphView.viewTransform.position;
+            Vector3 viewScale = _graphView.viewTransform.scale;
             
             // Reload the visual graph from the (now reverted) data model
             _bridge.LoadGraphToView();
             
-            // Restore view transform to avoid jarring zoom/pan changes
-            _graphView.style.translate = viewPosition;
-            _graphView.style.scale = viewScale;
+            // Restore pan and zoom to avoid jarring changes
+            _graphView.UpdateViewTransform(viewPosition, viewScale);
             
             // Mark as dirty since we just did undo/redo
             _session.MarkDirty();
@@ -778,18 +843,7 @@ namespace AnimaForge.Dialogues.Editor.Windows
                 OnSaveAsRequested();
                 e.Use();
             }
-            // Ctrl+Z - Undo
-            else if (ctrl && e.keyCode == KeyCode.Z && !e.shift)
-            {
-                Undo.PerformUndo();
-                e.Use();
-            }
-            // Ctrl+Y or Ctrl+Shift+Z - Redo
-            else if ((ctrl && e.keyCode == KeyCode.Y) || (ctrl && e.keyCode == KeyCode.Z && e.shift))
-            {
-                Undo.PerformRedo();
-                e.Use();
-            }
+            // Undo and redo are handled by the window shortcuts and OnRootKeyDown.
             // Ctrl+N - New Graph
             else if (ctrl && e.keyCode == KeyCode.N)
             {

@@ -20,6 +20,12 @@ namespace AnimaForge.Dialogues.Editor.Elements
         private DSSearchWindow _searchWindow;
         
         private MiniMap _minimap;
+        private Button _minimapShowButton;
+
+        private const float MINIMAP_WIDTH = 200f;
+        private const float MINIMAP_HEIGHT = 180f;
+        private const float MINIMAP_MARGIN = 10f;
+        private float _lastWidth = -1f;
 
         /// <summary>
         /// Graph-wide registry of node IDs. The single source of truth for ID uniqueness.
@@ -373,9 +379,10 @@ namespace AnimaForge.Dialogues.Editor.Elements
         {
             graphViewChanged = (changes) =>
             {
-                bool modified = changes.edgesToCreate is { Count: > 0 };
+                // Moving nodes or groups changes the saved positions too.
+                bool modified = changes.edgesToCreate is { Count: > 0 } || changes.movedElements is { Count: > 0 };
 
-                if (modified)
+                if (changes.edgesToCreate is { Count: > 0 })
                 {
                     RemoveConflictingEdges(changes.edgesToCreate);
                 }
@@ -469,11 +476,131 @@ namespace AnimaForge.Dialogues.Editor.Elements
             
             _minimap.AddToClassList("ds-minimap");
             
-            _minimap.SetPosition(new Rect(15, 50, 200, 180));
+            _minimap.SetPosition(new Rect(MINIMAP_MARGIN, MINIMAP_MARGIN, MINIMAP_WIDTH, MINIMAP_HEIGHT));
+            
+            DisableBuiltInMiniMapDrag();
+            AddMiniMapDragBar();
+            
+            // Minimize button in the minimap's top right corner, exactly where the show button sits.
+            Button minimizeButton = new Button(() => SetMiniMapVisible(false))
+            {
+                text = "\u2013",
+                tooltip = "Hide the minimap"
+            };
+            minimizeButton.AddToClassList("ds-minimap__button");
+            minimizeButton.AddToClassList("ds-minimap__button--minimize");
+            _minimap.Add(minimizeButton);
             
             Add(_minimap);
 
-            _minimap.visible = false;
+            _minimapShowButton = new Button(() => SetMiniMapVisible(true))
+            {
+                text = "\u25A3",
+                tooltip = "Show the minimap"
+            };
+            _minimapShowButton.AddToClassList("ds-minimap__button");
+            _minimapShowButton.AddToClassList("ds-minimap__button--show");
+            Add(_minimapShowButton);
+
+            SetMiniMapVisible(false);
+
+            // The minimap hugs the top right corner, so it follows the right edge when the view is resized.
+            RegisterCallback<GeometryChangedEvent>(OnGraphViewGeometryChanged);
+        }
+
+        /// <summary>
+        /// Unity's MiniMap attaches its own dragger to the whole element, so a click to focus an area also moves
+        /// the minimap. The dragger is only reachable through a private field, so it is removed through reflection.
+        /// The minimap is then moved by the drag bar only (see <see cref="AddMiniMapDragBar"/>).
+        /// </summary>
+        private void DisableBuiltInMiniMapDrag()
+        {
+            System.Reflection.FieldInfo draggerField = typeof(MiniMap).GetField(
+                "m_Dragger",
+                System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+
+            if (draggerField?.GetValue(_minimap) is IManipulator dragger)
+            {
+                _minimap.RemoveManipulator(dragger);
+            }
+            else
+            {
+                Debug.LogWarning("[Dialogue System] Could not disable the built-in minimap drag, the minimap may move when clicked.");
+            }
+        }
+
+        /// <summary>
+        /// Thin bar along the top of the minimap. Dragging it is the only way to move the minimap.
+        /// </summary>
+        private void AddMiniMapDragBar()
+        {
+            VisualElement dragBar = new VisualElement { tooltip = "Drag to move the minimap" };
+            dragBar.AddToClassList("ds-minimap__drag-bar");
+
+            Vector2 startMouse = Vector2.zero;
+            Rect startRect = Rect.zero;
+
+            dragBar.RegisterCallback<MouseDownEvent>(evt =>
+            {
+                if (evt.button != 0)
+                    return;
+
+                startMouse = evt.mousePosition;
+                startRect = _minimap.GetPosition();
+                dragBar.CaptureMouse();
+
+                // Keeps the minimap's own click-to-focus handler out of it.
+                evt.StopPropagation();
+            });
+
+            dragBar.RegisterCallback<MouseMoveEvent>(evt =>
+            {
+                if (!dragBar.HasMouseCapture())
+                    return;
+
+                Vector2 delta = evt.mousePosition - startMouse;
+                Rect rect = startRect;
+
+                rect.x = Mathf.Clamp(startRect.x + delta.x, 0f, Mathf.Max(0f, layout.width - rect.width));
+                rect.y = Mathf.Clamp(startRect.y + delta.y, 0f, Mathf.Max(0f, layout.height - rect.height));
+
+                _minimap.SetPosition(rect);
+                evt.StopPropagation();
+            });
+
+            dragBar.RegisterCallback<MouseUpEvent>(evt =>
+            {
+                if (!dragBar.HasMouseCapture())
+                    return;
+
+                dragBar.ReleaseMouse();
+                evt.StopPropagation();
+            });
+
+            _minimap.Add(dragBar);
+        }
+
+        private void OnGraphViewGeometryChanged(GeometryChangedEvent evt)
+        {
+            float width = evt.newRect.width;
+
+            if (float.IsNaN(width) || width <= 0f)
+                return;
+
+            Rect rect = _minimap.GetPosition();
+
+            if (_lastWidth < 0f)
+            {
+                rect.x = width - MINIMAP_WIDTH - MINIMAP_MARGIN;
+            }
+            else
+            {
+                // Keeps the distance to the right edge, also when the user dragged the minimap elsewhere.
+                rect.x += width - _lastWidth;
+            }
+
+            _lastWidth = width;
+            _minimap.SetPosition(rect);
         }
         
         private void AddGridBackground()
@@ -521,7 +648,16 @@ namespace AnimaForge.Dialogues.Editor.Elements
 
         public void ToggleMiniMap()
         {
-            _minimap.visible = !_minimap.visible;
+            SetMiniMapVisible(!_minimap.visible);
+        }
+
+        /// <summary>
+        /// Shows the minimap or minimizes it into the show button. Only one of the two is visible at a time.
+        /// </summary>
+        public void SetMiniMapVisible(bool visible)
+        {
+            _minimap.visible = visible;
+            _minimapShowButton.style.display = visible ? DisplayStyle.None : DisplayStyle.Flex;
         }
 
         #endregion

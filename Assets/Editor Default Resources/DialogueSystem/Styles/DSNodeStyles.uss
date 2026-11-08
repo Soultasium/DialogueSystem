@@ -540,6 +540,13 @@
     top: 50%;
 }
 
+/* The left and right connector icons are turned a quarter so they point along their corner's link direction.
+   The icon rotates around its own centre, so the link anchor does not move. */
+.ds-bridge__port--e #connector,
+.ds-bridge__port--w #connector {
+    rotate: 90deg;
+}
+
 /* A half that cannot be used right now: the other half of the corner shows instead. */
 .ds-port--hidden {
     display: none;
