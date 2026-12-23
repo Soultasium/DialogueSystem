@@ -10,11 +10,11 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 45133521cf2aa8a4daf3b088d1d825dd, type: 3}
-  m_Name: NewDialogueGraph (1)
+  m_Name: Jajko
   m_EditorClassIdentifier: Assembly-CSharp-Editor::AnimaForge.Dialogues.Editor.Data.Save.DSDialogueGraphData
   _graphId: 6606ca8d-487a-4b74-9120-76b3cdccf4cc
-  _graphName: NewDialogueGraph (1)
-  _lastModifiedTimestamp: 1794170296
+  _graphName: Jajko
+  _lastModifiedTimestamp: 1794405762
   _version: 2
   _nodes:
   - _id: Assd
@@ -132,84 +132,84 @@ MonoBehaviour:
   _groups:
   - _id: c8e4a047-7a97-4ac4-ae55-9d564f88a917
     _title: DialogueGroup
-    _position: {x: 33, y: 19.999985}
+    _position: {x: 33, y: 20}
     _nodeIds:
-    - Text_f02638
     - Assd
+    - Text_f02638
   _connections:
-  - _id: 21d23f4f-9d0c-482c-bc4c-9297117470a3
+  - _id: a5097b7b-e5c7-45d9-bf68-2d55eb4ef71e
     _sourceNodeId: Text_f02638
     _sourcePortId: exit
     _targetNodeId: Assd
     _targetPortId: enter
     _kind: 0
-  - _id: f3c97205-0d2f-4edb-972a-a5e937e08e1b
+  - _id: b00dc2e4-25c6-44cf-a525-249fcd575422
     _sourceNodeId: Assd
     _sourcePortId: exit
     _targetNodeId: Text_3f790e
     _targetPortId: enter
     _kind: 0
-  - _id: f6949da3-05d4-4915-a85e-29deb1e4a34d
+  - _id: 15d055ec-3e3a-4591-ab09-16e882aca9de
     _sourceNodeId: Text_4c9db2
     _sourcePortId: exit
     _targetNodeId: Text_f02638
     _targetPortId: enter
     _kind: 0
-  - _id: 8b2cfc93-1dbe-43c7-812a-1c318ca73cce
+  - _id: 6bbd5eb2-6f55-47ad-8b82-b515207cf0ed
     _sourceNodeId: Text_3f790e
     _sourcePortId: exit
     _targetNodeId: Test
     _targetPortId: enter
     _kind: 0
-  - _id: 35abddf3-3fc5-4fa9-910a-71582a6b3d27
+  - _id: adb0a573-f0e0-47f8-96a9-f6690d3b6306
     _sourceNodeId: Test
     _sourcePortId: exit
     _targetNodeId: Test_1
     _targetPortId: enter
     _kind: 0
-  - _id: 3304406e-619e-4ec5-9bab-5281beea3348
+  - _id: 21bd8673-cd41-4b40-a5b8-aa41ab848e03
     _sourceNodeId: Test_1
     _sourcePortId: exit
     _targetNodeId: Choice_bbb7e2
     _targetPortId: enter
     _kind: 0
-  - _id: 63ad18dd-47a2-43bd-a787-493df879850f
+  - _id: 14790ba8-b909-4194-9ed9-e6172c881e31
     _sourceNodeId: Condition_f892ba
     _sourcePortId: attach
     _targetNodeId: Choice_bbb7e2
     _targetPortId: choice:f3df4477:condition
     _kind: 2
-  - _id: f9241484-7d47-493e-bfc1-3d78be576169
+  - _id: d0f99e0b-b9d6-4f0d-bb33-8ade0f4bce27
     _sourceNodeId: Choice_bbb7e2
     _sourcePortId: fallback
     _targetNodeId: Example_4b8612
     _targetPortId: enter
     _kind: 0
-  - _id: d3cc323c-e931-470e-9006-537376553426
+  - _id: 43c6b002-be4f-4243-90a3-7e83f4d3073c
     _sourceNodeId: Example_159f6c
     _sourcePortId: exit
     _targetNodeId: Example_4b8612
     _targetPortId: enter
     _kind: 0
-  - _id: cdf453db-c470-4b33-b301-97c99a163bad
+  - _id: 35c03339-daa2-4601-b5a1-232b7dbd54b8
     _sourceNodeId: Example_4b8612
     _sourcePortId: exit
     _targetNodeId: Bridge_639ff5
     _targetPortId: w:in
     _kind: 0
-  - _id: 95e3b7c7-2021-4f8d-8c75-ec7eb2ed9ded
+  - _id: 671f9e9b-3bc4-461d-b5c8-fbec38f07f3b
     _sourceNodeId: Bridge_639ff5
     _sourcePortId: e:out
     _targetNodeId: Example_159f6c
     _targetPortId: enter
     _kind: 0
-  - _id: 49e63a33-8c15-4792-aa6a-dc7403cef05f
+  - _id: 1fce1263-fde1-4417-8f2d-7affad33ca44
     _sourceNodeId: Choice_bbb7e2
     _sourcePortId: onEnd
     _targetNodeId: Event_0474c2
     _targetPortId: attachLeft
     _kind: 1
-  - _id: 355e0704-e98e-4556-b563-e14fb1bc62ce
+  - _id: 31c577a5-d40e-4c76-bc6a-1e018e058bf1
     _sourceNodeId: Choice_bbb7e2
     _sourcePortId: choice:f3df4477:exit
     _targetNodeId: Example_4b8612
