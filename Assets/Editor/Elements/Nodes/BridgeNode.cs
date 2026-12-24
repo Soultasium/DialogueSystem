@@ -4,6 +4,7 @@ using AnimaForge.Dialogues.Editor.Elements.Ports;
 using UnityEditor.Experimental.GraphView;
 using UnityEngine;
 using UnityEngine.UIElements;
+using AnimaForge.Dialogues.Runtime.Data;
 
 namespace AnimaForge.Dialogues.Editor.Elements.Nodes
 {
@@ -25,7 +26,7 @@ namespace AnimaForge.Dialogues.Editor.Elements.Nodes
     [DialogueNode(TYPE_ID, "Dialogue Node/Bridge")]
     public sealed class BridgeNode : NodeBase
     {
-        public const string TYPE_ID = "Bridge";
+        public const string TYPE_ID = NodeTypeIds.BRIDGE;
         public const int MaxConnections = 2;
 
         public const string DISABLED_CLASS = "ds-port--disabled";

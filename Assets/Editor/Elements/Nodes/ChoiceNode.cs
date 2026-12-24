@@ -8,6 +8,7 @@ using AnimaForge.Dialogues.Editor.Utilities.Styling;
 using UnityEditor.Experimental.GraphView;
 using UnityEngine;
 using UnityEngine.UIElements;
+using AnimaForge.Dialogues.Runtime.Data;
 
 namespace AnimaForge.Dialogues.Editor.Elements.Nodes
 {
@@ -23,7 +24,7 @@ namespace AnimaForge.Dialogues.Editor.Elements.Nodes
     [DialogueNode(TYPE_ID, "Dialogue Node/Choice Node")]
     public class ChoiceNode : NodeBase
     {
-        public const string TYPE_ID = "Choice";
+        public const string TYPE_ID = NodeTypeIds.CHOICE;
 
         private sealed class ChoiceRow
         {

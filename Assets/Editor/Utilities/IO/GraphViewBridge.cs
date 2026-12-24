@@ -9,6 +9,7 @@ using AnimaForge.Dialogues.Editor.Utilities.UndoRedo;
 using UnityEditor;
 using UnityEditor.Experimental.GraphView;
 using UnityEngine;
+using AnimaForge.Dialogues.Runtime.Data;
 using GraphView = AnimaForge.Dialogues.Editor.Elements.GraphView;
 
 namespace AnimaForge.Dialogues.Editor.Utilities.IO

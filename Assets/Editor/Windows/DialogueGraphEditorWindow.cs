@@ -9,6 +9,7 @@ using UnityEditor;
 using UnityEditor.ShortcutManagement;
 using UnityEngine;
 using UnityEngine.UIElements;
+using AnimaForge.Dialogues.Runtime.Data;
 
 namespace AnimaForge.Dialogues.Editor.Windows
 {

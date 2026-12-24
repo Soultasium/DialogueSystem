@@ -2,6 +2,7 @@ using AnimaForge.Dialogues.Editor.Data.Save;
 using AnimaForge.Dialogues.Editor.Utilities.Extensions;
 using AnimaForge.Dialogues.Editor.Utilities.Styling;
 using UnityEngine.UIElements;
+using AnimaForge.Dialogues.Runtime.Data;
 
 namespace AnimaForge.Dialogues.Editor.Elements.Nodes
 {
@@ -11,7 +12,7 @@ namespace AnimaForge.Dialogues.Editor.Elements.Nodes
     [DialogueNode(TYPE_ID, "Dialogue Node/Text Node")]
     public class TextNode : NodeBase
     {
-        public const string TYPE_ID = "Text";
+        public const string TYPE_ID = NodeTypeIds.TEXT;
 
         private VisualElement _textSection;
         private TextField _textField;

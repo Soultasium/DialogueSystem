@@ -1,8 +1,7 @@
 using System;
-using AnimaForge.Dialogues.Editor.Elements.Ports;
 using UnityEngine;
 
-namespace AnimaForge.Dialogues.Editor.Data.Save
+namespace AnimaForge.Dialogues.Runtime.Data
 {
     /// <summary>
     /// Serializable data for a connection between two ports.

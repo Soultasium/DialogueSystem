@@ -5,6 +5,7 @@ using System.Linq;
 using NUnit.Framework;
 using UnityEditor.Experimental.GraphView;
 using UnityEngine;
+using AnimaForge.Dialogues.Runtime.Data;
 using DSGraphView = AnimaForge.Dialogues.Editor.Elements.GraphView;
 
 namespace AnimaForge.Dialogues.Tests.Editor

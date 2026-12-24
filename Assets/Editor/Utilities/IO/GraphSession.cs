@@ -4,6 +4,7 @@ using AnimaForge.Dialogues.Editor.Data.Config;
 using AnimaForge.Dialogues.Editor.Data.Save;
 using UnityEditor;
 using UnityEngine;
+using AnimaForge.Dialogues.Runtime.Data;
 
 namespace AnimaForge.Dialogues.Editor.Utilities.IO
 {

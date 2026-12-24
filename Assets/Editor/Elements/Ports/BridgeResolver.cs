@@ -4,6 +4,7 @@ using System.Linq;
 using AnimaForge.Dialogues.Editor.Data.Save;
 using AnimaForge.Dialogues.Editor.Elements.Nodes;
 using UnityEditor.Experimental.GraphView;
+using AnimaForge.Dialogues.Runtime.Data;
 
 namespace AnimaForge.Dialogues.Editor.Elements.Ports
 {

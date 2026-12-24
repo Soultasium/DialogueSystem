@@ -1,6 +1,7 @@
 using AnimaForge.Dialogues.Editor.Elements.Ports;
 using UnityEditor.Experimental.GraphView;
 using UnityEngine;
+using AnimaForge.Dialogues.Runtime.Data;
 
 namespace AnimaForge.Dialogues.Editor.Elements.Nodes
 {
@@ -12,7 +13,7 @@ namespace AnimaForge.Dialogues.Editor.Elements.Nodes
     [DialogueNode(TYPE_ID, "Dialogue Node/Condition Node")]
     public class ConditionNode : NodeBase
     {
-        public const string TYPE_ID = "Condition";
+        public const string TYPE_ID = NodeTypeIds.CONDITION;
 
         public override string TypeId => TYPE_ID;
 

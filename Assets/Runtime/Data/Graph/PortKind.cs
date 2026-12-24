@@ -1,4 +1,4 @@
-namespace AnimaForge.Dialogues.Editor.Elements.Ports
+namespace AnimaForge.Dialogues.Runtime.Data
 {
     /// <summary>
     /// What a port carries. Ports only connect to ports of the same kind.

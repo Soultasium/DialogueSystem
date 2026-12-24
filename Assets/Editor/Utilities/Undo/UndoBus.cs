@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using AnimaForge.Dialogues.Editor.Data.Save;
 using UnityEngine;
+using AnimaForge.Dialogues.Runtime.Data;
 
 namespace AnimaForge.Dialogues.Editor.Utilities.UndoRedo
 {

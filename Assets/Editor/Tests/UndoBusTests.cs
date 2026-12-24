@@ -2,6 +2,7 @@ using AnimaForge.Dialogues.Editor.Data.Save;
 using AnimaForge.Dialogues.Editor.Utilities.UndoRedo;
 using NUnit.Framework;
 using UnityEngine;
+using AnimaForge.Dialogues.Runtime.Data;
 
 namespace AnimaForge.Dialogues.Tests.Editor
 {

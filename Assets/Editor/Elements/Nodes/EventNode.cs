@@ -3,6 +3,7 @@ using System.Linq;
 using AnimaForge.Dialogues.Editor.Elements.Ports;
 using UnityEditor.Experimental.GraphView;
 using UnityEngine;
+using AnimaForge.Dialogues.Runtime.Data;
 
 namespace AnimaForge.Dialogues.Editor.Elements.Nodes
 {
@@ -16,7 +17,7 @@ namespace AnimaForge.Dialogues.Editor.Elements.Nodes
     [DialogueNode(TYPE_ID, "Dialogue Node/Event Node")]
     public class EventNode : NodeBase
     {
-        public const string TYPE_ID = "Event";
+        public const string TYPE_ID = NodeTypeIds.EVENT;
 
         /// <summary>Port on the right edge. Keeps the id of the original single port, so saved graphs still load.</summary>
         public const string RIGHT_PORT_ID = PortIds.ATTACH;

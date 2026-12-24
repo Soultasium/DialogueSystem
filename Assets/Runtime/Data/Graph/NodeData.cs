@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Serialization;
 
-namespace AnimaForge.Dialogues.Editor.Data.Save
+namespace AnimaForge.Dialogues.Runtime.Data
 {
     /// <summary>
     /// Serializable data for a single dialogue node.

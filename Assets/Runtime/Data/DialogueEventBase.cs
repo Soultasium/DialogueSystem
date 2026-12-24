@@ -1,4 +1,5 @@
 using System;
+using UnityEngine.Scripting.APIUpdating;
 
 namespace AnimaForge.Dialogues.Runtime.Data
 {
@@ -11,6 +12,7 @@ namespace AnimaForge.Dialogues.Runtime.Data
     /// </para>
     /// </summary>
     [Serializable]
+    [MovedFrom(false, sourceAssembly: "Assembly-CSharp")]
     public class DialogueEventBase
     {
         public string Id;

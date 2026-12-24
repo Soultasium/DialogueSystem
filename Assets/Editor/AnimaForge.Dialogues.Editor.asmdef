@@ -1,0 +1,10 @@
+{
+    "name": "AnimaForge.Dialogues.Editor",
+    "rootNamespace": "AnimaForge.Dialogues.Editor",
+    "references": [
+        "AnimaForge.Dialogues.Runtime"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ]
+}

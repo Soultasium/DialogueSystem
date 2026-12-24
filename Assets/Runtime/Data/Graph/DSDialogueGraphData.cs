@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace AnimaForge.Dialogues.Editor.Data.Save
+namespace AnimaForge.Dialogues.Runtime.Data
 {
     /// <summary>
     /// Complete dialogue graph data stored in a single ScriptableObject.

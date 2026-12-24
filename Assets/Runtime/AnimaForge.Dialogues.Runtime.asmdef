@@ -1,0 +1,7 @@
+{
+    "name": "AnimaForge.Dialogues.Runtime",
+    "rootNamespace": "AnimaForge.Dialogues.Runtime",
+    "references": [
+        "UnityEngine.UI"
+    ]
+}
