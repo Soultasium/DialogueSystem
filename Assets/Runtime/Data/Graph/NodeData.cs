@@ -15,6 +15,7 @@ namespace AnimaForge.Dialogues.Runtime.Data
         [SerializeField] private string _id;
         [SerializeField] private string _typeId;
         [SerializeField] private string _text;
+        [SerializeField] private string _speaker;
         [SerializeField] private Vector2 _position;
         [SerializeField] private string _groupId;
         [SerializeField] private bool _isTextExpanded = true;
@@ -29,6 +30,7 @@ namespace AnimaForge.Dialogues.Runtime.Data
         public string Id => _id;
         public string TypeId => _typeId;
         public string Text => _text;
+        public string Speaker => _speaker ?? string.Empty;
         public Vector2 Position => _position;
         public string GroupId => _groupId;
         public bool IsTextExpanded => _isTextExpanded;
@@ -65,6 +67,7 @@ namespace AnimaForge.Dialogues.Runtime.Data
         public void SetId(string id) => _id = id;
         public void SetTypeId(string typeId) => _typeId = typeId;
         public void SetText(string text) => _text = text;
+        public void SetSpeaker(string speaker) => _speaker = speaker;
         public void SetPosition(Vector2 position) => _position = position;
         public void SetGroupId(string groupId) => _groupId = groupId;
         public void SetTextExpanded(bool expanded) => _isTextExpanded = expanded;
@@ -113,6 +116,7 @@ namespace AnimaForge.Dialogues.Runtime.Data
                 _id = _id,
                 _typeId = _typeId,
                 _text = _text,
+                _speaker = _speaker,
                 _position = _position,
                 _groupId = _groupId,
                 _isTextExpanded = _isTextExpanded,

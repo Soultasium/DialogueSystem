@@ -101,6 +101,35 @@
 
 /* ── Text section ───────────────────────────────────────────────── */
 
+.ds-node__speaker-row {
+    flex-direction: row;
+    flex-shrink: 0;
+    align-items: center;
+    padding: 4px 4px 2px 4px;
+    background-color: var(--ds-node-text-bg);
+}
+
+.ds-node__speaker-textfield {
+    flex-grow: 1;
+    flex-shrink: 1;
+}
+
+.ds-node__speaker-textfield > Label {
+    min-width: 52px;
+}
+
+/* The name is one of the Speaker Database's. */
+.ds-node__speaker-textfield--preset > .unity-base-text-field__input {
+    background-color: rgb(36, 68, 104);
+    border-color: rgb(86, 156, 214);
+    color: rgb(235, 245, 255);
+}
+
+.ds-node__speaker-button {
+    width: 22px;
+    flex-shrink: 0;
+}
+
 .ds-node__text-section {
     flex-grow: 1;
     flex-shrink: 1;

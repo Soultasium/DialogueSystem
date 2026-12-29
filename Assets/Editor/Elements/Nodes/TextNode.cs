@@ -7,7 +7,7 @@ using AnimaForge.Dialogues.Runtime.Data;
 namespace AnimaForge.Dialogues.Editor.Elements.Nodes
 {
     /// <summary>
-    /// A line of dialogue. Layout, top to bottom: ID, Enter | Exit, Text, OnStart | OnEnd.
+    /// A line of dialogue. Layout, top to bottom: ID, Enter | Exit, Speaker, Text, OnStart | OnEnd.
     /// </summary>
     [DialogueNode(TYPE_ID, "Dialogue Node/Text Node")]
     public class TextNode : NodeBase
@@ -21,8 +21,8 @@ namespace AnimaForge.Dialogues.Editor.Elements.Nodes
 
         public string Text { get; set; } = "Dialogue text";
 
-        // Title + Enter | Exit row + text section minimum (60) + OnStart | OnEnd row (60) + borders.
-        protected override float MinHeight => 200f;
+        // Title + Enter | Exit row + speaker row (28) + text section minimum (60) + OnStart | OnEnd row (60) + borders.
+        protected override float MinHeight => 228f;
 
         protected override void BuildPorts()
         {
@@ -32,10 +32,16 @@ namespace AnimaForge.Dialogues.Editor.Elements.Nodes
 
         protected override void BuildBody()
         {
+            AddSpeakerField("Who says this line.");
+
             _textSection = new VisualElement();
             _textSection.AddToClassList("ds-node__text-section");
 
-            _textField = DSElementUtilities.CreateTextArea(Text, onValueChange: callback => Text = callback.newValue);
+            _textField = DSElementUtilities.CreateTextArea(Text, onValueChange: callback =>
+            {
+                Text = callback.newValue;
+                NotifyModified();
+            });
             _textField.AddClasses("ds-node__textfield", "ds-node__quote-textfield");
 
             _textSection.Add(_textField);

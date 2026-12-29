@@ -2,9 +2,13 @@ using System.Collections.Generic;
 using System.Linq;
 using AnimaForge.Dialogues.Editor.Data.Save;
 using AnimaForge.Dialogues.Editor.Elements.Ports;
+using AnimaForge.Dialogues.Editor.UI;
+using AnimaForge.Dialogues.Editor.Utilities.IO;
 using AnimaForge.Dialogues.Editor.Utilities.Extensions;
 using AnimaForge.Dialogues.Editor.Utilities.Styling;
+using AnimaForge.Dialogues.Runtime;
 using AnimaForge.Dialogues.Runtime.Data;
+using UnityEditor;
 using UnityEditor.Experimental.GraphView;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -46,6 +50,11 @@ namespace AnimaForge.Dialogues.Editor.Elements.Nodes
         }
 
         private bool _isResizing;
+        private const string SPEAKER_PRESET_CLASS = "ds-node__speaker-textfield--preset";
+
+        private TextField _speakerField;
+        private Button _speakerButton;
+        private string _speakerTooltip;
         private Vector2 _resizeStartMouse;
         private Rect _resizeStartRect;
         private Vector2 _savedSize = new Vector2(350f, 400f);
@@ -66,6 +75,11 @@ namespace AnimaForge.Dialogues.Editor.Elements.Nodes
         public virtual string TypeId => NodeRegistry.GetTypeId(GetType());
 
         public DSGroup Group { get; set; }
+
+        /// <summary>
+        /// Who speaks in this node. Saved for every node; shown by nodes that call <see cref="AddSpeakerField"/>.
+        /// </summary>
+        public string Speaker { get; set; } = string.Empty;
 
         /// <summary>
         /// Smallest height the user can resize the node to. Must fit the title, the port rows and every
@@ -235,6 +249,7 @@ namespace AnimaForge.Dialogues.Editor.Elements.Nodes
         {
             NodeData data = new NodeData(ID, TypeId, GetPosition().position);
             data.SetGroupId(Group?.ID);
+            data.SetSpeaker(Speaker);
             Vector2 size = GetCurrentSize();
 
             // A height that only follows the content is not saved, so the node keeps fitting after a reload.
@@ -247,6 +262,10 @@ namespace AnimaForge.Dialogues.Editor.Elements.Nodes
 
         public virtual void ApplyData(NodeData data)
         {
+            Speaker = data.Speaker;
+            _speakerField?.SetValueWithoutNotify(Speaker);
+            RefreshSpeakerPreset();
+
             if (data.CustomSize.x > 0f)
             {
                 _savedSize.x = data.CustomSize.x;
@@ -263,14 +282,6 @@ namespace AnimaForge.Dialogues.Editor.Elements.Nodes
             }
         }
 
-        /// <summary>
-        /// Adds this node's own data to its entry in the exported <see cref="DialogueGraphAsset"/>.
-        /// Id, Type, Group, OnStart/OnEnd events and flow <c>Links</c> are filled in by the exporter already;
-        /// set <c>Text</c> or anything else here. It is called on a node restored with <see cref="ApplyData"/>,
-        /// so read the node's saved state, not its UI.
-        /// </summary>
-        public virtual void ExportTo(DialogueNodeEntry entry) { }
-
         private Vector2 GetCurrentSize()
         {
             if (!expanded)
@@ -283,6 +294,111 @@ namespace AnimaForge.Dialogues.Editor.Elements.Nodes
                 return _savedSize;
 
             return new Vector2(width, height);
+        }
+
+        #endregion
+
+        #region Speaker
+
+        /// <summary>
+        /// Adds the Speaker row to the extension container: a free text field and a button that lists the
+        /// speakers of the <see cref="SpeakerDatabase"/> set in the editor config.
+        /// </summary>
+        protected void AddSpeakerField(string tooltip = null)
+        {
+            VisualElement row = new VisualElement();
+            row.AddToClassList("ds-node__speaker-row");
+
+            _speakerField = DSElementUtilities.CreateTextField(Speaker, "Speaker", callback =>
+            {
+                Speaker = callback.newValue;
+                RefreshSpeakerPreset();
+                NotifyModified();
+            });
+            _speakerField.AddClasses("ds-node__textfield", "ds-node__speaker-textfield");
+            _speakerTooltip = tooltip;
+            row.Add(_speakerField);
+
+            TextField field = _speakerField;
+            Button pickButton = new Button(() =>
+            {
+                RefreshSpeakerPreset();
+                SpeakerMenu.Show(speaker => field.value = speaker);
+            }) { text = "▼" };
+            pickButton.AddToClassList("ds-node__speaker-button");
+            pickButton.tooltip = "Pick a known speaker";
+            row.Add(pickButton);
+            _speakerButton = pickButton;
+
+            extensionContainer.Add(row);
+
+            RefreshSpeakerPreset();
+
+            // Listen only while the node is on screen, so a closed graph leaves no subscriptions behind.
+            row.RegisterCallback<AttachToPanelEvent>(_ => ListenForSpeakerChanges(true));
+            row.RegisterCallback<DetachFromPanelEvent>(_ => ListenForSpeakerChanges(false));
+        }
+
+        private void ListenForSpeakerChanges(bool listen)
+        {
+            SpeakerDatabase.Edited -= RefreshSpeakerPreset;
+            EditorApplication.projectChanged -= RefreshSpeakerPreset; // a database asset was deleted
+
+            if (!listen)
+                return;
+
+            SpeakerDatabase.Edited += RefreshSpeakerPreset;
+            EditorApplication.projectChanged += RefreshSpeakerPreset;
+            RefreshSpeakerPreset();
+        }
+
+        private void RefreshSpeakerPreset() =>
+            RefreshSpeakerPreset(DSEditorConfigProvider.GetConfig().SpeakerDatabase);
+
+        /// <summary>
+        /// When the name is one of the database's, highlights the Speaker field, explains it in its tooltip and
+        /// gives the drop-down arrow the speaker's colour.
+        /// </summary>
+        public void RefreshSpeakerPreset(SpeakerDatabase database)
+        {
+            if (_speakerField == null)
+                return;
+
+            SpeakerDefinition preset = database != null ? database.Find(Speaker) : null;
+            bool isPreset = preset != null;
+            _speakerField.EnableInClassList(SPEAKER_PRESET_CLASS, isPreset);
+
+            if (isPreset)
+            {
+                // Same rule as in game: a fully transparent colour means the default one.
+                Color color = preset.Color.a > 0f ? preset.Color : database.DefaultColor;
+                color.a = 1f;
+                _speakerButton.style.color = color;
+            }
+            else
+            {
+                _speakerButton.style.color = StyleKeyword.Null;
+            }
+
+            string hint;
+
+            if (isPreset)
+            {
+                hint = $"'{Speaker.Trim()}' is a preset speaker from the Speaker Database." + System.Environment.NewLine +
+                       "You can still type another name here to change it.";
+            }
+            else if (database != null)
+            {
+                hint = "Type any name, or pick a preset speaker with ▼.";
+            }
+            else
+            {
+                hint = "Type any name. To pick preset speakers, create a Speaker Database with ▼.";
+            }
+
+            _speakerField.tooltip = string.IsNullOrEmpty(_speakerTooltip)
+                ? hint
+                : _speakerTooltip + System.Environment.NewLine + hint;
         }
 
         #endregion

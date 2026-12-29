@@ -1,3 +1,4 @@
+using AnimaForge.Dialogues.Runtime;
 using UnityEngine;
 
 namespace AnimaForge.Dialogues.Editor.Data.Config
@@ -24,6 +25,10 @@ namespace AnimaForge.Dialogues.Editor.Data.Config
         [Tooltip("Path where runtime dialogue data is exported")]
         [SerializeField] private string _runtimeDialoguesPath = DEFAULT_RUNTIME_DATA_PATH;
         
+        [Header("Speakers")]
+        [Tooltip("Speakers offered by the Speaker drop-down of dialogue nodes")]
+        [SerializeField] private SpeakerDatabase _speakerDatabase;
+        
         [Header("Auto-Save Settings")]
         [Tooltip("Enable auto-save to temp file")]
         [SerializeField] private bool _autoSaveEnabled = true;
@@ -43,6 +48,12 @@ namespace AnimaForge.Dialogues.Editor.Data.Config
         public string GraphsPath => _graphsPath;
         public string TempPath => _tempPath;
         public string RuntimeDialoguesPath => _runtimeDialoguesPath;
+        
+        public SpeakerDatabase SpeakerDatabase
+        {
+            get => _speakerDatabase;
+            set => _speakerDatabase = value;
+        }
         
         // Computed paths
         public string TempGraphPath => $"{_tempPath}/TempGraph.asset";
@@ -78,6 +89,9 @@ namespace AnimaForge.Dialogues.Editor.Data.Config
             _graphsPath = _graphsPath.TrimEnd('/');
             _tempPath = _tempPath.TrimEnd('/');
             _runtimeDialoguesPath = _runtimeDialoguesPath.TrimEnd('/');
+
+            // Another database may have been assigned.
+            SpeakerDatabase.NotifyEdited();
         }
 
         /// <summary>

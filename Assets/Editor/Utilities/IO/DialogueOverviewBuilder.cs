@@ -55,6 +55,9 @@ namespace AnimaForge.Dialogues.Editor.Utilities.IO
                 builder.Append(" (").Append(node.Type).Append(')');
             }
 
+            if (!string.IsNullOrEmpty(node.Speaker))
+                builder.Append(" [").Append(node.Speaker).Append(']');
+
             if (!string.IsNullOrEmpty(node.Text) && node.Type != "Choice")
                 builder.Append(" \"").Append(Shorten(node.Text)).Append('"');
 

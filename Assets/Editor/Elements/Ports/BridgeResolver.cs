@@ -1,10 +1,8 @@
-using System;
 using System.Collections.Generic;
 using System.Linq;
-using AnimaForge.Dialogues.Editor.Data.Save;
 using AnimaForge.Dialogues.Editor.Elements.Nodes;
-using UnityEditor.Experimental.GraphView;
 using AnimaForge.Dialogues.Runtime.Data;
+using UnityEditor.Experimental.GraphView;
 
 namespace AnimaForge.Dialogues.Editor.Elements.Ports
 {
@@ -96,56 +94,6 @@ namespace AnimaForge.Dialogues.Editor.Elements.Ports
                         result.Add(other);
                 }
             }
-        }
-
-        /// <summary>
-        /// Saved-data version of the walk, used by the exporter. Every connection that ends in a bridge is
-        /// followed to the real node behind it, so the result links real nodes directly and never mentions
-        /// a bridge. Connections that start at a bridge, and chains that end nowhere, are dropped.
-        /// </summary>
-        public static List<DSConnectionData> ResolveConnections(IEnumerable<DSConnectionData> connections,
-            Func<string, bool> isBridge)
-        {
-            List<DSConnectionData> all = connections.ToList();
-
-            if (!all.Any(c => isBridge(c.SourceNodeId) || isBridge(c.TargetNodeId)))
-                return all;
-
-            // A bridge passes one connection through, so it has one outgoing connection.
-            Dictionary<string, DSConnectionData> leavingBridge = new Dictionary<string, DSConnectionData>();
-            foreach (DSConnectionData connection in all.Where(c => isBridge(c.SourceNodeId)))
-                leavingBridge[connection.SourceNodeId] = connection;
-
-            List<DSConnectionData> result = new List<DSConnectionData>();
-
-            foreach (DSConnectionData connection in all)
-            {
-                if (isBridge(connection.SourceNodeId))
-                    continue;
-
-                if (!isBridge(connection.TargetNodeId))
-                {
-                    result.Add(connection);
-                    continue;
-                }
-
-                HashSet<string> visited = new HashSet<string>();
-                string current = connection.TargetNodeId;
-
-                while (visited.Add(current) && leavingBridge.TryGetValue(current, out DSConnectionData next))
-                {
-                    if (!isBridge(next.TargetNodeId))
-                    {
-                        result.Add(new DSConnectionData(connection.SourceNodeId, connection.SourcePortId,
-                            next.TargetNodeId, next.TargetPortId, connection.Kind));
-                        break;
-                    }
-
-                    current = next.TargetNodeId;
-                }
-            }
-
-            return result;
         }
     }
 }

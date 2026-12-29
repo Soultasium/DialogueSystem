@@ -2,6 +2,7 @@ using AnimaForge.Dialogues.Editor.Data.Save;
 using AnimaForge.Dialogues.Editor.Elements.Nodes;
 using AnimaForge.Dialogues.Editor.Elements.Ports;
 using AnimaForge.Dialogues.Runtime.Data;
+using AnimaForge.Dialogues.Runtime.Samples;
 using UnityEditor.Experimental.GraphView;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -24,13 +25,15 @@ namespace AnimaForge.Dialogues.Editor.Samples
     ///    (see below), and <c>DefaultSize</c>, <c>MinWidth</c> and <c>MinHeight</c> to change the size.
     /// 5. Optional colour: add a USS rule <c>.ds-node--mytype #title { background-color: ...; }</c> in a style
     ///    sheet loaded by the editor. Without it the node uses the neutral default colour.
+    /// 6. If the game needs the node's data, implement <c>IDialogueNodeCompiler</c> in a runtime assembly, as
+    ///    <see cref="ExampleNodeCompiler"/> does, and pass it to the <c>DialogueGraphCompiler</c>.
     /// Port ids must be unique inside one node. Recompile, and the node appears in the search window.
     /// </para>
     /// </summary>
     [DialogueNode(TYPE_ID, "Custom/Example Node")]
     public class ExampleCustomNode : NodeBase
     {
-        public const string TYPE_ID = "Example";
+        public const string TYPE_ID = ExampleNodeCompiler.NODE_TYPE_ID;
 
         private TextField _noteField;
 
@@ -85,14 +88,6 @@ namespace AnimaForge.Dialogues.Editor.Samples
         {
             base.ApplyData(data);
             Note = data.Text;
-        }
-
-        /// <summary>
-        /// Puts the note into the exported asset. Flow connections are exported as <c>Links</c> automatically.
-        /// </summary>
-        public override void ExportTo(DialogueNodeEntry entry)
-        {
-            entry.Text = Note;
         }
     }
 }

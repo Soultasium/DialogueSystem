@@ -73,6 +73,8 @@ namespace AnimaForge.Dialogues.Editor.Elements.Nodes
             if (_choices.Count == 0)
                 _choices.Add(CreateChoice());
 
+            AddSpeakerField("Who answers. Empty: the player.");
+
             _choicesContainer = new VisualElement();
             _choicesContainer.AddToClassList("ds-node__choices");
             extensionContainer.Add(_choicesContainer);

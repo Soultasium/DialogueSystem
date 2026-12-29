@@ -95,6 +95,12 @@ namespace AnimaForge.Dialogues.Runtime.Data
         public string Id;
         public string Type;
         public string Group;
+
+        /// <summary>
+        /// Who says the line, or who answers a choice. Empty when the node names nobody.
+        /// </summary>
+        public string Speaker;
+
         public string Text;
 
         /// <summary>

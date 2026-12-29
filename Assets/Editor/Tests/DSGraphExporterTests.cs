@@ -282,7 +282,7 @@ namespace AnimaForge.Dialogues.Tests.Editor
 
             DialogueNodeEntry custom = Entry(asset, "Example_1");
             Assert.AreEqual("Example", custom.Type);
-            Assert.AreEqual("My note", custom.Text, "ExportTo adds the node's own data.");
+            Assert.AreEqual("My note", custom.Text, "The node compiler adds the node's own data.");
             Assert.AreEqual(1, custom.Links.Count);
             Assert.AreEqual(PortIds.EXIT, custom.Links[0].Port);
             Assert.AreEqual("Text_b", custom.Links[0].Target);

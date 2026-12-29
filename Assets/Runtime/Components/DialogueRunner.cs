@@ -24,6 +24,7 @@ namespace AnimaForge.Dialogues.Runtime
         [SerializeField] private bool _debugMode = false;
 
         private DialogueNodeEntry _currentNode;
+        private DialogueGraphAsset _compiled;
         private readonly Dictionary<string, object> _variables = new Dictionary<string, object>();
 
         // Events
@@ -68,6 +69,26 @@ namespace AnimaForge.Dialogues.Runtime
             {
                 Debug.Log($"Loaded dialogue: {_dialogue.GraphName} with {_dialogue.Nodes.Count} nodes");
             }
+        }
+
+        /// <summary>
+        /// Compile a graph and load it. Stops the dialogue that is running, if any.
+        /// </summary>
+        public void LoadDialogue(DSDialogueGraphData graph, DialogueGraphCompiler compiler)
+        {
+            DialogueGraphAsset compiled = compiler.Compile(graph);
+            LoadDialogue(compiled);
+
+            DestroyCompiled();
+            _compiled = compiled;
+        }
+
+        private void OnDestroy() => DestroyCompiled();
+
+        private void DestroyCompiled()
+        {
+            if (_compiled != null)
+                Destroy(_compiled);
         }
 
         /// <summary>

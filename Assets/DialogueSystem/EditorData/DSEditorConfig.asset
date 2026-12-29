@@ -15,8 +15,8 @@ MonoBehaviour:
   _graphsPath: Assets/DialogueSystem/EditorData/Graphs
   _tempPath: Assets/DialogueSystem/Temp
   _runtimeDialoguesPath: Assets/DialogueSystem/Dialogues
+  _speakerDatabase: {fileID: 11400000, guid: b13c339e0957c1b4d9529da60cf88ffa, type: 2}
   _autoSaveEnabled: 1
   _autoSaveInterval: 60
-  _maxUndoSteps: 50
   _dirtyIndicatorColor: {r: 1, g: 0.7, b: 0.2, a: 1}
   _activeGraphColor: {r: 0.3, g: 0.6, b: 0.9, a: 1}
