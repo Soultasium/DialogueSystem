@@ -62,7 +62,7 @@ namespace AnimaForge.Dialogues.Runtime
                     case NodeTypeIds.BRIDGE:
                         break;
                     case NodeTypeIds.EVENT:
-                        asset.Events.Add(new DialogueEventBase { Id = node.Id });
+                        asset.Events.Add(new DialogueEventBase { Id = node.Id, UndoOnRewind = node.IsUndoneOnRewind });
                         break;
                     case NodeTypeIds.CONDITION:
                         asset.Conditions.Add(new DialogueConditionBase { Id = node.Id });

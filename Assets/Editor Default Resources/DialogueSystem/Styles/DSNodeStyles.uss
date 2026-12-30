@@ -101,6 +101,14 @@
 
 /* ── Text section ───────────────────────────────────────────────── */
 
+.ds-node__undo-toggle {
+    margin: 2px 6px 4px 6px;
+}
+
+.ds-node__undo-toggle > Label {
+    min-width: 100px;
+}
+
 .ds-node__speaker-row {
     flex-direction: row;
     flex-shrink: 0;

@@ -3,6 +3,7 @@ using System.Linq;
 using AnimaForge.Dialogues.Editor.Elements.Ports;
 using UnityEditor.Experimental.GraphView;
 using UnityEngine;
+using UnityEngine.UIElements;
 using AnimaForge.Dialogues.Runtime.Data;
 
 namespace AnimaForge.Dialogues.Editor.Elements.Nodes
@@ -27,15 +28,21 @@ namespace AnimaForge.Dialogues.Editor.Elements.Nodes
 
         private Port _leftPort;
         private Port _rightPort;
+        private Toggle _undoToggle;
+
+        /// <summary>
+        /// Whether rewinding reverts the event, see <see cref="DialogueEventBase.UndoOnRewind"/>.
+        /// </summary>
+        public bool RepreatOnRewind { get; set; }
 
         public override string TypeId => TYPE_ID;
 
-        // The node has no content: title + one port row.
-        protected override Vector2 DefaultSize => new Vector2(220f, 70f);
+        // Title + one port row + the "Undo on rewind" toggle.
+        protected override Vector2 DefaultSize => new Vector2(220f, 96f);
         protected override float MinWidth => 160f;
-        protected override float MinHeight => 64f;
+        protected override float MinHeight => 90f;
 
-        // Nothing below the port row, so the height is fixed. A derived event that adds content returns true.
+        // The content has a fixed size, so the height is fixed. A derived event with more content returns true.
         protected override bool IsVerticallyResizable => false;
 
         protected override void BuildPorts()
@@ -54,6 +61,39 @@ namespace AnimaForge.Dialogues.Editor.Elements.Nodes
                 _rightPort.AddToClassList("ds-node__port-right");
                 outputContainer.Add(_rightPort);
             }
+        }
+
+        protected override void BuildBody()
+        {
+            _undoToggle = new Toggle("repeat on rewind") { value = RepreatOnRewind };
+            _undoToggle.AddToClassList("ds-node__undo-toggle");
+            _undoToggle.tooltip = string.Join(System.Environment.NewLine,
+                "Handles interaction of events with rewinding dialogues:",
+                "True: When player rewinds dialogue, and play it again,",
+                "event will fire again. Useful to e.g. switch the background again.",
+                "What happens when the player scrolls back past this event.");
+            _undoToggle.labelElement.tooltip = _undoToggle.tooltip;
+            _undoToggle.RegisterValueChangedCallback(evt =>
+            {
+                RepreatOnRewind = evt.newValue;
+                NotifyModified();
+            });
+
+            extensionContainer.Add(_undoToggle);
+        }
+
+        public override NodeData ToData()
+        {
+            NodeData data = base.ToData();
+            data.SetUndoOnRewind(RepreatOnRewind);
+            return data;
+        }
+
+        public override void ApplyData(NodeData data)
+        {
+            base.ApplyData(data);
+            RepreatOnRewind = data.IsUndoneOnRewind;
+            _undoToggle?.SetValueWithoutNotify(RepreatOnRewind);
         }
 
         public override IEnumerable<Edge> GetConflictingEdges(Edge newEdge)

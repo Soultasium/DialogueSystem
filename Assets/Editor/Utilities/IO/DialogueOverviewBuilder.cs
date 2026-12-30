@@ -34,7 +34,7 @@ namespace AnimaForge.Dialogues.Editor.Utilities.IO
             }
 
             if (asset.Events.Count > 0)
-                builder.AppendLine().Append("Events: ").Append(JoinIds(asset.Events, e => e?.Id));
+                builder.AppendLine().Append("Events: ").Append(JoinIds(asset.Events, e => e != null && e.UndoOnRewind ? e.Id + " (undo on rewind)" : e?.Id));
 
             if (asset.Conditions.Count > 0)
                 builder.AppendLine().Append("Conditions: ").Append(JoinIds(asset.Conditions, c => c?.Id));

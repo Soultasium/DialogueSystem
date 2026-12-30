@@ -14,13 +14,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp-Editor::AnimaForge.Dialogues.Editor.Data.Save.DSDialogueGraphData
   _graphId: 6606ca8d-487a-4b74-9120-76b3cdccf4cc
   _graphName: Jajko
-  _lastModifiedTimestamp: 1798554278
+  _lastModifiedTimestamp: 1798657247
   _version: 2
   _nodes:
   - _id: Text_4c9db2
     _typeId: Text
     _text: dssdsd
     _speaker: 
+    _undoOnRewind: 0
     _position: {x: -348, y: -173}
     _groupId: 
     _isTextExpanded: 1
@@ -31,6 +32,7 @@ MonoBehaviour:
     _typeId: Example
     _text: xczxc
     _speaker: 
+    _undoOnRewind: 0
     _position: {x: 2417, y: 203}
     _groupId: 
     _isTextExpanded: 1
@@ -41,6 +43,7 @@ MonoBehaviour:
     _typeId: Text
     _text: Dialogue text
     _speaker: Player
+    _undoOnRewind: 0
     _position: {x: 1631, y: 186}
     _groupId: 
     _isTextExpanded: 1
@@ -51,6 +54,7 @@ MonoBehaviour:
     _typeId: Bridge
     _text: Dialogue text
     _speaker: 
+    _undoOnRewind: 0
     _position: {x: 2738, y: 430}
     _groupId: 
     _isTextExpanded: 1
@@ -61,6 +65,7 @@ MonoBehaviour:
     _typeId: Example
     _text: sdasdasd
     _speaker: 
+    _undoOnRewind: 0
     _position: {x: 2882, y: 755}
     _groupId: 
     _isTextExpanded: 1
@@ -71,16 +76,18 @@ MonoBehaviour:
     _typeId: Event
     _text: Dialogue text
     _speaker: 
+    _undoOnRewind: 0
     _position: {x: 2307, y: 535}
     _groupId: 
     _isTextExpanded: 1
-    _customSize: {x: 220, y: 70}
+    _customSize: {x: 220, y: 96}
     _choices: []
     _legacyName: 
   - _id: Condition_f892ba
     _typeId: Condition
     _text: Dialogue text
     _speaker: 
+    _undoOnRewind: 0
     _position: {x: 1812, y: 570}
     _groupId: 
     _isTextExpanded: 1
@@ -91,6 +98,7 @@ MonoBehaviour:
     _typeId: Choice
     _text: Dialogue text
     _speaker: 
+    _undoOnRewind: 0
     _position: {x: 2039, y: 217}
     _groupId: 
     _isTextExpanded: 1
@@ -105,26 +113,18 @@ MonoBehaviour:
     _typeId: Text
     _text: Dialogue text
     _speaker: Adrian-
+    _undoOnRewind: 0
     _position: {x: 60, y: 79}
     _groupId: c8e4a047-7a97-4ac4-ae55-9d564f88a917
     _isTextExpanded: 1
     _customSize: {x: 347, y: 316}
     _choices: []
     _legacyName: 
-  - _id: Text_3f790e
-    _typeId: Text
-    _text: Dialogue text
-    _speaker: Mi
-    _position: {x: 916, y: 216}
-    _groupId: 
-    _isTextExpanded: 1
-    _customSize: {x: 287, y: 318}
-    _choices: []
-    _legacyName: 
   - _id: Assd
     _typeId: Text
     _text: DFsdfsdf
     _speaker: Kasia
+    _undoOnRewind: 0
     _position: {x: 460, y: 107}
     _groupId: c8e4a047-7a97-4ac4-ae55-9d564f88a917
     _isTextExpanded: 1
@@ -137,10 +137,22 @@ MonoBehaviour:
 
 '
     _speaker: Evee
+    _undoOnRewind: 0
     _position: {x: 1257, y: 74}
     _groupId: 
     _isTextExpanded: 1
     _customSize: {x: 350, y: 400}
+    _choices: []
+    _legacyName: 
+  - _id: Text_3f790e
+    _typeId: Text
+    _text: Dialogue text
+    _speaker: Mi
+    _undoOnRewind: 0
+    _position: {x: 917, y: 221}
+    _groupId: 
+    _isTextExpanded: 1
+    _customSize: {x: 287, y: 318}
     _choices: []
     _legacyName: 
   _groups:
@@ -151,79 +163,79 @@ MonoBehaviour:
     - Text_f02638
     - Assd
   _connections:
-  - _id: fb4cb8bf-25c1-46f9-998b-b4f70d3a7d56
+  - _id: 320872ed-87ce-4c78-ae61-c743678fa281
     _sourceNodeId: Text_f02638
     _sourcePortId: exit
     _targetNodeId: Assd
     _targetPortId: enter
     _kind: 0
-  - _id: 29011088-e3ac-4aff-835c-6fe64bdd1273
+  - _id: a67a657a-9257-495e-b533-803fc6af8758
     _sourceNodeId: Assd
     _sourcePortId: exit
     _targetNodeId: Text_3f790e
     _targetPortId: enter
     _kind: 0
-  - _id: 4fa4ab33-e7e7-4009-9e63-8cc776c131e5
+  - _id: 94c7693e-b6f5-402b-a989-fa5ce82912a4
     _sourceNodeId: Text_4c9db2
     _sourcePortId: exit
     _targetNodeId: Text_f02638
     _targetPortId: enter
     _kind: 0
-  - _id: fb4a3293-8e92-4ff4-bb1b-bd0eef2f3d36
+  - _id: c96cdaa2-4a03-4fdb-9a62-70588d1a26a3
     _sourceNodeId: Text_3f790e
     _sourcePortId: exit
     _targetNodeId: Test
     _targetPortId: enter
     _kind: 0
-  - _id: 81e112be-ac34-4cf1-9e13-214fba333d51
+  - _id: 8d27ff51-de92-4d18-a673-babe0c27dc4e
     _sourceNodeId: Test
     _sourcePortId: exit
     _targetNodeId: Test_1
     _targetPortId: enter
     _kind: 0
-  - _id: d075041f-5dd1-4e07-80aa-5a6febee2795
+  - _id: 683ab2a4-186b-4416-9d96-12e926b3cafc
     _sourceNodeId: Test_1
     _sourcePortId: exit
     _targetNodeId: Choice_bbb7e2
     _targetPortId: enter
     _kind: 0
-  - _id: 4d42daee-be45-49ec-b01a-f4926d6c979f
+  - _id: 56732f54-e88a-4dcb-b939-8f202b3cbee7
     _sourceNodeId: Condition_f892ba
     _sourcePortId: attach
     _targetNodeId: Choice_bbb7e2
     _targetPortId: choice:f3df4477:condition
     _kind: 2
-  - _id: c9c56cb3-6f98-4f34-a07b-47dd11ce8374
+  - _id: 99dd3131-53df-4ae5-8f64-df6dc5694369
     _sourceNodeId: Choice_bbb7e2
     _sourcePortId: fallback
     _targetNodeId: Example_4b8612
     _targetPortId: enter
     _kind: 0
-  - _id: 66bab752-4eb8-4f03-b671-8255be7bfa39
+  - _id: c01e5b2e-4c90-41a2-b2d9-a06b27ded194
     _sourceNodeId: Example_159f6c
     _sourcePortId: exit
     _targetNodeId: Example_4b8612
     _targetPortId: enter
     _kind: 0
-  - _id: 769ab2e5-9edb-4fcb-ab24-df70b3ce87b4
+  - _id: 685f420c-7cb4-43c8-ab70-26ac6fc709e9
     _sourceNodeId: Example_4b8612
     _sourcePortId: exit
     _targetNodeId: Bridge_639ff5
     _targetPortId: w:in
     _kind: 0
-  - _id: f0552cf4-e757-4323-a3c2-7e54888d2c3f
+  - _id: 4d856f61-b226-44f6-8790-f347ba61b7e7
     _sourceNodeId: Bridge_639ff5
     _sourcePortId: e:out
     _targetNodeId: Example_159f6c
     _targetPortId: enter
     _kind: 0
-  - _id: 0b89635f-55b0-4365-b651-e9dbe554bb43
+  - _id: 11cd5f01-5905-4bf7-bf99-1a1335c8557d
     _sourceNodeId: Choice_bbb7e2
     _sourcePortId: onEnd
     _targetNodeId: Event_0474c2
     _targetPortId: attachLeft
     _kind: 1
-  - _id: ae38ad85-4ca8-4595-a2d7-163afd9243ca
+  - _id: 80d00f56-8e05-4b7a-8814-1413c265f4b0
     _sourceNodeId: Choice_bbb7e2
     _sourcePortId: choice:f3df4477:exit
     _targetNodeId: Example_4b8612

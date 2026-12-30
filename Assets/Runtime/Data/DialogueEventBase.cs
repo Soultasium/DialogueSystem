@@ -16,5 +16,12 @@ namespace AnimaForge.Dialogues.Runtime.Data
     public class DialogueEventBase
     {
         public string Id;
+
+        /// <summary>
+        /// True for events that rewinding can take back, such as a background change: they are reverted, and fire
+        /// again when the dialogue reaches them again. Otherwise the event stays done: it is neither reverted nor
+        /// repeated, so something like a reward is given only once.
+        /// </summary>
+        public bool UndoOnRewind;
     }
 }

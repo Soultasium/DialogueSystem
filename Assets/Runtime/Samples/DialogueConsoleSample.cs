@@ -1,15 +1,14 @@
-using AnimaForge.Dialogues.Runtime.Data;
 using System.Collections.Generic;
+using AnimaForge.Dialogues.Runtime.Data;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
 namespace AnimaForge.Dialogues.Runtime.Samples
 {
     /// <summary>
-    /// Plays a graph into the Console: Space continues, keys 1-9 pick a choice.
+    /// Plays a graph into the Console: Space continues, keys 1-9 pick a choice, Backspace rewinds.
     /// Temporary, until <c>DialogueBootstrap</c> and the views replace it.
     /// </summary>
-    [RequireComponent(typeof(DialogueRunner))]
     public class DialogueConsoleSample : MonoBehaviour
     {
         [SerializeField] private DSDialogueGraphData _graph;
@@ -17,16 +16,6 @@ namespace AnimaForge.Dialogues.Runtime.Samples
 
         private DialogueRunner _runner;
         private SpeakerRegistry _speakers;
-
-        private void Awake()
-        {
-            _runner = GetComponent<DialogueRunner>();
-            _speakers = new SpeakerRegistry(_speakerDatabase);
-            _runner.OnDialogueText += LogText;
-            _runner.OnChoicesPresented += LogChoices;
-            _runner.OnDialogueEvent += LogEvent;
-            _runner.OnDialogueEnded += LogEnd;
-        }
 
         private void Start()
         {
@@ -36,27 +25,39 @@ namespace AnimaForge.Dialogues.Runtime.Samples
                 return;
             }
 
-            var compiler = new DialogueGraphCompiler(new IDialogueNodeCompiler[] { new ExampleNodeCompiler() });
-            _runner.LoadDialogue(_graph, compiler);
+            _speakers = new SpeakerRegistry(_speakerDatabase);
+            _runner = new DialogueRunner(
+                new DialogueGraphCompiler(new IDialogueNodeCompiler[] { new ExampleNodeCompiler() }));
+
+            _runner.OnDialogueText += LogText;
+            _runner.OnChoicesPresented += LogChoices;
+            _runner.OnDialogueEvent += LogEvent;
+            _runner.OnDialogueEventReverted += LogReverted;
+            _runner.OnRewound += LogRewound;
+            _runner.OnDialogueEnded += LogEnd;
+
+            _runner.LoadDialogue(_graph);
             _runner.StartDialogue();
         }
 
-        private void OnDestroy()
-        {
-            _runner.OnDialogueText -= LogText;
-            _runner.OnChoicesPresented -= LogChoices;
-            _runner.OnDialogueEvent -= LogEvent;
-            _runner.OnDialogueEnded -= LogEnd;
-        }
+        private void OnDestroy() => _runner?.Dispose();
 
         private void Update()
         {
             Keyboard keyboard = Keyboard.current;
 
-            if (keyboard == null || !_runner.IsRunning)
+            if (keyboard == null || _runner == null || !_runner.IsRunning)
                 return;
 
-            if (_runner.CurrentNode.IsChoice)
+            if (keyboard.backspaceKey.wasPressedThisFrame)
+            {
+                _runner.Rewind();
+            }
+            else if (keyboard.spaceKey.wasPressedThisFrame)
+            {
+                _runner.Continue();
+            }
+            else if (_runner.CurrentNode.IsChoice)
             {
                 for (int i = 0; i < Mathf.Min(_runner.CurrentNode.Choices.Count, 9); i++)
                 {
@@ -66,10 +67,6 @@ namespace AnimaForge.Dialogues.Runtime.Samples
                         return;
                     }
                 }
-            }
-            else if (keyboard.spaceKey.wasPressedThisFrame)
-            {
-                _runner.Continue();
             }
         }
 
@@ -86,6 +83,11 @@ namespace AnimaForge.Dialogues.Runtime.Samples
         }
 
         private static void LogEvent(DialogueEventBase dialogueEvent) => Debug.Log($"[Dialogue] event: {dialogueEvent.Id}");
+
+        private static void LogReverted(DialogueEventBase dialogueEvent) =>
+            Debug.Log($"[Dialogue] event reverted: {dialogueEvent.Id}");
+
+        private static void LogRewound(DialogueNodeEntry node) => Debug.Log($"[Dialogue] rewound to {node.Id}");
 
         private static void LogEnd() => Debug.Log("[Dialogue] end");
     }
