@@ -223,6 +223,20 @@ namespace AnimaForge.Dialogues.Tests.Editor
             Object.DestroyImmediate(graph);
         }
 
+        [Test]
+        public void Resolve_KeepsThePortrait()
+        {
+            var texture = new Texture2D(2, 2);
+            var portrait = Sprite.Create(texture, new Rect(0, 0, 2, 2), Vector2.zero);
+            _database.Speakers[0].Portrait = portrait;
+
+            Assert.AreSame(portrait, new SpeakerRegistry(_database).Resolve("Mira").Portrait);
+            Assert.IsNull(new SpeakerRegistry(_database).Resolve("Stranger").Portrait);
+
+            Object.DestroyImmediate(portrait);
+            Object.DestroyImmediate(texture);
+        }
+
         [TestCase(NodeTypeIds.TEXT)]
         public void Speaker_SurvivesNodeRoundTripCloneAndCompile(string typeId)
         {

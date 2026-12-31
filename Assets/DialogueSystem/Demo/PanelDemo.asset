@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: AnimaForge.Dialogues.Runtime::AnimaForge.Dialogues.Runtime.Data.DSDialogueGraphData
   _graphId: d7bedbc5-7251-45fe-9d14-84d5833fe5a5
   _graphName: PanelDemo
-  _lastModifiedTimestamp: 1798719058
+  _lastModifiedTimestamp: 1798741228
   _version: 2
   _nodes:
   - _id: Greeting
@@ -119,6 +119,72 @@ MonoBehaviour:
     _customSize: {x: 0, y: 0}
     _choices: []
     _legacyName: 
+  - _id: Bg_Forge
+    _typeId: Event
+    _text: Dialogue text
+    _speaker: 
+    _undoOnRewind: 1
+    _position: {x: 0, y: 520}
+    _groupId: 
+    _isTextExpanded: 1
+    _customSize: {x: 0, y: 0}
+    _choices: []
+    _legacyName: 
+  - _id: Outside
+    _typeId: Text
+    _text: You step out into the evening street.
+    _speaker: 
+    _undoOnRewind: 0
+    _position: {x: 2600, y: 0}
+    _groupId: 
+    _isTextExpanded: 1
+    _customSize: {x: 0, y: 0}
+    _choices: []
+    _legacyName: 
+  - _id: Bram_Hello
+    _typeId: Text
+    _text: There you are! Did Situla talk your ear off about bonuses again?
+    _speaker: Bram
+    _undoOnRewind: 0
+    _position: {x: 3080, y: 0}
+    _groupId: 
+    _isTextExpanded: 1
+    _customSize: {x: 0, y: 0}
+    _choices: []
+    _legacyName: 
+  - _id: Player_Bye
+    _typeId: Text
+    _text: I may never look at a shiny sword the same way.
+    _speaker: Player
+    _undoOnRewind: 0
+    _position: {x: 3560, y: 0}
+    _groupId: 
+    _isTextExpanded: 1
+    _customSize: {x: 0, y: 0}
+    _choices: []
+    _legacyName: 
+  - _id: Bram_End
+    _typeId: Text
+    _text: Then it was time well spent. Supper is on me.
+    _speaker: Bram
+    _undoOnRewind: 0
+    _position: {x: 4040, y: 0}
+    _groupId: 
+    _isTextExpanded: 1
+    _customSize: {x: 0, y: 0}
+    _choices: []
+    _legacyName: 
+  - _id: Bg_Street
+    _typeId: Event
+    _text: Dialogue text
+    _speaker: 
+    _undoOnRewind: 1
+    _position: {x: 2600, y: 520}
+    _groupId: 
+    _isTextExpanded: 1
+    _customSize: {x: 0, y: 0}
+    _choices: []
+    _legacyName: 
   _groups: []
   _connections:
   - _id: 68d1392d-e202-46b9-9b0e-ea87ca3ce9a1
@@ -167,5 +233,41 @@ MonoBehaviour:
     _sourceNodeId: Farewell
     _sourcePortId: exit
     _targetNodeId: Narration
+    _targetPortId: enter
+    _kind: 0
+  - _id: 896c2ce9-ea58-4b21-ab19-d25666ce3b2e
+    _sourceNodeId: Greeting
+    _sourcePortId: onStart
+    _targetNodeId: Bg_Forge
+    _targetPortId: attach
+    _kind: 1
+  - _id: ed62cf95-10ec-4458-a4d0-028aec4f684e
+    _sourceNodeId: Outside
+    _sourcePortId: onStart
+    _targetNodeId: Bg_Street
+    _targetPortId: attach
+    _kind: 1
+  - _id: a5bb578d-f5fb-4a8c-8645-c2a9e4579e29
+    _sourceNodeId: Narration
+    _sourcePortId: exit
+    _targetNodeId: Outside
+    _targetPortId: enter
+    _kind: 0
+  - _id: c563c317-0158-4f6b-b5f6-4f178260ee17
+    _sourceNodeId: Outside
+    _sourcePortId: exit
+    _targetNodeId: Bram_Hello
+    _targetPortId: enter
+    _kind: 0
+  - _id: 97fd82dd-0d77-4d31-a0d5-7e1db7ce2285
+    _sourceNodeId: Bram_Hello
+    _sourcePortId: exit
+    _targetNodeId: Player_Bye
+    _targetPortId: enter
+    _kind: 0
+  - _id: cd2fecc4-7142-48bf-9e80-26fde0e4e795
+    _sourceNodeId: Player_Bye
+    _sourcePortId: exit
+    _targetNodeId: Bram_End
     _targetPortId: enter
     _kind: 0

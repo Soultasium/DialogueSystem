@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: AnimaForge.Dialogues.Runtime::AnimaForge.Dialogues.Runtime.Data.DSDialogueGraphData
   _graphId: 3a45cacb-3fc5-40a4-9c46-95f2d0cb05cd
   _graphName: Fruit Seller
-  _lastModifiedTimestamp: 1798731002
+  _lastModifiedTimestamp: 1798743530
   _version: 2
   _nodes:
   - _id: Greeting
@@ -25,7 +25,7 @@ MonoBehaviour:
     _position: {x: 0, y: 0}
     _groupId: 
     _isTextExpanded: 1
-    _customSize: {x: 0, y: 0}
+    _customSize: {x: 350, y: 400}
     _choices: []
     _legacyName: 
   - _id: Reply
@@ -36,7 +36,7 @@ MonoBehaviour:
     _position: {x: 480, y: 0}
     _groupId: 
     _isTextExpanded: 1
-    _customSize: {x: 0, y: 0}
+    _customSize: {x: 350, y: 400}
     _choices: []
     _legacyName: 
   - _id: Request
@@ -47,18 +47,18 @@ MonoBehaviour:
     _position: {x: 960, y: 0}
     _groupId: 
     _isTextExpanded: 1
-    _customSize: {x: 0, y: 0}
+    _customSize: {x: 350, y: 400}
     _choices: []
     _legacyName: 
   - _id: Decision
     _typeId: Choice
-    _text: 
+    _text: Dialogue text
     _speaker: 
     _undoOnRewind: 0
     _position: {x: 1440, y: 0}
     _groupId: 
     _isTextExpanded: 1
-    _customSize: {x: 0, y: 0}
+    _customSize: {x: 350, y: 0}
     _choices:
     - _id: agree001
       _text: I will take three.
@@ -73,7 +73,7 @@ MonoBehaviour:
     _position: {x: 1920, y: -260}
     _groupId: 
     _isTextExpanded: 1
-    _customSize: {x: 0, y: 0}
+    _customSize: {x: 350, y: 400}
     _choices: []
     _legacyName: 
   - _id: Refused
@@ -84,7 +84,7 @@ MonoBehaviour:
     _position: {x: 1920, y: 300}
     _groupId: 
     _isTextExpanded: 1
-    _customSize: {x: 0, y: 0}
+    _customSize: {x: 350, y: 400}
     _choices: []
     _legacyName: 
   - _id: Closing
@@ -95,29 +95,29 @@ MonoBehaviour:
     _position: {x: 2880, y: 0}
     _groupId: 
     _isTextExpanded: 1
-    _customSize: {x: 0, y: 0}
+    _customSize: {x: 350, y: 400}
     _choices: []
     _legacyName: 
   - _id: Bg_Scene
     _typeId: Event
-    _text: 
+    _text: Dialogue text
     _speaker: 
     _undoOnRewind: 1
     _position: {x: 0, y: 520}
     _groupId: 
     _isTextExpanded: 1
-    _customSize: {x: 0, y: 0}
+    _customSize: {x: 220, y: 96}
     _choices: []
     _legacyName: 
   - _id: Has_Enough_Trust
     _typeId: Condition
-    _text: 
+    _text: Dialogue text
     _speaker: 
     _undoOnRewind: 0
     _position: {x: 1440, y: -220}
     _groupId: 
     _isTextExpanded: 1
-    _customSize: {x: 0, y: 0}
+    _customSize: {x: 220, y: 70}
     _choices: []
     _legacyName: 
   - _id: Note
@@ -128,89 +128,89 @@ MonoBehaviour:
     _position: {x: 2400, y: -260}
     _groupId: 
     _isTextExpanded: 1
-    _customSize: {x: 0, y: 0}
+    _customSize: {x: 260, y: 120}
     _choices: []
     _legacyName: 
   - _id: Play_Fanfare
     _typeId: Event
-    _text: 
+    _text: Dialogue text
     _speaker: 
     _undoOnRewind: 1
     _position: {x: 1920, y: 180}
     _groupId: 
     _isTextExpanded: 1
-    _customSize: {x: 0, y: 0}
+    _customSize: {x: 220, y: 96}
     _choices: []
     _legacyName: 
   _groups: []
   _connections:
-  - _id: 290adba1-d3fe-401c-8764-80e0b16b4ced
+  - _id: ab946d47-483b-431c-86a3-2035971a64c5
     _sourceNodeId: Greeting
     _sourcePortId: exit
     _targetNodeId: Reply
     _targetPortId: enter
     _kind: 0
-  - _id: 87af8489-d492-4af7-ad0f-21585876f6e6
+  - _id: c26a26ce-84a6-4ecf-838e-b015ec71a3bd
     _sourceNodeId: Reply
     _sourcePortId: exit
     _targetNodeId: Request
     _targetPortId: enter
     _kind: 0
-  - _id: dc6d2a1e-1df9-4327-ba7e-bf8f5a5dc3f4
+  - _id: d2150c7a-6eed-4d21-b098-6b433fe4ac01
     _sourceNodeId: Request
     _sourcePortId: exit
     _targetNodeId: Decision
     _targetPortId: enter
     _kind: 0
-  - _id: 87904c24-0a42-438f-9b47-b86741381bf7
+  - _id: d38dde5a-53a7-49d6-867f-9d3b8a0bdfac
     _sourceNodeId: Decision
     _sourcePortId: choice:agree001:exit
     _targetNodeId: Accepted
     _targetPortId: enter
     _kind: 0
-  - _id: b77777d6-23b5-419a-83b6-c430d67fdc52
+  - _id: 7f2724a7-964e-4867-afdc-f0ba832235af
     _sourceNodeId: Decision
     _sourcePortId: choice:refuse01:exit
     _targetNodeId: Refused
     _targetPortId: enter
     _kind: 0
-  - _id: db43790c-793d-48d2-8640-ad772c3c6ae2
+  - _id: 5e71761d-caa2-4324-9976-5cd3c9edef11
     _sourceNodeId: Decision
     _sourcePortId: fallback
     _targetNodeId: Refused
     _targetPortId: enter
     _kind: 0
-  - _id: 5f065b82-ef62-46b8-af15-c5261c406911
+  - _id: ab95e6c9-e062-4249-9e1c-22858b262523
     _sourceNodeId: Refused
     _sourcePortId: exit
     _targetNodeId: Closing
     _targetPortId: enter
     _kind: 0
-  - _id: 41514283-2f70-4483-9d50-3f1b0dcefaa8
+  - _id: 77a1cd6a-78f0-4e2b-9d20-18d89d14d867
     _sourceNodeId: Greeting
     _sourcePortId: onStart
     _targetNodeId: Bg_Scene
     _targetPortId: attach
     _kind: 1
-  - _id: 6dea6ccb-0454-4d64-9c86-cfb7e2d771e7
+  - _id: 3112a248-7b58-44be-aee1-b598fa06bbd3
     _sourceNodeId: Has_Enough_Trust
     _sourcePortId: attach
     _targetNodeId: Decision
     _targetPortId: choice:agree001:condition
     _kind: 2
-  - _id: f33e514a-f54e-409e-9a03-5b4393593ce8
+  - _id: 04c33839-3e0b-4f84-9fad-8c78f6f718c6
     _sourceNodeId: Accepted
     _sourcePortId: exit
     _targetNodeId: Note
     _targetPortId: enter
     _kind: 0
-  - _id: 21c58c0e-7509-4900-be7c-7d964a3657c4
+  - _id: 16524e46-5813-4eaa-a3d7-a0381b2e4f74
     _sourceNodeId: Note
     _sourcePortId: exit
     _targetNodeId: Closing
     _targetPortId: enter
     _kind: 0
-  - _id: 8125389f-e6c6-4362-800d-963ec05a0dc5
+  - _id: f62aebff-23a8-44ce-b932-a64371112e89
     _sourceNodeId: Accepted
     _sourcePortId: onStart
     _targetNodeId: Play_Fanfare

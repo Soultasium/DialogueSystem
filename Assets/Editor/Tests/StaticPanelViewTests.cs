@@ -149,6 +149,28 @@ namespace AnimaForge.Dialogues.Tests.Editor
         }
 
         [Test]
+        public void Portrait_FollowsTheSpeaker_AndHidesForOneWithoutAPicture()
+        {
+            var texture = new Texture2D(2, 2);
+            var picture = Sprite.Create(texture, new Rect(0, 0, 2, 2), Vector2.zero);
+            var portrait = (RectTransform)_view.transform.Find("Window/Panel/Portrait");
+
+            DialogueLine withPicture = Line("Mira", "Hi", SpeakerSide.Right);
+            withPicture.Speaker.Portrait = picture;
+            _view.ShowLine(withPicture);
+
+            Assert.IsTrue(portrait.gameObject.activeSelf);
+            Assert.AreSame(picture, portrait.GetComponent<UnityEngine.UI.Image>().sprite);
+            Assert.AreEqual(1f, portrait.anchorMin.x);
+
+            _view.ShowChoices(Line("Player", string.Empty).Speaker, new[] { "Yes" });
+            Assert.IsFalse(portrait.gameObject.activeSelf);
+
+            Object.DestroyImmediate(picture);
+            Object.DestroyImmediate(texture);
+        }
+
+        [Test]
         public void RemoveFrom_ShowsTheRemainingLineInFull_OrNothing()
         {
             var text = _view.transform.Find("Window/Panel/ScrollView/Content/LineText").GetComponent<TextMeshProUGUI>();

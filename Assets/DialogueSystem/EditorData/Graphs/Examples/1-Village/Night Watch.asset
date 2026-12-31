@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: AnimaForge.Dialogues.Runtime::AnimaForge.Dialogues.Runtime.Data.DSDialogueGraphData
   _graphId: 23fabd8e-5f65-42c4-8a77-837941c04712
   _graphName: Night Watch
-  _lastModifiedTimestamp: 1798731002
+  _lastModifiedTimestamp: 1798743476
   _version: 2
   _nodes:
   - _id: Greeting
@@ -25,7 +25,7 @@ MonoBehaviour:
     _position: {x: 0, y: 0}
     _groupId: 
     _isTextExpanded: 1
-    _customSize: {x: 0, y: 0}
+    _customSize: {x: 350, y: 400}
     _choices: []
     _legacyName: 
   - _id: Reply
@@ -36,7 +36,7 @@ MonoBehaviour:
     _position: {x: 480, y: 0}
     _groupId: 
     _isTextExpanded: 1
-    _customSize: {x: 0, y: 0}
+    _customSize: {x: 350, y: 400}
     _choices: []
     _legacyName: 
   - _id: Request
@@ -47,18 +47,18 @@ MonoBehaviour:
     _position: {x: 960, y: 0}
     _groupId: 
     _isTextExpanded: 1
-    _customSize: {x: 0, y: 0}
+    _customSize: {x: 350, y: 400}
     _choices: []
     _legacyName: 
   - _id: Decision
     _typeId: Choice
-    _text: 
+    _text: Dialogue text
     _speaker: 
     _undoOnRewind: 0
     _position: {x: 1440, y: 0}
     _groupId: 
     _isTextExpanded: 1
-    _customSize: {x: 0, y: 0}
+    _customSize: {x: 350, y: 0}
     _choices:
     - _id: agree001
       _text: I can stay.
@@ -73,7 +73,7 @@ MonoBehaviour:
     _position: {x: 1920, y: -260}
     _groupId: 
     _isTextExpanded: 1
-    _customSize: {x: 0, y: 0}
+    _customSize: {x: 350, y: 400}
     _choices: []
     _legacyName: 
   - _id: Refused
@@ -84,7 +84,7 @@ MonoBehaviour:
     _position: {x: 1920, y: 300}
     _groupId: 
     _isTextExpanded: 1
-    _customSize: {x: 0, y: 0}
+    _customSize: {x: 350, y: 400}
     _choices: []
     _legacyName: 
   - _id: Closing
@@ -95,88 +95,88 @@ MonoBehaviour:
     _position: {x: 2880, y: 0}
     _groupId: 
     _isTextExpanded: 1
-    _customSize: {x: 0, y: 0}
-    _choices: []
-    _legacyName: 
-  - _id: Bg_Scene
-    _typeId: Event
-    _text: 
-    _speaker: 
-    _undoOnRewind: 1
-    _position: {x: 0, y: 520}
-    _groupId: 
-    _isTextExpanded: 1
-    _customSize: {x: 0, y: 0}
+    _customSize: {x: 350, y: 400}
     _choices: []
     _legacyName: 
   - _id: Give_Reward
     _typeId: Event
-    _text: 
+    _text: Dialogue text
     _speaker: 
     _undoOnRewind: 0
-    _position: {x: 1920, y: 180}
+    _position: {x: 1950, y: 178}
     _groupId: 
     _isTextExpanded: 1
-    _customSize: {x: 0, y: 0}
+    _customSize: {x: 220, y: 96}
+    _choices: []
+    _legacyName: 
+  - _id: Bg_Scene
+    _typeId: Event
+    _text: Dialogue text
+    _speaker: 
+    _undoOnRewind: 1
+    _position: {x: -138, y: 510}
+    _groupId: 
+    _isTextExpanded: 1
+    _customSize: {x: 220, y: 96}
     _choices: []
     _legacyName: 
   _groups: []
   _connections:
-  - _id: ebfc0200-5915-498c-b87d-5aabede91eb8
+  - _id: 24537771-8c97-4d06-b016-6be5a5da5b56
     _sourceNodeId: Greeting
     _sourcePortId: exit
     _targetNodeId: Reply
     _targetPortId: enter
     _kind: 0
-  - _id: 1f123336-f9fa-4541-a9e7-19172db29cf0
+  - _id: f1c7517a-d7cb-49a0-b035-8ae879e8de93
     _sourceNodeId: Reply
     _sourcePortId: exit
     _targetNodeId: Request
     _targetPortId: enter
     _kind: 0
-  - _id: f140dde3-7213-43ff-9400-7e8f869d3672
+  - _id: 1a99a665-ac20-4970-96f6-9ea2d9a94bab
     _sourceNodeId: Request
     _sourcePortId: exit
     _targetNodeId: Decision
     _targetPortId: enter
     _kind: 0
-  - _id: a0ed834a-30ab-4879-8ecc-fca9fb55cbec
+  - _id: f563a7d1-ccf1-42c1-8585-62447e4ef928
     _sourceNodeId: Decision
     _sourcePortId: choice:agree001:exit
     _targetNodeId: Accepted
     _targetPortId: enter
     _kind: 0
-  - _id: 53a5d83b-da16-4817-ae4e-8c4a578b850c
+  - _id: 3e661564-2c19-4395-b61a-5751a4fd861c
     _sourceNodeId: Decision
     _sourcePortId: choice:refuse01:exit
     _targetNodeId: Refused
     _targetPortId: enter
     _kind: 0
-  - _id: ea956149-ffc5-467a-8b85-2f2ae5b2e900
+  - _id: 4437f09d-79f7-48af-aa52-d1bf1c8e59d1
     _sourceNodeId: Decision
     _sourcePortId: fallback
     _targetNodeId: Refused
     _targetPortId: enter
     _kind: 0
-  - _id: 703b01f5-5afa-4b6a-85da-a7974beff322
+  - _id: 07b95d31-35d1-40b0-8fdd-4d3b9813fe9d
     _sourceNodeId: Refused
     _sourcePortId: exit
     _targetNodeId: Closing
     _targetPortId: enter
     _kind: 0
-  - _id: 41b0a38e-e4b4-4164-9315-2ed831c773f5
+  - _id: 53892f54-6853-4072-9e2e-14ddf82b922c
     _sourceNodeId: Greeting
     _sourcePortId: onStart
     _targetNodeId: Bg_Scene
     _targetPortId: attach
     _kind: 1
-  - _id: ee77e3a6-2be5-407a-8304-52c10b5e606d
+  - _id: 64333228-0f1a-4d91-89c4-5a090d3e78c1
     _sourceNodeId: Accepted
     _sourcePortId: exit
     _targetNodeId: Closing
     _targetPortId: enter
     _kind: 0
-  - _id: 5b1e4c09-a8d0-4516-95e0-23878f3b53a1
+  - _id: ec28d881-503c-4c14-97f7-8ebc548dc504
     _sourceNodeId: Accepted
     _sourcePortId: onEnd
     _targetNodeId: Give_Reward

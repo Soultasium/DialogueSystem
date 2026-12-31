@@ -26,5 +26,8 @@ namespace AnimaForge.Dialogues.Runtime
         public SpeakerSide Side = SpeakerSide.Left;
 
         public bool IsPlayer;
+
+        [Tooltip("Picture of the speaker. Optional.")]
+        public Sprite Portrait;
     }
 }

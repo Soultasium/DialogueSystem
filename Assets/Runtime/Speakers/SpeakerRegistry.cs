@@ -36,6 +36,7 @@ namespace AnimaForge.Dialogues.Runtime
 
                 SpeakerDefinition resolved = Create(id, speaker.DisplayName,
                     speaker.Color.a > 0f ? speaker.Color : _defaultColor, speaker.Side, speaker.IsPlayer);
+                resolved.Portrait = speaker.Portrait;
 
                 _speakers.Add(id, resolved);
 

@@ -18,6 +18,10 @@ namespace AnimaForge.Dialogues.UGUI
         [Tooltip("Optional mark after the last character, shown once the line is complete. A child of the line text.")]
         [SerializeField] private RectTransform _continueMarker;
 
+        [Header("Portrait")]
+        [Tooltip("Optional. Shows the speaker's picture on the speaker's side of the panel.")]
+        [SerializeField] private Image _portrait;
+
         [Header("Name box")]
         [SerializeField] private RectTransform _nameBox;
         [SerializeField] private TMP_Text _nameText;
@@ -72,6 +76,7 @@ namespace AnimaForge.Dialogues.UGUI
 
             ClearLine();
             _nameBox.gameObject.SetActive(false);
+            ShowPortrait(null);
         }
 
         public override bool CanScrollText(bool down) => _scrollArea.CanScroll(down);
@@ -80,6 +85,8 @@ namespace AnimaForge.Dialogues.UGUI
 
         protected virtual void ShowSpeaker(SpeakerDefinition speaker)
         {
+            ShowPortrait(speaker);
+
             bool hasName = !string.IsNullOrEmpty(speaker.DisplayName);
             _nameBox.gameObject.SetActive(hasName);
 
@@ -98,15 +105,36 @@ namespace AnimaForge.Dialogues.UGUI
         }
 
         // The box is laid out for the left side; the right side mirrors it.
-        protected virtual void PlaceNameBox(bool onRight)
+        protected virtual void PlaceNameBox(bool onRight) => PlaceOnSide(_nameBox, onRight);
+
+        /// <summary>
+        /// A speaker without a picture shows none. Pass null to hide it.
+        /// </summary>
+        protected virtual void ShowPortrait(SpeakerDefinition speaker)
+        {
+            if (_portrait == null)
+                return;
+
+            Sprite sprite = speaker?.Portrait;
+            _portrait.gameObject.SetActive(sprite != null);
+
+            if (sprite == null)
+                return;
+
+            _portrait.sprite = sprite;
+            PlaceOnSide(_portrait.rectTransform, speaker.Side == SpeakerSide.Right);
+        }
+
+        // Keeps the distance from the edge, measured from the side it is on.
+        private static void PlaceOnSide(RectTransform rect, bool onRight)
         {
             float x = onRight ? 1f : 0f;
-            float inset = Mathf.Abs(_nameBox.anchoredPosition.x);
+            float inset = Mathf.Abs(rect.anchoredPosition.x);
 
-            _nameBox.anchorMin = new Vector2(x, _nameBox.anchorMin.y);
-            _nameBox.anchorMax = new Vector2(x, _nameBox.anchorMax.y);
-            _nameBox.pivot = new Vector2(x, _nameBox.pivot.y);
-            _nameBox.anchoredPosition = new Vector2(onRight ? -inset : inset, _nameBox.anchoredPosition.y);
+            rect.anchorMin = new Vector2(x, rect.anchorMin.y);
+            rect.anchorMax = new Vector2(x, rect.anchorMax.y);
+            rect.pivot = new Vector2(x, rect.pivot.y);
+            rect.anchoredPosition = new Vector2(onRight ? -inset : inset, rect.anchoredPosition.y);
         }
 
         private void ClearLine()
