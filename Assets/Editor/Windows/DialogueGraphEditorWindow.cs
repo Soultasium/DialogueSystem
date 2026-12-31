@@ -77,7 +77,7 @@ namespace AnimaForge.Dialogues.Editor.Windows
             (args.context as DialogueGraphEditorWindow)?.PerformRedo();
         }
 
-        [MenuItem("Dialogue System/Dialogue Graph", false, 0)]
+        [MenuItem("Tools/Dialogue System/Dialogue Graph", false, 0)]
         public static void OpenWindow()
         {
             // Create a new instance each time to support multiple windows

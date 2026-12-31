@@ -1,0 +1,30 @@
+{
+  "formatVersion": 1,
+  "name": "PanelDemo",
+  "speakers": [
+    { "id": "Situla", "name": "Situla the Modded", "color": "#4FC3F7" }
+  ],
+  "nodes": [
+    { "id": "Bg_Forge", "type": "Event" },
+    { "id": "Greeting", "type": "Text", "speaker": "Situla", "text": "This whole conversation comes from a mod." },
+    {
+      "id": "Ask",
+      "type": "Choice",
+      "choices": [
+        { "id": "how", "text": "How did you do that?" },
+        { "id": "bye", "text": "Nice. Goodbye." }
+      ]
+    },
+    { "id": "Explain", "type": "Text", "speaker": "Situla", "text": "A file with the same name as the game's dialogue replaces it." },
+    { "id": "Farewell", "type": "Text", "speaker": "Situla", "text": "See you around." },
+    { "id": "Bg_Street", "type": "Event" }
+  ],
+  "connections": [
+    { "from": "Greeting", "port": "onStart", "to": "Bg_Forge" },
+    { "from": "Greeting", "to": "Ask" },
+    { "from": "Ask", "port": "choice:how", "to": "Explain" },
+    { "from": "Ask", "port": "choice:bye", "to": "Farewell" },
+    { "from": "Explain", "to": "Farewell" },
+    { "from": "Farewell", "port": "onEnd", "to": "Bg_Street" }
+  ]
+}

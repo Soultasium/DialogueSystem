@@ -17,7 +17,7 @@ namespace AnimaForge.Dialogues.Runtime
         /// <summary>
         /// The speaker marked as the player, or null. Choices are this speaker's turn.
         /// </summary>
-        public SpeakerDefinition Player { get; }
+        public SpeakerDefinition Player { get; private set; }
 
         public SpeakerRegistry(SpeakerDatabase database = null)
         {
@@ -43,6 +43,48 @@ namespace AnimaForge.Dialogues.Runtime
                 if (speaker.IsPlayer && Player == null)
                     Player = resolved;
             }
+        }
+
+        /// <summary>
+        /// A copy of this registry with some speakers changed or added. This registry stays as it is.
+        /// </summary>
+        public SpeakerRegistry With(IReadOnlyList<SpeakerOverride> overrides)
+        {
+            if (overrides == null || overrides.Count == 0)
+                return this;
+
+            var result = new SpeakerRegistry(_defaultColor, _speakers, Player);
+
+            foreach (SpeakerOverride change in overrides)
+                result.Apply(change);
+
+            return result;
+        }
+
+        private SpeakerRegistry(Color defaultColor, Dictionary<string, SpeakerDefinition> speakers,
+            SpeakerDefinition player)
+        {
+            _defaultColor = defaultColor;
+            _speakers = new Dictionary<string, SpeakerDefinition>(speakers, StringComparer.OrdinalIgnoreCase);
+            Player = player;
+        }
+
+        private void Apply(SpeakerOverride change)
+        {
+            SpeakerDefinition current = Resolve(change.Id);
+
+            SpeakerDefinition changed = Create(current.Id, change.DisplayName ?? current.DisplayName,
+                change.Color ?? current.Color, change.Side ?? current.Side, change.IsPlayer || current.IsPlayer);
+            changed.Portrait = current.Portrait;
+
+            _speakers[current.Id] = changed;
+
+            bool isThePlayer = Player == null
+                ? changed.IsPlayer
+                : string.Equals(Player.Id, changed.Id, StringComparison.OrdinalIgnoreCase);
+
+            if (isThePlayer)
+                Player = changed;
         }
 
         /// <summary>

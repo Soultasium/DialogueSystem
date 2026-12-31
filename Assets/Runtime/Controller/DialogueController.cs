@@ -14,10 +14,11 @@ namespace AnimaForge.Dialogues.Runtime
         private readonly DialogueRunner _runner;
         private readonly IDialogueView _view;
         private readonly IDialogueInput _input;
-        private readonly SpeakerRegistry _speakers;
         private readonly DialogueViewConfig _config;
         private readonly IDialoguePreferences _preferences;
         private readonly IDialogueAudio _audio;
+
+        private SpeakerRegistry _speakers;
 
         // Lines still on the way taken, oldest first. Answers are not lines of the dialogue.
         private readonly List<DialogueLine> _lines = new List<DialogueLine>();
@@ -47,6 +48,15 @@ namespace AnimaForge.Dialogues.Runtime
             _runner.OnDialogueEnded += HandleEnded;
             _view.AdvanceRequested += Advance;
             _view.ChoiceSelected += Choose;
+        }
+
+        /// <summary>
+        /// Who is who. Set it before a dialogue starts to show that dialogue's speakers differently.
+        /// </summary>
+        public SpeakerRegistry Speakers
+        {
+            get => _speakers;
+            set => _speakers = value ?? throw new ArgumentNullException(nameof(value));
         }
 
         /// <summary>

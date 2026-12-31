@@ -311,7 +311,7 @@ namespace AnimaForge.Dialogues.Tests.Editor
 
         #region Fakes
 
-        private class FakeView : IDialogueView
+        internal class FakeView : IDialogueView
         {
             public event Action AdvanceRequested;
             public event Action<int> ChoiceSelected;
@@ -371,7 +371,7 @@ namespace AnimaForge.Dialogues.Tests.Editor
             }
         }
 
-        private class FakeInput : IDialogueInput
+        internal class FakeInput : IDialogueInput
         {
             public bool Advance { get; set; }
             public bool Skip { get; set; }
@@ -380,13 +380,13 @@ namespace AnimaForge.Dialogues.Tests.Editor
             public int ChoiceIndex { get; set; } = -1;
         }
 
-        private class FakePreferences : IDialoguePreferences
+        internal class FakePreferences : IDialoguePreferences
         {
             public float? TextSpeed { get; set; }
             public void Save() { }
         }
 
-        private class FakeAudio : IDialogueAudio
+        internal class FakeAudio : IDialogueAudio
         {
             public int Played;
             public void PlayTypingSound(AudioClip clip, float volume) => Played++;

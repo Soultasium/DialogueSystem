@@ -1,3 +1,4 @@
+using System.IO;
 using AnimaForge.Dialogues.Runtime.Data;
 using AnimaForge.Dialogues.Runtime.Samples;
 using UnityEngine;
@@ -21,10 +22,20 @@ namespace AnimaForge.Dialogues.Runtime
         [SerializeField] private SpeakerDatabase _speakerDatabase;
         [SerializeField] private AudioSource _audioSource;
 
+        [Header("Mods")]
+        [Tooltip("Load mod dialogue files, which may replace the game's own dialogues.")]
+        [SerializeField] private bool _loadMods = true;
+
+        [Tooltip("Where mod files are. A relative path is inside Application.persistentDataPath.")]
+        [SerializeField] private string _modFolder = ModDialogueLibrary.DEFAULT_FOLDER;
+
         [Header("Play on start")]
         [SerializeField] private DSDialogueGraphData _graph;
 
         private InputSystemDialogueInput _input;
+
+        /// <summary>The loaded mod dialogues, empty when mods are off.</summary>
+        public ModDialogueLibrary Mods { get; private set; }
 
         /// <summary>
         /// The running dialogue system, or null when it could not be created.
@@ -57,6 +68,11 @@ namespace AnimaForge.Dialogues.Runtime
             Preferences = new PlayerPrefsDialoguePreferences();
             ViewConfig = _viewConfig != null ? _viewConfig : ScriptableObject.CreateInstance<DialogueViewConfig>();
 
+            Mods = new ModDialogueLibrary(_speakerDatabase);
+
+            if (_loadMods)
+                Mods.LoadFolder(Path.Combine(Application.persistentDataPath, _modFolder));
+
             return new DialogueSystem(
                 view,
                 _input,
@@ -64,7 +80,8 @@ namespace AnimaForge.Dialogues.Runtime
                 ViewConfig,
                 Preferences,
                 new AudioSourceDialogueAudio(_audioSource),
-                new DialogueGraphCompiler(new IDialogueNodeCompiler[] { new ExampleNodeCompiler() }));
+                new DialogueGraphCompiler(new IDialogueNodeCompiler[] { new ExampleNodeCompiler() }),
+                Mods);
         }
 
         protected virtual void Start()
@@ -79,6 +96,7 @@ namespace AnimaForge.Dialogues.Runtime
         {
             Dialogues?.Dispose();
             _input?.Dispose();
+            Mods?.Dispose();
         }
     }
 }
