@@ -1,0 +1,218 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 45133521cf2aa8a4daf3b088d1d825dd, type: 3}
+  m_Name: Fruit Seller
+  m_EditorClassIdentifier: AnimaForge.Dialogues.Runtime::AnimaForge.Dialogues.Runtime.Data.DSDialogueGraphData
+  _graphId: 3a45cacb-3fc5-40a4-9c46-95f2d0cb05cd
+  _graphName: Fruit Seller
+  _lastModifiedTimestamp: 1798731002
+  _version: 2
+  _nodes:
+  - _id: Greeting
+    _typeId: Text
+    _text: Fresh apples, red as dawn!
+    _speaker: Hana
+    _undoOnRewind: 0
+    _position: {x: 0, y: 0}
+    _groupId: 
+    _isTextExpanded: 1
+    _customSize: {x: 0, y: 0}
+    _choices: []
+    _legacyName: 
+  - _id: Reply
+    _typeId: Text
+    _text: They do look good.
+    _speaker: Player
+    _undoOnRewind: 0
+    _position: {x: 480, y: 0}
+    _groupId: 
+    _isTextExpanded: 1
+    _customSize: {x: 0, y: 0}
+    _choices: []
+    _legacyName: 
+  - _id: Request
+    _typeId: Text
+    _text: Three for a coin?
+    _speaker: Hana
+    _undoOnRewind: 0
+    _position: {x: 960, y: 0}
+    _groupId: 
+    _isTextExpanded: 1
+    _customSize: {x: 0, y: 0}
+    _choices: []
+    _legacyName: 
+  - _id: Decision
+    _typeId: Choice
+    _text: 
+    _speaker: 
+    _undoOnRewind: 0
+    _position: {x: 1440, y: 0}
+    _groupId: 
+    _isTextExpanded: 1
+    _customSize: {x: 0, y: 0}
+    _choices:
+    - _id: agree001
+      _text: I will take three.
+    - _id: refuse01
+      _text: Just looking.
+    _legacyName: 
+  - _id: Accepted
+    _typeId: Text
+    _text: The best ones, for you.
+    _speaker: Hana
+    _undoOnRewind: 0
+    _position: {x: 1920, y: -260}
+    _groupId: 
+    _isTextExpanded: 1
+    _customSize: {x: 0, y: 0}
+    _choices: []
+    _legacyName: 
+  - _id: Refused
+    _typeId: Text
+    _text: Looking is free, today.
+    _speaker: Hana
+    _undoOnRewind: 0
+    _position: {x: 1920, y: 300}
+    _groupId: 
+    _isTextExpanded: 1
+    _customSize: {x: 0, y: 0}
+    _choices: []
+    _legacyName: 
+  - _id: Closing
+    _typeId: Text
+    _text: A cart rattles past.
+    _speaker: 
+    _undoOnRewind: 0
+    _position: {x: 2880, y: 0}
+    _groupId: 
+    _isTextExpanded: 1
+    _customSize: {x: 0, y: 0}
+    _choices: []
+    _legacyName: 
+  - _id: Bg_Scene
+    _typeId: Event
+    _text: 
+    _speaker: 
+    _undoOnRewind: 1
+    _position: {x: 0, y: 520}
+    _groupId: 
+    _isTextExpanded: 1
+    _customSize: {x: 0, y: 0}
+    _choices: []
+    _legacyName: 
+  - _id: Has_Enough_Trust
+    _typeId: Condition
+    _text: 
+    _speaker: 
+    _undoOnRewind: 0
+    _position: {x: 1440, y: -220}
+    _groupId: 
+    _isTextExpanded: 1
+    _customSize: {x: 0, y: 0}
+    _choices: []
+    _legacyName: 
+  - _id: Note
+    _typeId: Example
+    _text: Quest log updated
+    _speaker: 
+    _undoOnRewind: 0
+    _position: {x: 2400, y: -260}
+    _groupId: 
+    _isTextExpanded: 1
+    _customSize: {x: 0, y: 0}
+    _choices: []
+    _legacyName: 
+  - _id: Play_Fanfare
+    _typeId: Event
+    _text: 
+    _speaker: 
+    _undoOnRewind: 1
+    _position: {x: 1920, y: 180}
+    _groupId: 
+    _isTextExpanded: 1
+    _customSize: {x: 0, y: 0}
+    _choices: []
+    _legacyName: 
+  _groups: []
+  _connections:
+  - _id: 290adba1-d3fe-401c-8764-80e0b16b4ced
+    _sourceNodeId: Greeting
+    _sourcePortId: exit
+    _targetNodeId: Reply
+    _targetPortId: enter
+    _kind: 0
+  - _id: 87af8489-d492-4af7-ad0f-21585876f6e6
+    _sourceNodeId: Reply
+    _sourcePortId: exit
+    _targetNodeId: Request
+    _targetPortId: enter
+    _kind: 0
+  - _id: dc6d2a1e-1df9-4327-ba7e-bf8f5a5dc3f4
+    _sourceNodeId: Request
+    _sourcePortId: exit
+    _targetNodeId: Decision
+    _targetPortId: enter
+    _kind: 0
+  - _id: 87904c24-0a42-438f-9b47-b86741381bf7
+    _sourceNodeId: Decision
+    _sourcePortId: choice:agree001:exit
+    _targetNodeId: Accepted
+    _targetPortId: enter
+    _kind: 0
+  - _id: b77777d6-23b5-419a-83b6-c430d67fdc52
+    _sourceNodeId: Decision
+    _sourcePortId: choice:refuse01:exit
+    _targetNodeId: Refused
+    _targetPortId: enter
+    _kind: 0
+  - _id: db43790c-793d-48d2-8640-ad772c3c6ae2
+    _sourceNodeId: Decision
+    _sourcePortId: fallback
+    _targetNodeId: Refused
+    _targetPortId: enter
+    _kind: 0
+  - _id: 5f065b82-ef62-46b8-af15-c5261c406911
+    _sourceNodeId: Refused
+    _sourcePortId: exit
+    _targetNodeId: Closing
+    _targetPortId: enter
+    _kind: 0
+  - _id: 41514283-2f70-4483-9d50-3f1b0dcefaa8
+    _sourceNodeId: Greeting
+    _sourcePortId: onStart
+    _targetNodeId: Bg_Scene
+    _targetPortId: attach
+    _kind: 1
+  - _id: 6dea6ccb-0454-4d64-9c86-cfb7e2d771e7
+    _sourceNodeId: Has_Enough_Trust
+    _sourcePortId: attach
+    _targetNodeId: Decision
+    _targetPortId: choice:agree001:condition
+    _kind: 2
+  - _id: f33e514a-f54e-409e-9a03-5b4393593ce8
+    _sourceNodeId: Accepted
+    _sourcePortId: exit
+    _targetNodeId: Note
+    _targetPortId: enter
+    _kind: 0
+  - _id: 21c58c0e-7509-4900-be7c-7d964a3657c4
+    _sourceNodeId: Note
+    _sourcePortId: exit
+    _targetNodeId: Closing
+    _targetPortId: enter
+    _kind: 0
+  - _id: 8125389f-e6c6-4362-800d-963ec05a0dc5
+    _sourceNodeId: Accepted
+    _sourcePortId: onStart
+    _targetNodeId: Play_Fanfare
+    _targetPortId: attach
+    _kind: 1

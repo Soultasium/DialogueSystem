@@ -1,0 +1,208 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 45133521cf2aa8a4daf3b088d1d825dd, type: 3}
+  m_Name: Hidden Passage
+  m_EditorClassIdentifier: AnimaForge.Dialogues.Runtime::AnimaForge.Dialogues.Runtime.Data.DSDialogueGraphData
+  _graphId: 6c42cf3f-0a34-4c2a-9ba7-e9771b6c7967
+  _graphName: Hidden Passage
+  _lastModifiedTimestamp: 1798731002
+  _version: 2
+  _nodes:
+  - _id: Greeting
+    _typeId: Text
+    _text: The third stone is loose.
+    _speaker: Whisper
+    _undoOnRewind: 0
+    _position: {x: 0, y: 0}
+    _groupId: ea14f17f-eaa1-4574-8153-f26084786b62
+    _isTextExpanded: 1
+    _customSize: {x: 0, y: 0}
+    _choices: []
+    _legacyName: 
+  - _id: Reply
+    _typeId: Text
+    _text: Who said that?
+    _speaker: Player
+    _undoOnRewind: 0
+    _position: {x: 480, y: 0}
+    _groupId: ea14f17f-eaa1-4574-8153-f26084786b62
+    _isTextExpanded: 1
+    _customSize: {x: 0, y: 0}
+    _choices: []
+    _legacyName: 
+  - _id: Request
+    _typeId: Text
+    _text: Press it?
+    _speaker: Whisper
+    _undoOnRewind: 0
+    _position: {x: 960, y: 0}
+    _groupId: ea14f17f-eaa1-4574-8153-f26084786b62
+    _isTextExpanded: 1
+    _customSize: {x: 0, y: 0}
+    _choices: []
+    _legacyName: 
+  - _id: Decision
+    _typeId: Choice
+    _text: 
+    _speaker: 
+    _undoOnRewind: 0
+    _position: {x: 1440, y: 0}
+    _groupId: 
+    _isTextExpanded: 1
+    _customSize: {x: 0, y: 0}
+    _choices:
+    - _id: agree001
+      _text: Press the stone.
+    - _id: refuse01
+      _text: Leave it alone.
+    _legacyName: 
+  - _id: Accepted
+    _typeId: Text
+    _text: Stairs. Go down.
+    _speaker: Whisper
+    _undoOnRewind: 0
+    _position: {x: 1920, y: -260}
+    _groupId: 
+    _isTextExpanded: 1
+    _customSize: {x: 0, y: 0}
+    _choices: []
+    _legacyName: 
+  - _id: Refused
+    _typeId: Text
+    _text: Curiosity fades, I see.
+    _speaker: Whisper
+    _undoOnRewind: 0
+    _position: {x: 1920, y: 300}
+    _groupId: 
+    _isTextExpanded: 1
+    _customSize: {x: 0, y: 0}
+    _choices: []
+    _legacyName: 
+  - _id: Closing
+    _typeId: Text
+    _text: Cold air breathes out.
+    _speaker: 
+    _undoOnRewind: 0
+    _position: {x: 2880, y: 0}
+    _groupId: 
+    _isTextExpanded: 1
+    _customSize: {x: 0, y: 0}
+    _choices: []
+    _legacyName: 
+  - _id: Bg_Scene
+    _typeId: Event
+    _text: 
+    _speaker: 
+    _undoOnRewind: 1
+    _position: {x: 0, y: 520}
+    _groupId: 
+    _isTextExpanded: 1
+    _customSize: {x: 0, y: 0}
+    _choices: []
+    _legacyName: 
+  - _id: Bridge_1
+    _typeId: Bridge
+    _text: 
+    _speaker: 
+    _undoOnRewind: 0
+    _position: {x: 2500, y: -160}
+    _groupId: 
+    _isTextExpanded: 1
+    _customSize: {x: 0, y: 0}
+    _choices: []
+    _legacyName: 
+  - _id: Save_Progress
+    _typeId: Event
+    _text: 
+    _speaker: 
+    _undoOnRewind: 0
+    _position: {x: 2880, y: 520}
+    _groupId: 
+    _isTextExpanded: 1
+    _customSize: {x: 0, y: 0}
+    _choices: []
+    _legacyName: 
+  _groups:
+  - _id: ea14f17f-eaa1-4574-8153-f26084786b62
+    _title: Introduction
+    _position: {x: -40, y: -80}
+    _nodeIds:
+    - Greeting
+    - Reply
+    - Request
+  _connections:
+  - _id: 339b19ee-578f-442e-94b4-2bd8809dfad1
+    _sourceNodeId: Greeting
+    _sourcePortId: exit
+    _targetNodeId: Reply
+    _targetPortId: enter
+    _kind: 0
+  - _id: 82bd0ac5-08c3-4aa8-98d3-fa87e1234863
+    _sourceNodeId: Reply
+    _sourcePortId: exit
+    _targetNodeId: Request
+    _targetPortId: enter
+    _kind: 0
+  - _id: 13b920b4-f0ea-443b-802d-9d2f8dcb0219
+    _sourceNodeId: Request
+    _sourcePortId: exit
+    _targetNodeId: Decision
+    _targetPortId: enter
+    _kind: 0
+  - _id: ecbe7021-d045-478d-8373-1a183a7fc5c3
+    _sourceNodeId: Decision
+    _sourcePortId: choice:agree001:exit
+    _targetNodeId: Accepted
+    _targetPortId: enter
+    _kind: 0
+  - _id: 59bcc5fc-7264-41d8-b95c-f6d08c91ef90
+    _sourceNodeId: Decision
+    _sourcePortId: choice:refuse01:exit
+    _targetNodeId: Refused
+    _targetPortId: enter
+    _kind: 0
+  - _id: 034d171c-975d-4f65-81b1-eeb79317d31b
+    _sourceNodeId: Decision
+    _sourcePortId: fallback
+    _targetNodeId: Refused
+    _targetPortId: enter
+    _kind: 0
+  - _id: 0e3c986e-2b5f-40bc-b110-a4735b74e4e6
+    _sourceNodeId: Refused
+    _sourcePortId: exit
+    _targetNodeId: Closing
+    _targetPortId: enter
+    _kind: 0
+  - _id: cc49db7c-910f-487f-a9bf-38eccc3cdbc2
+    _sourceNodeId: Greeting
+    _sourcePortId: onStart
+    _targetNodeId: Bg_Scene
+    _targetPortId: attach
+    _kind: 1
+  - _id: 0858c177-5ae6-44cf-852b-f13a3b2e716a
+    _sourceNodeId: Accepted
+    _sourcePortId: exit
+    _targetNodeId: Bridge_1
+    _targetPortId: w:in
+    _kind: 0
+  - _id: 39ae2133-a5a6-4b57-836d-9178f55a8fe9
+    _sourceNodeId: Bridge_1
+    _sourcePortId: e:out
+    _targetNodeId: Closing
+    _targetPortId: enter
+    _kind: 0
+  - _id: 44a2486b-99de-4f3e-8253-bac464fe9a6b
+    _sourceNodeId: Closing
+    _sourcePortId: onEnd
+    _targetNodeId: Save_Progress
+    _targetPortId: attach
+    _kind: 1

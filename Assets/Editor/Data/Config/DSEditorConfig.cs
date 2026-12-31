@@ -7,7 +7,7 @@ namespace AnimaForge.Dialogues.Editor.Data.Config
     /// Central configuration ScriptableObject for the Dialogue System Editor.
     /// All paths and settings are configured here.
     /// </summary>
-    [CreateAssetMenu(fileName = "DSEditorConfig", menuName = "Dialogue System/Editor Config", order = 0)]
+    [CreateAssetMenu(fileName = "DSEditorConfig", menuName = "Dialogue System/Editor Config", order = 20)]
     public class DSEditorConfig : ScriptableObject
     {
         private const string DEFAULT_EDITOR_DATA_PATH = "Assets/DialogueSystem/EditorData";

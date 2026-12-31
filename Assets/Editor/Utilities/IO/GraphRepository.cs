@@ -25,37 +25,129 @@ namespace AnimaForge.Dialogues.Editor.Utilities.IO
         }
 
         /// <summary>
-        /// Get all available graphs
+        /// The graphs folder with everything below it. Folders and graphs are sorted by name.
         /// </summary>
-        public List<DSGraphInfo> GetAllGraphs()
+        public DSGraphFolder GetGraphTree()
         {
-            var graphs = new List<DSGraphInfo>();
-            
             EnsureDirectoryExists(_config.GraphsPath);
-            
-            // Find all graph assets
-            string[] guids = AssetDatabase.FindAssets("t:ScriptableObject", new[] { _config.GraphsPath });
-            
-            foreach (string guid in guids)
+
+            // One search for the whole tree, then each folder takes its own.
+            ILookup<string, DSGraphInfo> graphs = FindGraphs(_config.GraphsPath)
+                .ToLookup(graph => Path.GetDirectoryName(graph.Path).Replace('\\', '/'));
+
+            return BuildFolder(_config.GraphsPath.TrimEnd('/'), graphs);
+        }
+
+        /// <summary>
+        /// Graphs of the project that are not in the graphs folder. Auto-save copies are left out.
+        /// </summary>
+        public List<DSGraphInfo> GetUnsortedGraphs() =>
+            Sorted(FindGraphs("Assets")
+                .Where(graph => !IsInside(graph.Path, _config.GraphsPath) && !IsInside(graph.Path, _config.TempPath)));
+
+        private static DSGraphFolder BuildFolder(string path, ILookup<string, DSGraphInfo> graphs)
+        {
+            var folder = new DSGraphFolder
+            {
+                Name = Path.GetFileName(path),
+                Path = path,
+                Graphs = Sorted(graphs[path])
+            };
+
+            foreach (string subFolder in AssetDatabase.GetSubFolders(path)
+                         .OrderBy(Path.GetFileName, StringComparer.OrdinalIgnoreCase))
+            {
+                folder.Folders.Add(BuildFolder(subFolder, graphs));
+            }
+
+            return folder;
+        }
+
+        private static IEnumerable<DSGraphInfo> FindGraphs(string folder)
+        {
+            foreach (string guid in AssetDatabase.FindAssets($"t:{nameof(DSDialogueGraphData)}", new[] { folder }))
             {
                 string path = AssetDatabase.GUIDToAssetPath(guid);
-                var asset = AssetDatabase.LoadAssetAtPath<ScriptableObject>(path);
-                
-                if (asset is DSDialogueGraphData newFormat)
+                var graph = AssetDatabase.LoadAssetAtPath<DSDialogueGraphData>(path);
+
+                if (graph == null)
+                    continue;
+
+                yield return new DSGraphInfo
                 {
-                    graphs.Add(new DSGraphInfo
-                    {
-                        Name = newFormat.GraphName,
-                        Path = path,
-                        LastModified = newFormat.LastModifiedTimestamp
-                    });
-                }
+                    Name = GetDisplayName(graph, path),
+                    Path = path,
+                    LastModified = graph.LastModifiedTimestamp
+                };
             }
-            
-            // Sort by name
-            graphs.Sort((a, b) => string.Compare(a.Name, b.Name, StringComparison.OrdinalIgnoreCase));
-            
-            return graphs;
+        }
+
+        /// <summary>
+        /// The graph's name, or its file name: a graph made with the Project window's Create menu has none.
+        /// </summary>
+        public static string GetDisplayName(DSDialogueGraphData graph, string path) =>
+            string.IsNullOrWhiteSpace(graph.GraphName)
+                ? Path.GetFileNameWithoutExtension(path)
+                : graph.GraphName;
+
+        private static List<DSGraphInfo> Sorted(IEnumerable<DSGraphInfo> graphs) =>
+            graphs.OrderBy(graph => graph.Name, StringComparer.OrdinalIgnoreCase).ToList();
+
+        private static bool IsInside(string path, string folder) =>
+            path.StartsWith(folder.TrimEnd('/') + "/", StringComparison.OrdinalIgnoreCase);
+
+        /// <summary>
+        /// Move a graph into another folder, keeping its file name and every reference to it.
+        /// Returns the new path, or null with the reason in <paramref name="error"/>.
+        /// </summary>
+        public string MoveGraph(string path, string folder, out string error)
+        {
+            string target = $"{folder.TrimEnd('/')}/{Path.GetFileName(path)}";
+
+            if (target == path)
+            {
+                error = "The graph is in that folder already.";
+                return null;
+            }
+
+            if (AssetDatabase.LoadAssetAtPath<UnityEngine.Object>(target) != null)
+            {
+                error = $"'{Path.GetFileName(path)}' already exists in '{folder}'.";
+                return null;
+            }
+
+            error = AssetDatabase.MoveAsset(path, target);
+            return string.IsNullOrEmpty(error) ? target : null;
+        }
+
+        /// <summary>
+        /// Where <paramref name="path"/> is after <paramref name="from"/> (the file or a folder around it) moved to
+        /// <paramref name="to"/>. Unchanged when the move does not concern it.
+        /// </summary>
+        public static string Relocate(string path, string from, string to)
+        {
+            if (path == from)
+                return to;
+
+            return path != null && path.StartsWith(from + "/", StringComparison.Ordinal)
+                ? to + path.Substring(from.Length)
+                : path;
+        }
+
+        /// <summary>
+        /// A graph named after its file keeps being so when the file is renamed. A name of its own stays.
+        /// Returns true when the name changed.
+        /// </summary>
+        public static bool FollowFileRename(DSDialogueGraphData graph, string from, string to)
+        {
+            string oldName = Path.GetFileNameWithoutExtension(from);
+            string newName = Path.GetFileNameWithoutExtension(to);
+
+            if (graph == null || oldName == newName || graph.GraphName != oldName)
+                return false;
+
+            graph.SetGraphName(newName);
+            return true;
         }
 
         /// <summary>
@@ -286,6 +378,17 @@ namespace AnimaForge.Dialogues.Editor.Utilities.IO
                 }
             }
         }
+    }
+
+    /// <summary>
+    /// A folder of the graph list.
+    /// </summary>
+    public class DSGraphFolder
+    {
+        public string Name { get; set; }
+        public string Path { get; set; }
+        public List<DSGraphFolder> Folders { get; } = new List<DSGraphFolder>();
+        public List<DSGraphInfo> Graphs { get; set; } = new List<DSGraphInfo>();
     }
 
     /// <summary>

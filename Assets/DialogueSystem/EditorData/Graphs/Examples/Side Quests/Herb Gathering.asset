@@ -1,0 +1,208 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 45133521cf2aa8a4daf3b088d1d825dd, type: 3}
+  m_Name: Herb Gathering
+  m_EditorClassIdentifier: AnimaForge.Dialogues.Runtime::AnimaForge.Dialogues.Runtime.Data.DSDialogueGraphData
+  _graphId: 119d30fd-0be7-429d-8cb6-2fb5bd294841
+  _graphName: Herb Gathering
+  _lastModifiedTimestamp: 1798731002
+  _version: 2
+  _nodes:
+  - _id: Greeting
+    _typeId: Text
+    _text: I am out of nightleaf.
+    _speaker: Apothecary
+    _undoOnRewind: 0
+    _position: {x: 0, y: 0}
+    _groupId: 032eb237-eaf1-44e6-876c-fe2777a54159
+    _isTextExpanded: 1
+    _customSize: {x: 0, y: 0}
+    _choices: []
+    _legacyName: 
+  - _id: Reply
+    _typeId: Text
+    _text: Where does it grow?
+    _speaker: Player
+    _undoOnRewind: 0
+    _position: {x: 480, y: 0}
+    _groupId: 032eb237-eaf1-44e6-876c-fe2777a54159
+    _isTextExpanded: 1
+    _customSize: {x: 0, y: 0}
+    _choices: []
+    _legacyName: 
+  - _id: Request
+    _typeId: Text
+    _text: Bring me five bundles?
+    _speaker: Apothecary
+    _undoOnRewind: 0
+    _position: {x: 960, y: 0}
+    _groupId: 032eb237-eaf1-44e6-876c-fe2777a54159
+    _isTextExpanded: 1
+    _customSize: {x: 0, y: 0}
+    _choices: []
+    _legacyName: 
+  - _id: Decision
+    _typeId: Choice
+    _text: 
+    _speaker: 
+    _undoOnRewind: 0
+    _position: {x: 1440, y: 0}
+    _groupId: 
+    _isTextExpanded: 1
+    _customSize: {x: 0, y: 0}
+    _choices:
+    - _id: agree001
+      _text: Five it is.
+    - _id: refuse01
+      _text: Too far for me.
+    _legacyName: 
+  - _id: Accepted
+    _typeId: Text
+    _text: Pick them after dusk.
+    _speaker: Apothecary
+    _undoOnRewind: 0
+    _position: {x: 1920, y: -260}
+    _groupId: 
+    _isTextExpanded: 1
+    _customSize: {x: 0, y: 0}
+    _choices: []
+    _legacyName: 
+  - _id: Refused
+    _typeId: Text
+    _text: I will wait for another.
+    _speaker: Apothecary
+    _undoOnRewind: 0
+    _position: {x: 1920, y: 300}
+    _groupId: 
+    _isTextExpanded: 1
+    _customSize: {x: 0, y: 0}
+    _choices: []
+    _legacyName: 
+  - _id: Closing
+    _typeId: Text
+    _text: Jars clink on the shelf.
+    _speaker: 
+    _undoOnRewind: 0
+    _position: {x: 2880, y: 0}
+    _groupId: 
+    _isTextExpanded: 1
+    _customSize: {x: 0, y: 0}
+    _choices: []
+    _legacyName: 
+  - _id: Bg_Scene
+    _typeId: Event
+    _text: 
+    _speaker: 
+    _undoOnRewind: 1
+    _position: {x: 0, y: 520}
+    _groupId: 
+    _isTextExpanded: 1
+    _customSize: {x: 0, y: 0}
+    _choices: []
+    _legacyName: 
+  - _id: Bridge_1
+    _typeId: Bridge
+    _text: 
+    _speaker: 
+    _undoOnRewind: 0
+    _position: {x: 2500, y: -160}
+    _groupId: 
+    _isTextExpanded: 1
+    _customSize: {x: 0, y: 0}
+    _choices: []
+    _legacyName: 
+  - _id: Save_Progress
+    _typeId: Event
+    _text: 
+    _speaker: 
+    _undoOnRewind: 0
+    _position: {x: 2880, y: 520}
+    _groupId: 
+    _isTextExpanded: 1
+    _customSize: {x: 0, y: 0}
+    _choices: []
+    _legacyName: 
+  _groups:
+  - _id: 032eb237-eaf1-44e6-876c-fe2777a54159
+    _title: Introduction
+    _position: {x: -40, y: -80}
+    _nodeIds:
+    - Greeting
+    - Reply
+    - Request
+  _connections:
+  - _id: 344dd853-fcee-40c7-b2b3-4cc5e4b78c8f
+    _sourceNodeId: Greeting
+    _sourcePortId: exit
+    _targetNodeId: Reply
+    _targetPortId: enter
+    _kind: 0
+  - _id: 73607803-29f8-47b1-b0e6-ab1839aee1ad
+    _sourceNodeId: Reply
+    _sourcePortId: exit
+    _targetNodeId: Request
+    _targetPortId: enter
+    _kind: 0
+  - _id: f6682d04-484c-401e-ae6d-d60b1b1ddb2b
+    _sourceNodeId: Request
+    _sourcePortId: exit
+    _targetNodeId: Decision
+    _targetPortId: enter
+    _kind: 0
+  - _id: f240c40e-df3c-44eb-ace5-3c3cae64f836
+    _sourceNodeId: Decision
+    _sourcePortId: choice:agree001:exit
+    _targetNodeId: Accepted
+    _targetPortId: enter
+    _kind: 0
+  - _id: 3243697f-34bd-4ee8-a088-8492ae12dd36
+    _sourceNodeId: Decision
+    _sourcePortId: choice:refuse01:exit
+    _targetNodeId: Refused
+    _targetPortId: enter
+    _kind: 0
+  - _id: a7ce6ae7-b810-40db-96ef-54626f708121
+    _sourceNodeId: Decision
+    _sourcePortId: fallback
+    _targetNodeId: Refused
+    _targetPortId: enter
+    _kind: 0
+  - _id: eea935d4-bdf6-4dfc-aad0-db10e65ca210
+    _sourceNodeId: Refused
+    _sourcePortId: exit
+    _targetNodeId: Closing
+    _targetPortId: enter
+    _kind: 0
+  - _id: 584991c1-50f9-4ff5-8584-eb3858d9dbc3
+    _sourceNodeId: Greeting
+    _sourcePortId: onStart
+    _targetNodeId: Bg_Scene
+    _targetPortId: attach
+    _kind: 1
+  - _id: fa6c5c03-59e8-47b8-bb23-b93223fe2baf
+    _sourceNodeId: Accepted
+    _sourcePortId: exit
+    _targetNodeId: Bridge_1
+    _targetPortId: w:in
+    _kind: 0
+  - _id: 529ba81e-1b82-4285-8500-acc6d9b79331
+    _sourceNodeId: Bridge_1
+    _sourcePortId: e:out
+    _targetNodeId: Closing
+    _targetPortId: enter
+    _kind: 0
+  - _id: 60126280-8b36-49a0-a629-4d718941adef
+    _sourceNodeId: Closing
+    _sourcePortId: onEnd
+    _targetNodeId: Save_Progress
+    _targetPortId: attach
+    _kind: 1

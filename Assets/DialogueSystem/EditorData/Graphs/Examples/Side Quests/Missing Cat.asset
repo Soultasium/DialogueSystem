@@ -1,0 +1,218 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 45133521cf2aa8a4daf3b088d1d825dd, type: 3}
+  m_Name: Missing Cat
+  m_EditorClassIdentifier: AnimaForge.Dialogues.Runtime::AnimaForge.Dialogues.Runtime.Data.DSDialogueGraphData
+  _graphId: 6aa39022-bcb7-4d19-9b2f-044a6ecf3b34
+  _graphName: Missing Cat
+  _lastModifiedTimestamp: 1798731002
+  _version: 2
+  _nodes:
+  - _id: Greeting
+    _typeId: Text
+    _text: Have you seen a grey cat?
+    _speaker: Nettle
+    _undoOnRewind: 0
+    _position: {x: 0, y: 0}
+    _groupId: 
+    _isTextExpanded: 1
+    _customSize: {x: 0, y: 0}
+    _choices: []
+    _legacyName: 
+  - _id: Reply
+    _typeId: Text
+    _text: With one white paw?
+    _speaker: Player
+    _undoOnRewind: 0
+    _position: {x: 480, y: 0}
+    _groupId: 
+    _isTextExpanded: 1
+    _customSize: {x: 0, y: 0}
+    _choices: []
+    _legacyName: 
+  - _id: Request
+    _typeId: Text
+    _text: Fetch him from the roof?
+    _speaker: Nettle
+    _undoOnRewind: 0
+    _position: {x: 960, y: 0}
+    _groupId: 
+    _isTextExpanded: 1
+    _customSize: {x: 0, y: 0}
+    _choices: []
+    _legacyName: 
+  - _id: Decision
+    _typeId: Choice
+    _text: 
+    _speaker: 
+    _undoOnRewind: 0
+    _position: {x: 1440, y: 0}
+    _groupId: 
+    _isTextExpanded: 1
+    _customSize: {x: 0, y: 0}
+    _choices:
+    - _id: agree001
+      _text: I will climb.
+    - _id: refuse01
+      _text: Cats come down alone.
+    _legacyName: 
+  - _id: Accepted
+    _typeId: Text
+    _text: My hero!
+    _speaker: Nettle
+    _undoOnRewind: 0
+    _position: {x: 1920, y: -260}
+    _groupId: 
+    _isTextExpanded: 1
+    _customSize: {x: 0, y: 0}
+    _choices: []
+    _legacyName: 
+  - _id: Refused
+    _typeId: Text
+    _text: He has not in three days.
+    _speaker: Nettle
+    _undoOnRewind: 0
+    _position: {x: 1920, y: 300}
+    _groupId: 
+    _isTextExpanded: 1
+    _customSize: {x: 0, y: 0}
+    _choices: []
+    _legacyName: 
+  - _id: Closing
+    _typeId: Text
+    _text: A faint meow.
+    _speaker: 
+    _undoOnRewind: 0
+    _position: {x: 2880, y: 0}
+    _groupId: 
+    _isTextExpanded: 1
+    _customSize: {x: 0, y: 0}
+    _choices: []
+    _legacyName: 
+  - _id: Bg_Scene
+    _typeId: Event
+    _text: 
+    _speaker: 
+    _undoOnRewind: 1
+    _position: {x: 0, y: 520}
+    _groupId: 
+    _isTextExpanded: 1
+    _customSize: {x: 0, y: 0}
+    _choices: []
+    _legacyName: 
+  - _id: Has_Enough_Trust
+    _typeId: Condition
+    _text: 
+    _speaker: 
+    _undoOnRewind: 0
+    _position: {x: 1440, y: -220}
+    _groupId: 
+    _isTextExpanded: 1
+    _customSize: {x: 0, y: 0}
+    _choices: []
+    _legacyName: 
+  - _id: Note
+    _typeId: Example
+    _text: Quest log updated
+    _speaker: 
+    _undoOnRewind: 0
+    _position: {x: 2400, y: -260}
+    _groupId: 
+    _isTextExpanded: 1
+    _customSize: {x: 0, y: 0}
+    _choices: []
+    _legacyName: 
+  - _id: Play_Fanfare
+    _typeId: Event
+    _text: 
+    _speaker: 
+    _undoOnRewind: 1
+    _position: {x: 1920, y: 180}
+    _groupId: 
+    _isTextExpanded: 1
+    _customSize: {x: 0, y: 0}
+    _choices: []
+    _legacyName: 
+  _groups: []
+  _connections:
+  - _id: 243b871b-fbc0-4aae-8417-00f282567667
+    _sourceNodeId: Greeting
+    _sourcePortId: exit
+    _targetNodeId: Reply
+    _targetPortId: enter
+    _kind: 0
+  - _id: a00fe613-86ba-4945-a738-0bffa4346229
+    _sourceNodeId: Reply
+    _sourcePortId: exit
+    _targetNodeId: Request
+    _targetPortId: enter
+    _kind: 0
+  - _id: 50988151-3a8f-467d-8c0d-6404d7fbd5e3
+    _sourceNodeId: Request
+    _sourcePortId: exit
+    _targetNodeId: Decision
+    _targetPortId: enter
+    _kind: 0
+  - _id: cfe18f57-78b5-4dbe-b7e3-c4f5214fcf36
+    _sourceNodeId: Decision
+    _sourcePortId: choice:agree001:exit
+    _targetNodeId: Accepted
+    _targetPortId: enter
+    _kind: 0
+  - _id: c64b62ba-6a6e-4011-b5bc-459c260a8da1
+    _sourceNodeId: Decision
+    _sourcePortId: choice:refuse01:exit
+    _targetNodeId: Refused
+    _targetPortId: enter
+    _kind: 0
+  - _id: 9db954e7-32a4-4acb-9a8e-e2261c6133d3
+    _sourceNodeId: Decision
+    _sourcePortId: fallback
+    _targetNodeId: Refused
+    _targetPortId: enter
+    _kind: 0
+  - _id: 5f8443da-86f1-4059-b311-d38a6c30497f
+    _sourceNodeId: Refused
+    _sourcePortId: exit
+    _targetNodeId: Closing
+    _targetPortId: enter
+    _kind: 0
+  - _id: 5cf2e436-192c-44aa-8639-eef492e148fb
+    _sourceNodeId: Greeting
+    _sourcePortId: onStart
+    _targetNodeId: Bg_Scene
+    _targetPortId: attach
+    _kind: 1
+  - _id: 0ef15d68-0341-4c84-93cb-2141114d1050
+    _sourceNodeId: Has_Enough_Trust
+    _sourcePortId: attach
+    _targetNodeId: Decision
+    _targetPortId: choice:agree001:condition
+    _kind: 2
+  - _id: 1038dcd7-b3e1-491a-b18c-0052e2df9a00
+    _sourceNodeId: Accepted
+    _sourcePortId: exit
+    _targetNodeId: Note
+    _targetPortId: enter
+    _kind: 0
+  - _id: bc38f3b1-476b-4335-b386-c18bebff1178
+    _sourceNodeId: Note
+    _sourcePortId: exit
+    _targetNodeId: Closing
+    _targetPortId: enter
+    _kind: 0
+  - _id: e74fc6fd-8e5e-45f1-8747-0814746fbc25
+    _sourceNodeId: Accepted
+    _sourcePortId: onStart
+    _targetNodeId: Play_Fanfare
+    _targetPortId: attach
+    _kind: 1

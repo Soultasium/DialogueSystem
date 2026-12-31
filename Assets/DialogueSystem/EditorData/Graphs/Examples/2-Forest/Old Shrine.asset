@@ -1,0 +1,218 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 45133521cf2aa8a4daf3b088d1d825dd, type: 3}
+  m_Name: Old Shrine
+  m_EditorClassIdentifier: AnimaForge.Dialogues.Runtime::AnimaForge.Dialogues.Runtime.Data.DSDialogueGraphData
+  _graphId: 70ec60e0-83da-435a-a4e8-259c0c916078
+  _graphName: Old Shrine
+  _lastModifiedTimestamp: 1798731002
+  _version: 2
+  _nodes:
+  - _id: Greeting
+    _typeId: Text
+    _text: Few remember this stone.
+    _speaker: Spirit
+    _undoOnRewind: 0
+    _position: {x: 0, y: 0}
+    _groupId: 
+    _isTextExpanded: 1
+    _customSize: {x: 0, y: 0}
+    _choices: []
+    _legacyName: 
+  - _id: Reply
+    _typeId: Text
+    _text: Who are you?
+    _speaker: Player
+    _undoOnRewind: 0
+    _position: {x: 480, y: 0}
+    _groupId: 
+    _isTextExpanded: 1
+    _customSize: {x: 0, y: 0}
+    _choices: []
+    _legacyName: 
+  - _id: Request
+    _typeId: Text
+    _text: Leave an offering?
+    _speaker: Spirit
+    _undoOnRewind: 0
+    _position: {x: 960, y: 0}
+    _groupId: 
+    _isTextExpanded: 1
+    _customSize: {x: 0, y: 0}
+    _choices: []
+    _legacyName: 
+  - _id: Decision
+    _typeId: Choice
+    _text: 
+    _speaker: 
+    _undoOnRewind: 0
+    _position: {x: 1440, y: 0}
+    _groupId: 
+    _isTextExpanded: 1
+    _customSize: {x: 0, y: 0}
+    _choices:
+    - _id: agree001
+      _text: Place a flower.
+    - _id: refuse01
+      _text: Walk away.
+    _legacyName: 
+  - _id: Accepted
+    _typeId: Text
+    _text: The forest will know your name.
+    _speaker: Spirit
+    _undoOnRewind: 0
+    _position: {x: 1920, y: -260}
+    _groupId: 
+    _isTextExpanded: 1
+    _customSize: {x: 0, y: 0}
+    _choices: []
+    _legacyName: 
+  - _id: Refused
+    _typeId: Text
+    _text: So it was, so it will be.
+    _speaker: Spirit
+    _undoOnRewind: 0
+    _position: {x: 1920, y: 300}
+    _groupId: 
+    _isTextExpanded: 1
+    _customSize: {x: 0, y: 0}
+    _choices: []
+    _legacyName: 
+  - _id: Closing
+    _typeId: Text
+    _text: Moss swallows the carving.
+    _speaker: 
+    _undoOnRewind: 0
+    _position: {x: 2880, y: 0}
+    _groupId: 
+    _isTextExpanded: 1
+    _customSize: {x: 0, y: 0}
+    _choices: []
+    _legacyName: 
+  - _id: Bg_Scene
+    _typeId: Event
+    _text: 
+    _speaker: 
+    _undoOnRewind: 1
+    _position: {x: 0, y: 520}
+    _groupId: 
+    _isTextExpanded: 1
+    _customSize: {x: 0, y: 0}
+    _choices: []
+    _legacyName: 
+  - _id: Has_Enough_Trust
+    _typeId: Condition
+    _text: 
+    _speaker: 
+    _undoOnRewind: 0
+    _position: {x: 1440, y: -220}
+    _groupId: 
+    _isTextExpanded: 1
+    _customSize: {x: 0, y: 0}
+    _choices: []
+    _legacyName: 
+  - _id: Note
+    _typeId: Example
+    _text: Quest log updated
+    _speaker: 
+    _undoOnRewind: 0
+    _position: {x: 2400, y: -260}
+    _groupId: 
+    _isTextExpanded: 1
+    _customSize: {x: 0, y: 0}
+    _choices: []
+    _legacyName: 
+  - _id: Play_Fanfare
+    _typeId: Event
+    _text: 
+    _speaker: 
+    _undoOnRewind: 1
+    _position: {x: 1920, y: 180}
+    _groupId: 
+    _isTextExpanded: 1
+    _customSize: {x: 0, y: 0}
+    _choices: []
+    _legacyName: 
+  _groups: []
+  _connections:
+  - _id: 33b44365-5969-4792-9d37-3ecb8226f13d
+    _sourceNodeId: Greeting
+    _sourcePortId: exit
+    _targetNodeId: Reply
+    _targetPortId: enter
+    _kind: 0
+  - _id: c11b3936-3994-44e4-9835-e879f06ffb53
+    _sourceNodeId: Reply
+    _sourcePortId: exit
+    _targetNodeId: Request
+    _targetPortId: enter
+    _kind: 0
+  - _id: 2dd2ec08-90ca-45da-a2f3-ed186cc2bbec
+    _sourceNodeId: Request
+    _sourcePortId: exit
+    _targetNodeId: Decision
+    _targetPortId: enter
+    _kind: 0
+  - _id: ff015e9b-dcbb-43ba-90cb-edac312c01a0
+    _sourceNodeId: Decision
+    _sourcePortId: choice:agree001:exit
+    _targetNodeId: Accepted
+    _targetPortId: enter
+    _kind: 0
+  - _id: cfbc1954-b60c-43f2-b13c-7292e1a9b45d
+    _sourceNodeId: Decision
+    _sourcePortId: choice:refuse01:exit
+    _targetNodeId: Refused
+    _targetPortId: enter
+    _kind: 0
+  - _id: 231b8cb2-85ca-49b5-ab45-dd15f6073b05
+    _sourceNodeId: Decision
+    _sourcePortId: fallback
+    _targetNodeId: Refused
+    _targetPortId: enter
+    _kind: 0
+  - _id: ff002f4f-dff7-4e56-9cc6-44a3a4360ccc
+    _sourceNodeId: Refused
+    _sourcePortId: exit
+    _targetNodeId: Closing
+    _targetPortId: enter
+    _kind: 0
+  - _id: 0fa546b4-e3f9-436f-9199-7b2dfeb7c763
+    _sourceNodeId: Greeting
+    _sourcePortId: onStart
+    _targetNodeId: Bg_Scene
+    _targetPortId: attach
+    _kind: 1
+  - _id: bc0f26a8-20a2-4fa0-80de-e2719e981066
+    _sourceNodeId: Has_Enough_Trust
+    _sourcePortId: attach
+    _targetNodeId: Decision
+    _targetPortId: choice:agree001:condition
+    _kind: 2
+  - _id: ece7278c-d2f0-42ca-b450-98bb27b153b8
+    _sourceNodeId: Accepted
+    _sourcePortId: exit
+    _targetNodeId: Note
+    _targetPortId: enter
+    _kind: 0
+  - _id: b5f332a3-19d3-4ac5-b5ed-31e352a982ca
+    _sourceNodeId: Note
+    _sourcePortId: exit
+    _targetNodeId: Closing
+    _targetPortId: enter
+    _kind: 0
+  - _id: 65e26d1a-a605-4463-8d68-50bc447755fd
+    _sourceNodeId: Accepted
+    _sourcePortId: onStart
+    _targetNodeId: Play_Fanfare
+    _targetPortId: attach
+    _kind: 1

@@ -1,0 +1,208 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 45133521cf2aa8a4daf3b088d1d825dd, type: 3}
+  m_Name: Elder Advice
+  m_EditorClassIdentifier: AnimaForge.Dialogues.Runtime::AnimaForge.Dialogues.Runtime.Data.DSDialogueGraphData
+  _graphId: e7989019-9f79-4e90-af6f-584c35919397
+  _graphName: Elder Advice
+  _lastModifiedTimestamp: 1798731002
+  _version: 2
+  _nodes:
+  - _id: Greeting
+    _typeId: Text
+    _text: Sit, child of the road.
+    _speaker: Elder Moss
+    _undoOnRewind: 0
+    _position: {x: 0, y: 0}
+    _groupId: 7ec75f7f-1109-46e4-bd8e-20ca73a7aa08
+    _isTextExpanded: 1
+    _customSize: {x: 0, y: 0}
+    _choices: []
+    _legacyName: 
+  - _id: Reply
+    _typeId: Text
+    _text: You wished to see me?
+    _speaker: Player
+    _undoOnRewind: 0
+    _position: {x: 480, y: 0}
+    _groupId: 7ec75f7f-1109-46e4-bd8e-20ca73a7aa08
+    _isTextExpanded: 1
+    _customSize: {x: 0, y: 0}
+    _choices: []
+    _legacyName: 
+  - _id: Request
+    _typeId: Text
+    _text: Will you carry word to the castle?
+    _speaker: Elder Moss
+    _undoOnRewind: 0
+    _position: {x: 960, y: 0}
+    _groupId: 7ec75f7f-1109-46e4-bd8e-20ca73a7aa08
+    _isTextExpanded: 1
+    _customSize: {x: 0, y: 0}
+    _choices: []
+    _legacyName: 
+  - _id: Decision
+    _typeId: Choice
+    _text: 
+    _speaker: 
+    _undoOnRewind: 0
+    _position: {x: 1440, y: 0}
+    _groupId: 
+    _isTextExpanded: 1
+    _customSize: {x: 0, y: 0}
+    _choices:
+    - _id: agree001
+      _text: I will carry it.
+    - _id: refuse01
+      _text: Find another runner.
+    _legacyName: 
+  - _id: Accepted
+    _typeId: Text
+    _text: Keep the letter dry.
+    _speaker: Elder Moss
+    _undoOnRewind: 0
+    _position: {x: 1920, y: -260}
+    _groupId: 
+    _isTextExpanded: 1
+    _customSize: {x: 0, y: 0}
+    _choices: []
+    _legacyName: 
+  - _id: Refused
+    _typeId: Text
+    _text: Then the village waits.
+    _speaker: Elder Moss
+    _undoOnRewind: 0
+    _position: {x: 1920, y: 300}
+    _groupId: 
+    _isTextExpanded: 1
+    _customSize: {x: 0, y: 0}
+    _choices: []
+    _legacyName: 
+  - _id: Closing
+    _typeId: Text
+    _text: An owl watches from the beam.
+    _speaker: 
+    _undoOnRewind: 0
+    _position: {x: 2880, y: 0}
+    _groupId: 
+    _isTextExpanded: 1
+    _customSize: {x: 0, y: 0}
+    _choices: []
+    _legacyName: 
+  - _id: Bg_Scene
+    _typeId: Event
+    _text: 
+    _speaker: 
+    _undoOnRewind: 1
+    _position: {x: 0, y: 520}
+    _groupId: 
+    _isTextExpanded: 1
+    _customSize: {x: 0, y: 0}
+    _choices: []
+    _legacyName: 
+  - _id: Bridge_1
+    _typeId: Bridge
+    _text: 
+    _speaker: 
+    _undoOnRewind: 0
+    _position: {x: 2500, y: -160}
+    _groupId: 
+    _isTextExpanded: 1
+    _customSize: {x: 0, y: 0}
+    _choices: []
+    _legacyName: 
+  - _id: Save_Progress
+    _typeId: Event
+    _text: 
+    _speaker: 
+    _undoOnRewind: 0
+    _position: {x: 2880, y: 520}
+    _groupId: 
+    _isTextExpanded: 1
+    _customSize: {x: 0, y: 0}
+    _choices: []
+    _legacyName: 
+  _groups:
+  - _id: 7ec75f7f-1109-46e4-bd8e-20ca73a7aa08
+    _title: Introduction
+    _position: {x: -40, y: -80}
+    _nodeIds:
+    - Greeting
+    - Reply
+    - Request
+  _connections:
+  - _id: b8d36848-991d-429b-9405-b850e2a391fa
+    _sourceNodeId: Greeting
+    _sourcePortId: exit
+    _targetNodeId: Reply
+    _targetPortId: enter
+    _kind: 0
+  - _id: 5b2571e5-4b09-46ba-a59c-e702bf02f053
+    _sourceNodeId: Reply
+    _sourcePortId: exit
+    _targetNodeId: Request
+    _targetPortId: enter
+    _kind: 0
+  - _id: 32593bcb-c559-4ed0-86ed-739445bae4fc
+    _sourceNodeId: Request
+    _sourcePortId: exit
+    _targetNodeId: Decision
+    _targetPortId: enter
+    _kind: 0
+  - _id: f913e4ac-c522-4a12-8989-80118edb7ba7
+    _sourceNodeId: Decision
+    _sourcePortId: choice:agree001:exit
+    _targetNodeId: Accepted
+    _targetPortId: enter
+    _kind: 0
+  - _id: a8ea8492-167b-4956-85e3-5141e1499459
+    _sourceNodeId: Decision
+    _sourcePortId: choice:refuse01:exit
+    _targetNodeId: Refused
+    _targetPortId: enter
+    _kind: 0
+  - _id: 4f12c314-8aef-4719-96fe-c275d8ee27a3
+    _sourceNodeId: Decision
+    _sourcePortId: fallback
+    _targetNodeId: Refused
+    _targetPortId: enter
+    _kind: 0
+  - _id: 14843f6a-a1c9-443f-b58c-41f21b4cfc81
+    _sourceNodeId: Refused
+    _sourcePortId: exit
+    _targetNodeId: Closing
+    _targetPortId: enter
+    _kind: 0
+  - _id: bd181d9e-a990-406f-8ae2-3673f4b2d55f
+    _sourceNodeId: Greeting
+    _sourcePortId: onStart
+    _targetNodeId: Bg_Scene
+    _targetPortId: attach
+    _kind: 1
+  - _id: f6672212-a203-48ce-8804-7654636cf9c8
+    _sourceNodeId: Accepted
+    _sourcePortId: exit
+    _targetNodeId: Bridge_1
+    _targetPortId: w:in
+    _kind: 0
+  - _id: 7d427e89-b56a-4f49-9226-74710c185130
+    _sourceNodeId: Bridge_1
+    _sourcePortId: e:out
+    _targetNodeId: Closing
+    _targetPortId: enter
+    _kind: 0
+  - _id: cff00fe2-22af-4e73-b939-ee5f41b54f48
+    _sourceNodeId: Closing
+    _sourcePortId: onEnd
+    _targetNodeId: Save_Progress
+    _targetPortId: attach
+    _kind: 1

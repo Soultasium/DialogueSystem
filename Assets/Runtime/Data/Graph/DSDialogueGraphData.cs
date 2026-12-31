@@ -8,7 +8,7 @@ namespace AnimaForge.Dialogues.Runtime.Data
     /// Complete dialogue graph data stored in a single ScriptableObject.
     /// This structure is designed to be easily serializable to JSON.
     /// </summary>
-    [CreateAssetMenu(fileName = "NewDialogueGraph", menuName = "Dialogue System/Dialogue Graph", order = 1)]
+    [CreateAssetMenu(fileName = "NewDialogueGraph", menuName = "Dialogue System/Dialogue Graph", order = 10)]
     public class DSDialogueGraphData : ScriptableObject
     {
         /// <summary>

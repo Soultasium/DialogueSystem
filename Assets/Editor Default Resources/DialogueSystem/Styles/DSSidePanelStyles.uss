@@ -418,3 +418,89 @@ Button:active
     margin-left: 4px;
     -unity-font-style: italic;
 }
+
+/* A graph is being dragged over the bar. */
+.ds-toolbar__main-container--drop {
+    border-width: 2px;
+    border-color: rgb(86, 156, 214);
+    background-color: rgb(36, 52, 70);
+}
+
+/* Folders of the graph list. */
+.ds-graph-folder__header {
+    flex-direction: row;
+    align-items: center;
+    height: 28px;
+    margin-bottom: 2px;
+    padding-left: 4px;
+    border-radius: 4px;
+    background-color: rgb(56, 56, 62);
+}
+
+.ds-graph-folder__header:hover {
+    background-color: rgb(70, 70, 78);
+}
+
+.ds-graph-folder__arrow {
+    width: 14px;
+    color: rgb(160, 160, 168);
+    -unity-text-align: middle-center;
+}
+
+.ds-graph-folder__icon {
+    width: 16px;
+    height: 16px;
+    margin-left: 2px;
+    margin-right: 6px;
+}
+
+.ds-graph-folder__name {
+    flex-grow: 1;
+    color: rgb(184, 184, 192);
+    -unity-font-style: bold;
+}
+
+.ds-graph-folder__content {
+    padding-left: 14px;
+}
+
+/* On the way to the open graph. */
+.ds-graph-folder--active-path > .ds-graph-folder__header {
+    background-color: rgb(78, 64, 36);
+}
+
+.ds-graph-folder--active-path > .ds-graph-folder__header:hover {
+    background-color: rgb(98, 80, 44);
+}
+
+.ds-graph-folder--active-path > .ds-graph-folder__header > .ds-graph-folder__arrow {
+    color: rgb(214, 190, 130);
+}
+
+.ds-graph-folder--active-path > .ds-graph-folder__header > .ds-graph-folder__name {
+    color: rgb(238, 218, 164);
+}
+
+/* Where a dragged graph of the list would be moved to. */
+.ds-graph-folder--drop {
+    border-width: 1px;
+    border-radius: 4px;
+    border-color: rgb(120, 200, 120);
+    background-color: rgba(80, 160, 80, 0.15);
+}
+
+/* Search of the graph list. */
+.ds-toolbar__search-field {
+    flex-shrink: 0;
+    height: 24px;
+    margin-bottom: 6px;
+}
+
+.ds-toolbar__no-results {
+    color: rgb(140, 140, 146);
+    -unity-text-align: middle-center;
+}
+
+.ds-graph-list--filtered-out {
+    display: none;
+}

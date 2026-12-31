@@ -1,0 +1,208 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 45133521cf2aa8a4daf3b088d1d825dd, type: 3}
+  m_Name: Court Jester
+  m_EditorClassIdentifier: AnimaForge.Dialogues.Runtime::AnimaForge.Dialogues.Runtime.Data.DSDialogueGraphData
+  _graphId: b991928f-462e-46aa-95dd-beb58ee846fb
+  _graphName: Court Jester
+  _lastModifiedTimestamp: 1798731119
+  _version: 2
+  _nodes:
+  - _id: Greeting
+    _typeId: Text
+    _text: A riddle for the newcomer!
+    _speaker: Fennick
+    _undoOnRewind: 0
+    _position: {x: 0, y: 0}
+    _groupId: 9deb87a4-2783-4886-9291-6c3c45a82892
+    _isTextExpanded: 1
+    _customSize: {x: 350, y: 400}
+    _choices: []
+    _legacyName: 
+  - _id: Reply
+    _typeId: Text
+    _text: Ask it, then.
+    _speaker: Player
+    _undoOnRewind: 0
+    _position: {x: 480, y: 0}
+    _groupId: 9deb87a4-2783-4886-9291-6c3c45a82892
+    _isTextExpanded: 1
+    _customSize: {x: 350, y: 400}
+    _choices: []
+    _legacyName: 
+  - _id: Request
+    _typeId: Text
+    _text: Will you guess?
+    _speaker: Fennick
+    _undoOnRewind: 0
+    _position: {x: 960, y: 0}
+    _groupId: 9deb87a4-2783-4886-9291-6c3c45a82892
+    _isTextExpanded: 1
+    _customSize: {x: 350, y: 400}
+    _choices: []
+    _legacyName: 
+  - _id: Decision
+    _typeId: Choice
+    _text: Dialogue text
+    _speaker: 
+    _undoOnRewind: 0
+    _position: {x: 1440, y: 0}
+    _groupId: 
+    _isTextExpanded: 1
+    _customSize: {x: 350, y: 0}
+    _choices:
+    - _id: agree001
+      _text: I will try.
+    - _id: refuse01
+      _text: No riddles.
+    _legacyName: 
+  - _id: Accepted
+    _typeId: Text
+    _text: Wrong! But bravely wrong.
+    _speaker: Fennick
+    _undoOnRewind: 0
+    _position: {x: 1920, y: -260}
+    _groupId: 
+    _isTextExpanded: 1
+    _customSize: {x: 350, y: 400}
+    _choices: []
+    _legacyName: 
+  - _id: Refused
+    _typeId: Text
+    _text: How dreary you are.
+    _speaker: Fennick
+    _undoOnRewind: 0
+    _position: {x: 1920, y: 300}
+    _groupId: 
+    _isTextExpanded: 1
+    _customSize: {x: 350, y: 400}
+    _choices: []
+    _legacyName: 
+  - _id: Bg_Scene
+    _typeId: Event
+    _text: Dialogue text
+    _speaker: 
+    _undoOnRewind: 1
+    _position: {x: 0, y: 520}
+    _groupId: 
+    _isTextExpanded: 1
+    _customSize: {x: 220, y: 96}
+    _choices: []
+    _legacyName: 
+  - _id: Save_Progress
+    _typeId: Event
+    _text: Dialogue text
+    _speaker: 
+    _undoOnRewind: 0
+    _position: {x: 2880, y: 520}
+    _groupId: 
+    _isTextExpanded: 1
+    _customSize: {x: 220, y: 96}
+    _choices: []
+    _legacyName: 
+  - _id: Closing
+    _typeId: Text
+    _text: Bells jingle away.
+    _speaker: 
+    _undoOnRewind: 0
+    _position: {x: 2850, y: 0}
+    _groupId: 
+    _isTextExpanded: 1
+    _customSize: {x: 350, y: 400}
+    _choices: []
+    _legacyName: 
+  - _id: Bridge_1
+    _typeId: Bridge
+    _text: Dialogue text
+    _speaker: 
+    _undoOnRewind: 0
+    _position: {x: 2307, y: 21}
+    _groupId: 
+    _isTextExpanded: 1
+    _customSize: {x: 72, y: 72}
+    _choices: []
+    _legacyName: 
+  _groups:
+  - _id: 9deb87a4-2783-4886-9291-6c3c45a82892
+    _title: Introduction
+    _position: {x: -25, y: -59}
+    _nodeIds:
+    - Greeting
+    - Reply
+    - Request
+  _connections:
+  - _id: 353826f8-f249-48da-813e-387901ab9492
+    _sourceNodeId: Greeting
+    _sourcePortId: exit
+    _targetNodeId: Reply
+    _targetPortId: enter
+    _kind: 0
+  - _id: 3ed781ee-67f3-45af-b98c-037fbe777682
+    _sourceNodeId: Reply
+    _sourcePortId: exit
+    _targetNodeId: Request
+    _targetPortId: enter
+    _kind: 0
+  - _id: 87840d66-56d2-4c1e-b564-8dfcf676a173
+    _sourceNodeId: Request
+    _sourcePortId: exit
+    _targetNodeId: Decision
+    _targetPortId: enter
+    _kind: 0
+  - _id: e0c69031-2fb8-4bec-808f-923525b65e1d
+    _sourceNodeId: Decision
+    _sourcePortId: choice:agree001:exit
+    _targetNodeId: Accepted
+    _targetPortId: enter
+    _kind: 0
+  - _id: 475228a2-835d-4494-a374-a85ed530ac41
+    _sourceNodeId: Decision
+    _sourcePortId: choice:refuse01:exit
+    _targetNodeId: Refused
+    _targetPortId: enter
+    _kind: 0
+  - _id: d23feaf2-2a35-470d-bc24-4d225cde644e
+    _sourceNodeId: Decision
+    _sourcePortId: fallback
+    _targetNodeId: Refused
+    _targetPortId: enter
+    _kind: 0
+  - _id: 8bf6f8e6-8ef7-461f-9828-358608056af9
+    _sourceNodeId: Refused
+    _sourcePortId: exit
+    _targetNodeId: Closing
+    _targetPortId: enter
+    _kind: 0
+  - _id: d9327fce-1e7e-443b-9b2b-20d696f38ab2
+    _sourceNodeId: Greeting
+    _sourcePortId: onStart
+    _targetNodeId: Bg_Scene
+    _targetPortId: attach
+    _kind: 1
+  - _id: 61ecfcc6-c7ef-47c3-a4e9-e7fcd33eb761
+    _sourceNodeId: Accepted
+    _sourcePortId: exit
+    _targetNodeId: Bridge_1
+    _targetPortId: w:in
+    _kind: 0
+  - _id: 5c9b9192-bb54-4e44-bd2b-b14d7203245e
+    _sourceNodeId: Bridge_1
+    _sourcePortId: e:out
+    _targetNodeId: Closing
+    _targetPortId: enter
+    _kind: 0
+  - _id: 3c593f2f-b971-459c-ae36-a2b7e8e6d7af
+    _sourceNodeId: Closing
+    _sourcePortId: onEnd
+    _targetNodeId: Save_Progress
+    _targetPortId: attach
+    _kind: 1

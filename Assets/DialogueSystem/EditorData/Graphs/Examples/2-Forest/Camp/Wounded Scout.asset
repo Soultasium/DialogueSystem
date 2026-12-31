@@ -1,0 +1,208 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 45133521cf2aa8a4daf3b088d1d825dd, type: 3}
+  m_Name: Wounded Scout
+  m_EditorClassIdentifier: AnimaForge.Dialogues.Runtime::AnimaForge.Dialogues.Runtime.Data.DSDialogueGraphData
+  _graphId: e6522ef6-0615-4f7b-a663-ee2590be655f
+  _graphName: Wounded Scout
+  _lastModifiedTimestamp: 1798731002
+  _version: 2
+  _nodes:
+  - _id: Greeting
+    _typeId: Text
+    _text: Stay back. Oh, a friend.
+    _speaker: Teren
+    _undoOnRewind: 0
+    _position: {x: 0, y: 0}
+    _groupId: f46a7b5a-ab27-4a02-85df-0697dacf0381
+    _isTextExpanded: 1
+    _customSize: {x: 0, y: 0}
+    _choices: []
+    _legacyName: 
+  - _id: Reply
+    _typeId: Text
+    _text: What happened to you?
+    _speaker: Player
+    _undoOnRewind: 0
+    _position: {x: 480, y: 0}
+    _groupId: f46a7b5a-ab27-4a02-85df-0697dacf0381
+    _isTextExpanded: 1
+    _customSize: {x: 0, y: 0}
+    _choices: []
+    _legacyName: 
+  - _id: Request
+    _typeId: Text
+    _text: Can you bind this leg?
+    _speaker: Teren
+    _undoOnRewind: 0
+    _position: {x: 960, y: 0}
+    _groupId: f46a7b5a-ab27-4a02-85df-0697dacf0381
+    _isTextExpanded: 1
+    _customSize: {x: 0, y: 0}
+    _choices: []
+    _legacyName: 
+  - _id: Decision
+    _typeId: Choice
+    _text: 
+    _speaker: 
+    _undoOnRewind: 0
+    _position: {x: 1440, y: 0}
+    _groupId: 
+    _isTextExpanded: 1
+    _customSize: {x: 0, y: 0}
+    _choices:
+    - _id: agree001
+      _text: Hold still.
+    - _id: refuse01
+      _text: I am no healer.
+    _legacyName: 
+  - _id: Accepted
+    _typeId: Text
+    _text: That will get me home.
+    _speaker: Teren
+    _undoOnRewind: 0
+    _position: {x: 1920, y: -260}
+    _groupId: 
+    _isTextExpanded: 1
+    _customSize: {x: 0, y: 0}
+    _choices: []
+    _legacyName: 
+  - _id: Refused
+    _typeId: Text
+    _text: Then send one, quickly.
+    _speaker: Teren
+    _undoOnRewind: 0
+    _position: {x: 1920, y: 300}
+    _groupId: 
+    _isTextExpanded: 1
+    _customSize: {x: 0, y: 0}
+    _choices: []
+    _legacyName: 
+  - _id: Closing
+    _typeId: Text
+    _text: Branches creak overhead.
+    _speaker: 
+    _undoOnRewind: 0
+    _position: {x: 2880, y: 0}
+    _groupId: 
+    _isTextExpanded: 1
+    _customSize: {x: 0, y: 0}
+    _choices: []
+    _legacyName: 
+  - _id: Bg_Scene
+    _typeId: Event
+    _text: 
+    _speaker: 
+    _undoOnRewind: 1
+    _position: {x: 0, y: 520}
+    _groupId: 
+    _isTextExpanded: 1
+    _customSize: {x: 0, y: 0}
+    _choices: []
+    _legacyName: 
+  - _id: Bridge_1
+    _typeId: Bridge
+    _text: 
+    _speaker: 
+    _undoOnRewind: 0
+    _position: {x: 2500, y: -160}
+    _groupId: 
+    _isTextExpanded: 1
+    _customSize: {x: 0, y: 0}
+    _choices: []
+    _legacyName: 
+  - _id: Save_Progress
+    _typeId: Event
+    _text: 
+    _speaker: 
+    _undoOnRewind: 0
+    _position: {x: 2880, y: 520}
+    _groupId: 
+    _isTextExpanded: 1
+    _customSize: {x: 0, y: 0}
+    _choices: []
+    _legacyName: 
+  _groups:
+  - _id: f46a7b5a-ab27-4a02-85df-0697dacf0381
+    _title: Introduction
+    _position: {x: -40, y: -80}
+    _nodeIds:
+    - Greeting
+    - Reply
+    - Request
+  _connections:
+  - _id: 00153de8-4de6-40fc-9b9b-5393e0703e67
+    _sourceNodeId: Greeting
+    _sourcePortId: exit
+    _targetNodeId: Reply
+    _targetPortId: enter
+    _kind: 0
+  - _id: 229f9c15-1a21-4bb0-a0e9-7d17093821bc
+    _sourceNodeId: Reply
+    _sourcePortId: exit
+    _targetNodeId: Request
+    _targetPortId: enter
+    _kind: 0
+  - _id: 049f3f6f-78a4-458d-8ca6-ea75bec5e859
+    _sourceNodeId: Request
+    _sourcePortId: exit
+    _targetNodeId: Decision
+    _targetPortId: enter
+    _kind: 0
+  - _id: 7aeffecb-d441-4b2a-a838-71681964d343
+    _sourceNodeId: Decision
+    _sourcePortId: choice:agree001:exit
+    _targetNodeId: Accepted
+    _targetPortId: enter
+    _kind: 0
+  - _id: 0109012b-a0fa-49dc-b69e-19c5cd99db6f
+    _sourceNodeId: Decision
+    _sourcePortId: choice:refuse01:exit
+    _targetNodeId: Refused
+    _targetPortId: enter
+    _kind: 0
+  - _id: 043cb587-0300-4522-849e-d766ea6bf55a
+    _sourceNodeId: Decision
+    _sourcePortId: fallback
+    _targetNodeId: Refused
+    _targetPortId: enter
+    _kind: 0
+  - _id: 4cbc0f74-9d02-4d8e-a639-79500f9ce6c0
+    _sourceNodeId: Refused
+    _sourcePortId: exit
+    _targetNodeId: Closing
+    _targetPortId: enter
+    _kind: 0
+  - _id: c11e3a09-90a4-476c-978e-51dc0072a96d
+    _sourceNodeId: Greeting
+    _sourcePortId: onStart
+    _targetNodeId: Bg_Scene
+    _targetPortId: attach
+    _kind: 1
+  - _id: f9a3e561-c203-40ef-a8ef-70425809c63f
+    _sourceNodeId: Accepted
+    _sourcePortId: exit
+    _targetNodeId: Bridge_1
+    _targetPortId: w:in
+    _kind: 0
+  - _id: db367df6-b9d8-4c47-b971-26c56964780d
+    _sourceNodeId: Bridge_1
+    _sourcePortId: e:out
+    _targetNodeId: Closing
+    _targetPortId: enter
+    _kind: 0
+  - _id: c9183686-712a-4f1c-9f16-0b7efad16c1d
+    _sourceNodeId: Closing
+    _sourcePortId: onEnd
+    _targetNodeId: Save_Progress
+    _targetPortId: attach
+    _kind: 1

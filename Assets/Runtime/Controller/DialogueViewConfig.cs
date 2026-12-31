@@ -5,7 +5,7 @@ namespace AnimaForge.Dialogues.Runtime
     /// <summary>
     /// Developer settings of a dialogue presentation. Views that behave differently use their own asset.
     /// </summary>
-    [CreateAssetMenu(fileName = "DialogueViewConfig", menuName = "Dialogue System/View Config", order = 4)]
+    [CreateAssetMenu(fileName = "DialogueViewConfig", menuName = "Dialogue System/View Config", order = 50)]
     public class DialogueViewConfig : ScriptableObject
     {
         [Header("Text appearing")]

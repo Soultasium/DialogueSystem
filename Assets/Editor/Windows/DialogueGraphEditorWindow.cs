@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Linq;
 using AnimaForge.Dialogues.Editor.Data.Config;
 using AnimaForge.Dialogues.Editor.Data.Save;
 using AnimaForge.Dialogues.Editor.Elements;
@@ -31,6 +33,11 @@ namespace AnimaForge.Dialogues.Editor.Windows
 
         // Core systems
         private DSEditorConfig _config;
+        private GraphOpener _opener;
+
+        // Collected while Unity imports, handled right after.
+        private readonly List<(string from, string to)> _pendingMoves = new List<(string from, string to)>();
+        private bool _isListRefreshPending;
         private GraphSession _session;
         private GraphRepository _repository;
         private GraphViewBridge _bridge;
@@ -100,12 +107,59 @@ namespace AnimaForge.Dialogues.Editor.Windows
             return window;
         }
 
+        /// <summary>
+        /// Show a graph asset in the editor: in the window that has it open, else in one that is open, else in a new
+        /// one. Unsaved changes of the graph being replaced are asked about.
+        /// </summary>
+        public static void Show(DSDialogueGraphData graph)
+        {
+            string path = AssetDatabase.GetAssetPath(graph);
+
+            if (string.IsNullOrEmpty(path))
+                return;
+
+            DialogueGraphEditorWindow[] windows = Resources.FindObjectsOfTypeAll<DialogueGraphEditorWindow>();
+
+            DialogueGraphEditorWindow window =
+                windows.FirstOrDefault(w => w._session != null && w._session.CurrentGraphPath == path) ??
+                windows.FirstOrDefault();
+
+            if (window == null)
+            {
+                OpenWindow();
+                window = Resources.FindObjectsOfTypeAll<DialogueGraphEditorWindow>().First();
+            }
+
+            window.Show();
+            window.Focus();
+            window.ShowGraph(graph, path);
+        }
+
+        private void ShowGraph(DSDialogueGraphData graph, string path)
+        {
+            _opener.Open(graph);
+
+            // Not the case when the user chose to keep the graph that was open.
+            if (_session.CurrentGraphPath != path)
+                return;
+
+            _sideToolbar.RefreshGraphList();
+            _sideToolbar.SetActiveGraph(path);
+            _sideToolbar.FocusActiveGraph();
+
+            // The nodes have no size until the next layout.
+            _graphView.schedule.Execute(() => _graphView.FrameAll()).StartingIn(100);
+        }
+
         private void OnEnable()
         {
             rootVisualElement.Clear();
             
             InitializeSystems();
             BuildUI();
+
+            GraphAssetWatcher.Moved += OnAssetsMoved;
+            GraphAssetWatcher.Changed += OnAssetsChanged;
             
             EditorApplication.update += OnEditorUpdate;
             EditorApplication.wantsToQuit += OnWantsToQuit;
@@ -216,6 +270,10 @@ namespace AnimaForge.Dialogues.Editor.Windows
             
             EditorApplication.update -= OnEditorUpdate;
             EditorApplication.wantsToQuit -= OnWantsToQuit;
+            GraphAssetWatcher.Moved -= OnAssetsMoved;
+            GraphAssetWatcher.Changed -= OnAssetsChanged;
+            EditorApplication.delayCall -= RefreshAfterAssetChanges;
+            _isListRefreshPending = false;
             
             // Unsubscribe from graph modifications
             if (_graphView != null)
@@ -269,7 +327,9 @@ namespace AnimaForge.Dialogues.Editor.Windows
             switch (option)
             {
                 case 0: // Save
-                    OnSaveRequested();
+                    if (!SaveCurrentGraph())
+                        return false;
+
                     _isClosing = true;
                     return true;
                 case 1: // Cancel - don't quit
@@ -309,6 +369,7 @@ namespace AnimaForge.Dialogues.Editor.Windows
             _config = DSEditorConfigProvider.GetConfig();
             _repository = new GraphRepository(_config);
             _session = new GraphSession(_config);
+            _opener = new GraphOpener(_config, _session, new EditorGraphOpenDialogs(), SaveCurrentGraph);
             
             // Subscribe to session events
             _session.OnDirtyStateChanged += OnDirtyStateChanged;
@@ -519,6 +580,8 @@ namespace AnimaForge.Dialogues.Editor.Windows
             _sideToolbar.OnSaveAsRequested += OnSaveAsRequested;
             _sideToolbar.OnExportRequested += OnExportRequested;
             _sideToolbar.OnRenameRequested += OnRenameRequested;
+            _sideToolbar.AcceptGraphDrops(_opener.FindGraphs, OnGraphsDropped);
+            _sideToolbar.OnMoveRequested += OnMoveRequested;
         }
 
         /// <summary>
@@ -587,12 +650,8 @@ namespace AnimaForge.Dialogues.Editor.Windows
             if (string.IsNullOrEmpty(graphPath))
                 return;
             
-            // Check for unsaved changes before switching
-            if (_session?.IsDirty == true)
-            {
-                if (!ShowUnsavedChangesDialog())
-                    return;
-            }
+            if (!_opener.TryLeaveCurrent())
+                return;
                 
             if (_session.LoadGraph(graphPath))
             {
@@ -604,12 +663,8 @@ namespace AnimaForge.Dialogues.Editor.Windows
 
         private void OnGraphSelectedFromToolbar(string graphPath)
         {
-            // Check for unsaved changes before switching
-            if (_session?.IsDirty == true)
-            {
-                if (!ShowUnsavedChangesDialog())
-                    return;
-            }
+            if (!_opener.TryLeaveCurrent())
+                return;
             
             if (_session.LoadGraph(graphPath))
             {
@@ -619,12 +674,8 @@ namespace AnimaForge.Dialogues.Editor.Windows
 
         private void OnNewGraphRequested()
         {
-            // Check for unsaved changes before creating new
-            if (_session?.IsDirty == true)
-            {
-                if (!ShowUnsavedChangesDialog())
-                    return;
-            }
+            if (!_opener.TryLeaveCurrent())
+                return;
             
             string uniqueName = _repository.GetUniqueGraphName(DEFAULT_GRAPH_NAME);
             _session.CreateNewGraph(uniqueName);
@@ -633,19 +684,23 @@ namespace AnimaForge.Dialogues.Editor.Windows
             _sideToolbar.SetCurrentUnsavedGraph(uniqueName, _session.IsDirty);
         }
 
-        private void OnSaveRequested()
+        private void OnSaveRequested() => SaveCurrentGraph();
+
+        // False when nothing was saved: the save failed, or the user closed the file dialog.
+        private bool SaveCurrentGraph()
         {
             if (_session == null || !_session.HasGraph)
-                return;
+                return false;
                 
             // Sync view to data before saving
             _bridge?.SaveViewToGraph();
             
-            if (_session.Save())
-            {
-                _sideToolbar.RefreshGraphList();
-                _sideToolbar.SetActiveGraph(_session.CurrentGraphPath);
-            }
+            if (!_session.Save())
+                return false;
+
+            _sideToolbar.RefreshGraphList();
+            _sideToolbar.SetActiveGraph(_session.CurrentGraphPath);
+            return true;
         }
 
         private void OnSaveAsRequested()
@@ -853,26 +908,91 @@ namespace AnimaForge.Dialogues.Editor.Windows
             }
         }
 
-        private bool ShowUnsavedChangesDialog()
+        // Follow the open graph at once, so that no save can go to its old place.
+        private void OnAssetsMoved(IReadOnlyList<(string from, string to)> moves)
         {
-            int option = EditorUtility.DisplayDialogComplex(
-                "Unsaved Changes",
-                "The current graph has unsaved changes. What would you like to do?",
-                "Save",
-                "Cancel",
-                "Don't Save");
-
-            switch (option)
+            foreach ((string from, string to) in moves)
             {
-                case 0: // Save
-                    OnSaveRequested();
-                    return true;
-                case 1: // Cancel
-                    return false;
-                case 2: // Don't Save
-                    return true;
-                default:
-                    return false;
+                _session.OnGraphMoved(from, to);
+                _sideToolbar.FollowMove(from, to);
+                _pendingMoves.Add((from, to));
+            }
+        }
+
+        private void OnAssetsChanged(IReadOnlyList<string> paths)
+        {
+            // Graphs and folders matter; the auto-save writes its own files every so often.
+            bool concernsList = paths.Any(path =>
+                (path.EndsWith(".asset") || !System.IO.Path.HasExtension(path) || AssetDatabase.IsValidFolder(path)) &&
+                !path.StartsWith(_config.TempPath + "/"));
+
+            if (!concernsList || _isListRefreshPending)
+                return;
+
+            _isListRefreshPending = true;
+            EditorApplication.delayCall += RefreshAfterAssetChanges;
+        }
+
+        private void RefreshAfterAssetChanges()
+        {
+            _isListRefreshPending = false;
+
+            foreach ((string from, string to) in _pendingMoves)
+            {
+                var graph = AssetDatabase.LoadAssetAtPath<DSDialogueGraphData>(to);
+
+                if (GraphRepository.FollowFileRename(graph, from, to))
+                {
+                    EditorUtility.SetDirty(graph);
+                    AssetDatabase.SaveAssetIfDirty(graph);
+                }
+            }
+
+            bool moved = _pendingMoves.Count > 0;
+            _pendingMoves.Clear();
+
+            _sideToolbar.RefreshGraphList();
+
+            if (!moved || !_session.HasGraph)
+                return;
+
+            _sideToolbar.UpdateDisplayedGraphName(_session.CurrentGraphName, _session.IsDirty);
+            UpdateWindowTitle();
+            PersistCurrentState();
+        }
+
+        private void OnMoveRequested(string path, string folder)
+        {
+            string newPath = _repository.MoveGraph(path, folder, out string error);
+
+            if (newPath == null)
+            {
+                ShowNotification(new GUIContent(error));
+                return;
+            }
+
+            bool isOpenGraph = _session.CurrentGraphPath == path;
+            _session.OnGraphMoved(path, newPath);
+
+            if (isOpenGraph)
+                PersistCurrentState();
+
+            _sideToolbar.OnGraphMoved(path, newPath);
+        }
+
+        private void OnGraphsDropped(IReadOnlyList<DSDialogueGraphData> graphs)
+        {
+            if (graphs.Count > 1)
+                ShowNotification(new GUIContent($"Several graphs dropped: opening '{graphs[0].GraphName}'."));
+
+            string path = AssetDatabase.GetAssetPath(graphs[0]);
+            _opener.Open(graphs[0]);
+
+            // Show it in the list, also when it was open already. The asset may be newer than the list.
+            if (_session.CurrentGraphPath == path)
+            {
+                _sideToolbar.RefreshGraphList();
+                _sideToolbar.SetActiveGraph(path);
             }
         }
 

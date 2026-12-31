@@ -7,7 +7,7 @@ namespace AnimaForge.Dialogues.Runtime
     /// Which input actions control a dialogue. Rebind them in the .inputactions asset, or point to your own
     /// actions. An empty reference turns that shortcut off; clicking the view always works.
     /// </summary>
-    [CreateAssetMenu(fileName = "DialogueInputConfig", menuName = "Dialogue System/Input Config", order = 5)]
+    [CreateAssetMenu(fileName = "DialogueInputConfig", menuName = "Dialogue System/Input Config", order = 60)]
     public class DialogueInputConfig : ScriptableObject
     {
         [Tooltip("Button: goes on.")]

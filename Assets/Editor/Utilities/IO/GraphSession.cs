@@ -97,6 +97,11 @@ namespace AnimaForge.Dialogues.Editor.Utilities.IO
             // Create a working copy
             _currentGraphData = loadedGraph.Clone();
             KeepAlive(_currentGraphData);
+
+            // Graphs made with the Create menu have no name; it is written on the next save.
+            if (string.IsNullOrWhiteSpace(_currentGraphData.GraphName))
+                _currentGraphData.SetGraphName(GraphRepository.GetDisplayName(_currentGraphData, assetPath));
+
             _currentGraphPath = assetPath;
             _isNewGraph = false;
             _lastSavedState = loadedGraph.Clone();
@@ -106,6 +111,20 @@ namespace AnimaForge.Dialogues.Editor.Utilities.IO
             OnGraphLoaded?.Invoke(_currentGraphData);
             
             return true;
+        }
+
+        /// <summary>
+        /// Tell the session an asset moved, so the next save of the open graph goes to its new place.
+        /// </summary>
+        public void OnGraphMoved(string oldPath, string newPath)
+        {
+            string moved = GraphRepository.Relocate(_currentGraphPath, oldPath, newPath);
+
+            if (moved == _currentGraphPath)
+                return;
+
+            GraphRepository.FollowFileRename(_currentGraphData, _currentGraphPath, moved);
+            _currentGraphPath = moved;
         }
 
         /// <summary>
@@ -393,7 +412,7 @@ namespace AnimaForge.Dialogues.Editor.Utilities.IO
                 try
                 {
                     string directory = Path.GetDirectoryName(_currentGraphPath);
-                    string newPath = Path.Combine(directory, $"{newName}.asset");
+                    string newPath = Path.Combine(directory, $"{newName}.asset").Replace('\\', '/');
                     
                     // Only rename if the path actually changes
                     if (_currentGraphPath != newPath)

@@ -8,7 +8,7 @@ namespace AnimaForge.Dialogues.Runtime
     /// The speakers a game knows in advance. Nodes may also name speakers that are not listed here;
     /// those are shown with <see cref="DefaultColor"/>.
     /// </summary>
-    [CreateAssetMenu(fileName = "SpeakerDatabase", menuName = "Dialogue System/Speaker Database", order = 3)]
+    [CreateAssetMenu(fileName = "SpeakerDatabase", menuName = "Dialogue System/Speaker Database", order = 40)]
     public class SpeakerDatabase : ScriptableObject
     {
         public Color DefaultColor = Color.white;

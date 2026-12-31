@@ -12,7 +12,7 @@ namespace AnimaForge.Dialogues.Runtime.Data
     /// to it from scenes and prefabs stay valid. Do not edit it by hand: the next export overwrites it.
     /// </para>
     /// </summary>
-    [CreateAssetMenu(fileName = "NewDialogueGraphAsset", menuName = "Dialogue System/Dialogue Graph Asset", order = 2)]
+    [CreateAssetMenu(fileName = "NewDialogueGraphAsset", menuName = "Dialogue System/Dialogue Graph Asset", order = 30)]
     public class DialogueGraphAsset : ScriptableObject
     {
         public string GraphName;
