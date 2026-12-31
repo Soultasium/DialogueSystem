@@ -85,6 +85,10 @@ namespace AnimaForge.Dialogues.UGUI
 
         public virtual bool CanScrollText(bool down) => false;
 
+        public virtual void SetRewindAvailable(bool available)
+        {
+        }
+
         public virtual bool TryScrollToEnd() => false;
 
         public virtual void OnPointerClick(PointerEventData eventData)

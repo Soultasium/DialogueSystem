@@ -32,3 +32,9 @@ MonoBehaviour:
     Side: 0
     IsPlayer: 0
     Portrait: {fileID: 21300000, guid: 45aecc57551daed4bbce832990be29ba, type: 3}
+  - Id: Mira
+    DisplayName: 
+    Color: {r: 0.96, g: 0.72, b: 0.28, a: 1}
+    Side: 0
+    IsPlayer: 0
+    Portrait: {fileID: 0}

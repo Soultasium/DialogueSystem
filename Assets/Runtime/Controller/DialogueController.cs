@@ -207,6 +207,7 @@ namespace AnimaForge.Dialogues.Runtime
         private void HandleStarted()
         {
             _lines.Clear();
+            _view.SetRewindAvailable(_config.AllowRewind);
             _view.Show();
         }
 

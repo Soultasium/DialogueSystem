@@ -284,6 +284,17 @@ namespace AnimaForge.Dialogues.Tests.Editor
             Assert.AreEqual("A", _runner.CurrentNode.Id);
         }
 
+        [TestCase(true)]
+        [TestCase(false)]
+        public void Start_TellsTheViewWhetherRewindIsAvailable(bool allowed)
+        {
+            _config.AllowRewind = allowed;
+
+            Play();
+
+            Assert.AreEqual(allowed, _view.RewindAvailable);
+        }
+
         [Test]
         public void End_HidesTheView()
         {
@@ -346,6 +357,9 @@ namespace AnimaForge.Dialogues.Tests.Editor
             }
 
             public bool CanScrollText(bool down) => Scrollable;
+
+            public bool? RewindAvailable;
+            public void SetRewindAvailable(bool available) => RewindAvailable = available;
 
             public bool HasHiddenText;
 

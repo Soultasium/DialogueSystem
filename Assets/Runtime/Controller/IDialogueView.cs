@@ -54,6 +54,12 @@ namespace AnimaForge.Dialogues.Runtime
         bool CanScrollText(bool down);
 
         /// <summary>
+        /// Told when a dialogue starts whether the player may rewind it, for a view that would otherwise use the
+        /// mouse wheel itself.
+        /// </summary>
+        void SetRewindAvailable(bool available);
+
+        /// <summary>
         /// If text is still hidden below, scroll to its end and return true. The player sees all of it before
         /// the dialogue goes on.
         /// </summary>

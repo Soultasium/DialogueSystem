@@ -16,7 +16,7 @@ MonoBehaviour:
   DefaultTextSpeed: 40
   InstantTextSpeed: 120
   TypingSound: {fileID: 8300000, guid: d252fcf4bec13dc4e922c2622322efd4, type: 3}
-  TypingSoundVolume: 0.5
+  TypingSoundVolume: 0.7
   CharactersPerSound: 2
   AllowSkip: 1
   SkipSecondsPerLine: 0.03
