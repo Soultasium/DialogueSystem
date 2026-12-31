@@ -1,0 +1,59 @@
+using AnimaForge.Dialogues.Runtime.Data;
+using AnimaForge.Dialogues.Runtime.Samples;
+using UnityEngine;
+
+namespace AnimaForge.Dialogues.Runtime
+{
+    /// <summary>
+    /// Composition root: creates the dialogue system and connects its parts. If your game has its own
+    /// initialization script, copy <see cref="CreateSystem"/> there.
+    /// </summary>
+    public class DialogueBootstrap : MonoBehaviour
+    {
+        [Tooltip("A component that implements IDialogueView.")]
+        [SerializeField] private MonoBehaviour _view;
+
+        [SerializeField] private DialogueViewConfig _viewConfig;
+        [SerializeField] private SpeakerDatabase _speakerDatabase;
+        [SerializeField] private AudioSource _audioSource;
+
+        [Header("Play on start")]
+        [SerializeField] private DSDialogueGraphData _graph;
+
+        /// <summary>
+        /// The running dialogue system, or null when it could not be created.
+        /// </summary>
+        public DialogueSystem Dialogues { get; private set; }
+
+        protected virtual void Awake()
+        {
+            if (!(_view is IDialogueView view))
+            {
+                Debug.LogError("Assign a component that implements IDialogueView.", this);
+                return;
+            }
+
+            Dialogues = CreateSystem(view);
+        }
+
+        protected virtual DialogueSystem CreateSystem(IDialogueView view) =>
+            new DialogueSystem(
+                view,
+                new InputSystemDialogueInput(),
+                new SpeakerRegistry(_speakerDatabase),
+                _viewConfig != null ? _viewConfig : ScriptableObject.CreateInstance<DialogueViewConfig>(),
+                new PlayerPrefsDialoguePreferences(),
+                new AudioSourceDialogueAudio(_audioSource),
+                new DialogueGraphCompiler(new IDialogueNodeCompiler[] { new ExampleNodeCompiler() }));
+
+        protected virtual void Start()
+        {
+            if (_graph != null)
+                Dialogues?.Play(_graph);
+        }
+
+        protected virtual void Update() => Dialogues?.Tick(Time.deltaTime);
+
+        protected virtual void OnDestroy() => Dialogues?.Dispose();
+    }
+}
