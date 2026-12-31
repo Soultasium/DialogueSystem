@@ -14,11 +14,17 @@ namespace AnimaForge.Dialogues.Runtime
         [SerializeField] private MonoBehaviour _view;
 
         [SerializeField] private DialogueViewConfig _viewConfig;
+
+        [Tooltip("Keyboard and wheel shortcuts. Without it only clicking works.")]
+        [SerializeField] private DialogueInputConfig _inputConfig;
+
         [SerializeField] private SpeakerDatabase _speakerDatabase;
         [SerializeField] private AudioSource _audioSource;
 
         [Header("Play on start")]
         [SerializeField] private DSDialogueGraphData _graph;
+
+        private InputSystemDialogueInput _input;
 
         /// <summary>
         /// The running dialogue system, or null when it could not be created.
@@ -36,15 +42,22 @@ namespace AnimaForge.Dialogues.Runtime
             Dialogues = CreateSystem(view);
         }
 
-        protected virtual DialogueSystem CreateSystem(IDialogueView view) =>
-            new DialogueSystem(
+        protected virtual DialogueSystem CreateSystem(IDialogueView view)
+        {
+            if (_inputConfig == null)
+                Debug.LogWarning("No Dialogue Input Config assigned: there are no keyboard or wheel shortcuts.", this);
+
+            _input = new InputSystemDialogueInput(_inputConfig);
+
+            return new DialogueSystem(
                 view,
-                new InputSystemDialogueInput(),
+                _input,
                 new SpeakerRegistry(_speakerDatabase),
                 _viewConfig != null ? _viewConfig : ScriptableObject.CreateInstance<DialogueViewConfig>(),
                 new PlayerPrefsDialoguePreferences(),
                 new AudioSourceDialogueAudio(_audioSource),
                 new DialogueGraphCompiler(new IDialogueNodeCompiler[] { new ExampleNodeCompiler() }));
+        }
 
         protected virtual void Start()
         {
@@ -54,6 +67,10 @@ namespace AnimaForge.Dialogues.Runtime
 
         protected virtual void Update() => Dialogues?.Tick(Time.deltaTime);
 
-        protected virtual void OnDestroy() => Dialogues?.Dispose();
+        protected virtual void OnDestroy()
+        {
+            Dialogues?.Dispose();
+            _input?.Dispose();
+        }
     }
 }

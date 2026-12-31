@@ -106,6 +106,7 @@ namespace AnimaForge.Dialogues.Runtime
                     break;
 
                 case NodeTypeIds.CHOICE:
+                    entry.Speaker = string.Empty; // always the player's turn
                     CompileChoices(node, entry, links);
                     break;
 

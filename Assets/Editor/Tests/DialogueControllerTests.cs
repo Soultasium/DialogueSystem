@@ -92,6 +92,7 @@ namespace AnimaForge.Dialogues.Tests.Editor
 
             _view.Click();
             CollectionAssert.AreEqual(new[] { "Yes", "No" }, _view.Choices);
+            Assert.IsTrue(_view.ChoiceSpeaker.IsPlayer, "A choice is the player's turn.");
 
             _view.Click();
             Assert.AreEqual("C", _runner.CurrentNode.Id, "Choices are not skipped by clicking.");
@@ -175,7 +176,7 @@ namespace AnimaForge.Dialogues.Tests.Editor
         {
             Play();
             _view.Scrollable = true;
-            _input.Advance = true;
+            _input.WheelAdvance = true;
 
             _controller.Tick(0f);
             Assert.AreEqual(0, _view.Visible);
@@ -183,6 +184,85 @@ namespace AnimaForge.Dialogues.Tests.Editor
             _view.Scrollable = false;
             _controller.Tick(0f);
             Assert.AreEqual(5, _view.Visible);
+        }
+
+        [Test]
+        public void NothingTypesOrAdvances_WhileTheViewIsOpening()
+        {
+            _view.IsOpening = true;
+            Play();
+
+            _controller.Tick(1f);
+            _view.Click();
+            Assert.AreEqual(0, _view.Visible);
+            Assert.AreEqual("A", _runner.CurrentNode.Id);
+
+            _view.IsOpening = false;
+            _controller.Tick(1f);
+            Assert.AreEqual(5, _view.Visible);
+        }
+
+        [Test]
+        public void Advance_ShowsHiddenTextBeforeGoingOn()
+        {
+            Play();
+            _view.Click();
+            _view.HasHiddenText = true;
+
+            _view.Click();
+            Assert.AreEqual("A", _runner.CurrentNode.Id);
+            Assert.IsFalse(_view.HasHiddenText);
+
+            _view.Click();
+            Assert.AreEqual("C", _runner.CurrentNode.Id);
+        }
+
+        [Test]
+        public void Key_AdvancesEvenWithThePointerOverScrollableText()
+        {
+            Play();
+            _view.Scrollable = true;
+            _input.Advance = true;
+
+            _controller.Tick(0f);
+
+            Assert.AreEqual(5, _view.Visible);
+        }
+
+        [Test]
+        public void Skip_ShowsEachLineBriefly_AndStopsAtChoices()
+        {
+            _config.SkipSecondsPerLine = 0.1f;
+            Play();
+            _input.Skip = true;
+
+            _controller.Tick(0.05f);
+            Assert.AreEqual(5, _view.Visible);
+            Assert.AreEqual("A", _runner.CurrentNode.Id);
+
+            _controller.Tick(0.05f);
+            Assert.AreEqual("C", _runner.CurrentNode.Id);
+
+            _controller.Tick(1f);
+            Assert.AreEqual("C", _runner.CurrentNode.Id, "A choice is the player's to make.");
+
+            _view.Select(0);
+            Assert.AreEqual("B", _runner.CurrentNode.Id);
+            _controller.Tick(0.1f);
+            Assert.IsFalse(_runner.IsRunning, "Skipping goes on after the choice.");
+        }
+
+        [Test]
+        public void Skip_TurnedOffInTheConfig_DoesNothing()
+        {
+            _config.AllowSkip = false;
+            Play();
+            _input.Skip = true;
+
+            _controller.Tick(0.2f);
+            _controller.Tick(10f);
+
+            Assert.AreEqual("A", _runner.CurrentNode.Id);
         }
 
         [Test]
@@ -207,6 +287,7 @@ namespace AnimaForge.Dialogues.Tests.Editor
             public event Action<int> ChoiceSelected;
 
             public bool Shown;
+            public bool IsOpening { get; set; }
             public bool Scrollable;
             public int Visible;
             public int RemovedFrom = -1;
@@ -228,7 +309,14 @@ namespace AnimaForge.Dialogues.Tests.Editor
             }
 
             public void SetVisibleCharacters(int count) => Visible = count;
-            public void ShowChoices(IReadOnlyList<string> choices) => Choices = choices;
+            public SpeakerDefinition ChoiceSpeaker;
+
+            public void ShowChoices(SpeakerDefinition speaker, IReadOnlyList<string> choices)
+            {
+                ChoiceSpeaker = speaker;
+                Choices = choices;
+            }
+
             public void HideChoices() => Choices = null;
             public void ShowAnswer(DialogueLine answer) => Answer = answer;
 
@@ -239,11 +327,22 @@ namespace AnimaForge.Dialogues.Tests.Editor
             }
 
             public bool CanScrollText(bool down) => Scrollable;
+
+            public bool HasHiddenText;
+
+            public bool TryScrollToEnd()
+            {
+                bool scrolled = HasHiddenText;
+                HasHiddenText = false;
+                return scrolled;
+            }
         }
 
         private class FakeInput : IDialogueInput
         {
             public bool Advance { get; set; }
+            public bool Skip { get; set; }
+            public bool WheelAdvance { get; set; }
             public bool Rewind { get; set; }
             public int ChoiceIndex { get; set; } = -1;
         }

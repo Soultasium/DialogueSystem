@@ -196,8 +196,34 @@ namespace AnimaForge.Dialogues.Tests.Editor
             }
         }
 
+        [Test]
+        public void ChoiceNode_HasNoSpeaker_AndDropsASavedOne()
+        {
+            var data = new NodeData("N", NodeTypeIds.CHOICE, Vector2.zero);
+            data.SetSpeaker("Mira");
+
+            NodeBase node = NodeRegistry.Create(NodeTypeIds.CHOICE);
+            node.Initialize(null, Vector2.zero);
+            node.Draw();
+            node.ApplyData(data);
+
+            Assert.IsNull(node.Q<TextField>(className: "ds-node__speaker-textfield"));
+            Assert.IsEmpty(node.ToData().Speaker);
+
+            // A graph saved earlier is compiled the same way without opening it.
+            var graph = ScriptableObject.CreateInstance<DSDialogueGraphData>();
+            graph.Initialize("ChoiceGraph");
+            graph.AddNode(data);
+
+            DialogueGraphAsset compiled = new DialogueGraphCompiler().Compile(graph);
+
+            Assert.IsEmpty(compiled.Nodes[0].Speaker);
+
+            Object.DestroyImmediate(compiled);
+            Object.DestroyImmediate(graph);
+        }
+
         [TestCase(NodeTypeIds.TEXT)]
-        [TestCase(NodeTypeIds.CHOICE)]
         public void Speaker_SurvivesNodeRoundTripCloneAndCompile(string typeId)
         {
             var data = new NodeData("N", typeId, Vector2.zero);

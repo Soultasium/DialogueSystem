@@ -19,13 +19,22 @@ namespace AnimaForge.Dialogues.Runtime
         void Hide();
 
         /// <summary>
+        /// True while the view is still appearing. Lines do not type and input is ignored meanwhile.
+        /// </summary>
+        bool IsOpening { get; }
+
+        /// <summary>
         /// Show a line with no characters visible yet. Returns how many characters there are to reveal.
         /// </summary>
         int ShowLine(DialogueLine line);
 
         void SetVisibleCharacters(int count);
 
-        void ShowChoices(IReadOnlyList<string> choices);
+        /// <summary>
+        /// Ask the player to pick. It is a turn of its own, spoken by <paramref name="speaker"/>: a view with room
+        /// for only one turn replaces the previous line.
+        /// </summary>
+        void ShowChoices(SpeakerDefinition speaker, IReadOnlyList<string> choices);
         void HideChoices();
 
         /// <summary>A choice was picked. Views that keep a history add it, others ignore it.</summary>
@@ -43,5 +52,11 @@ namespace AnimaForge.Dialogues.Runtime
         /// of advancing or rewinding.
         /// </summary>
         bool CanScrollText(bool down);
+
+        /// <summary>
+        /// If text is still hidden below, scroll to its end and return true. The player sees all of it before
+        /// the dialogue goes on.
+        /// </summary>
+        bool TryScrollToEnd();
     }
 }

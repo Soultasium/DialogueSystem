@@ -15,7 +15,7 @@ namespace AnimaForge.Dialogues.Runtime
         private readonly Color _defaultColor;
 
         /// <summary>
-        /// The speaker marked as the player, or null. Choices without a speaker are answered by this one.
+        /// The speaker marked as the player, or null. Choices are this speaker's turn.
         /// </summary>
         public SpeakerDefinition Player { get; }
 

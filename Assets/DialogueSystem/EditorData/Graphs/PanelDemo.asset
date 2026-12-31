@@ -1,0 +1,171 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 45133521cf2aa8a4daf3b088d1d825dd, type: 3}
+  m_Name: PanelDemo
+  m_EditorClassIdentifier: AnimaForge.Dialogues.Runtime::AnimaForge.Dialogues.Runtime.Data.DSDialogueGraphData
+  _graphId: d7bedbc5-7251-45fe-9d14-84d5833fe5a5
+  _graphName: PanelDemo
+  _lastModifiedTimestamp: 1798722273
+  _version: 2
+  _nodes:
+  - _id: Greeting
+    _typeId: Text
+    _text: 'Do you pay attention to modifier bonuses?
+
+      ''Quality'', ''Light'',
+      that sort of thing...
+
+      They actually matter, you know.'
+    _speaker: Situla
+    _undoOnRewind: 0
+    _position: {x: 0, y: 0}
+    _groupId: 
+    _isTextExpanded: 1
+    _customSize: {x: 350, y: 400}
+    _choices: []
+    _legacyName: 
+  - _id: Reply
+    _typeId: Text
+    _text: Bonuses? I just pick whatever looks shiny.
+    _speaker: Player
+    _undoOnRewind: 0
+    _position: {x: 420, y: 0}
+    _groupId: 
+    _isTextExpanded: 1
+    _customSize: {x: 350, y: 400}
+    _choices: []
+    _legacyName: 
+  - _id: Lecture
+    _typeId: Text
+    _text: 'Shiny. Of course.
+
+      Listen, then. ''Quality'' raises what an item
+      gives you, so two swords with the same name may hit very differently.
+
+      ''Light''
+      lowers its weight, which means less stamina spent on every swing.
+
+      ''Sturdy''
+      keeps it from breaking halfway through a fight.
+
+      And before you ask:
+      yes, they stack. A light, sturdy sword of good quality beats a shiny one every
+      single time.
+
+      This line is long on purpose. Scroll down to read the rest
+      of it, or scroll up to read it again.'
+    _speaker: Situla
+    _undoOnRewind: 0
+    _position: {x: 840, y: 0}
+    _groupId: 
+    _isTextExpanded: 1
+    _customSize: {x: 350, y: 400}
+    _choices: []
+    _legacyName: 
+  - _id: Answer
+    _typeId: Choice
+    _text: Dialogue text
+    _speaker: 
+    _undoOnRewind: 0
+    _position: {x: 1260, y: 0}
+    _groupId: 
+    _isTextExpanded: 1
+    _customSize: {x: 350, y: 0}
+    _choices:
+    - _id: moreabcd
+      _text: Tell me more about crafting.
+    - _id: leaveabc
+      _text: I'll manage, thanks.
+    _legacyName: 
+  - _id: Crafting
+    _typeId: Text
+    _text: Bring me materials, and I will show you. Deal?
+    _speaker: Situla
+    _undoOnRewind: 0
+    _position: {x: 1700, y: -200}
+    _groupId: 
+    _isTextExpanded: 1
+    _customSize: {x: 350, y: 400}
+    _choices: []
+    _legacyName: 
+  - _id: Farewell
+    _typeId: Text
+    _text: Suit yourself. Do not come crying when that shiny thing snaps.
+    _speaker: Situla
+    _undoOnRewind: 0
+    _position: {x: 1700, y: 220}
+    _groupId: 
+    _isTextExpanded: 1
+    _customSize: {x: 350, y: 400}
+    _choices: []
+    _legacyName: 
+  - _id: Narration
+    _typeId: Text
+    _text: Situla turns back to the workbench.
+    _speaker: 
+    _undoOnRewind: 0
+    _position: {x: 2120, y: 0}
+    _groupId: 
+    _isTextExpanded: 1
+    _customSize: {x: 350, y: 400}
+    _choices: []
+    _legacyName: 
+  _groups: []
+  _connections:
+  - _id: 34f3a24a-d24c-4067-8bb3-1680e29c0f11
+    _sourceNodeId: Greeting
+    _sourcePortId: exit
+    _targetNodeId: Reply
+    _targetPortId: enter
+    _kind: 0
+  - _id: 218a26f9-666e-413a-8ae0-51fcdff519ae
+    _sourceNodeId: Reply
+    _sourcePortId: exit
+    _targetNodeId: Lecture
+    _targetPortId: enter
+    _kind: 0
+  - _id: 2a8cac64-639d-4625-8d4e-f76533844221
+    _sourceNodeId: Lecture
+    _sourcePortId: exit
+    _targetNodeId: Answer
+    _targetPortId: enter
+    _kind: 0
+  - _id: 42aec099-d8f8-4779-b65e-57724a6809c9
+    _sourceNodeId: Answer
+    _sourcePortId: choice:moreabcd:exit
+    _targetNodeId: Crafting
+    _targetPortId: enter
+    _kind: 0
+  - _id: 9a115cfc-86b7-4f6a-846b-e05e95feb913
+    _sourceNodeId: Answer
+    _sourcePortId: choice:leaveabc:exit
+    _targetNodeId: Farewell
+    _targetPortId: enter
+    _kind: 0
+  - _id: 19b59b58-1eab-4642-991c-103fb46ff5de
+    _sourceNodeId: Answer
+    _sourcePortId: fallback
+    _targetNodeId: Farewell
+    _targetPortId: enter
+    _kind: 0
+  - _id: f776fa37-31b1-4189-9bd0-ca9f79815c5e
+    _sourceNodeId: Crafting
+    _sourcePortId: exit
+    _targetNodeId: Narration
+    _targetPortId: enter
+    _kind: 0
+  - _id: 59c87974-b05c-4a97-b816-68b491bd86e8
+    _sourceNodeId: Farewell
+    _sourcePortId: exit
+    _targetNodeId: Narration
+    _targetPortId: enter
+    _kind: 0

@@ -7,7 +7,7 @@ using UnityEngine;
 namespace AnimaForge.Dialogues.Runtime
 {
     /// <summary>
-    /// All behaviour between the runner and a view: typing, skipping, advancing, rewinding and choices.
+    /// All behaviour between the runner and a view: typing, advancing, skipping, rewinding and choices.
     /// </summary>
     public class DialogueController : IDisposable
     {
@@ -26,6 +26,7 @@ namespace AnimaForge.Dialogues.Runtime
         private int _shownCharacters;
         private int _totalCharacters;
         private bool _showNextLineAtOnce;
+        private float _skipTime; // how long the line has been up while skipping
 
         public DialogueController(DialogueRunner runner, IDialogueView view, IDialogueInput input,
             SpeakerRegistry speakers, DialogueViewConfig config, IDialoguePreferences preferences,
@@ -54,16 +55,17 @@ namespace AnimaForge.Dialogues.Runtime
         public bool IsTyping => _shownCharacters < _totalCharacters;
 
         /// <summary>
-        /// Show the whole line if it is still appearing, otherwise go on. Does nothing while choices are open.
+        /// Show the whole line if it is still appearing, then scroll to its end if it does not fit, then go on.
+        /// Does not pick a choice.
         /// </summary>
         public void Advance()
         {
-            if (!_runner.IsRunning)
+            if (!_runner.IsRunning || _view.IsOpening)
                 return;
 
             if (IsTyping)
                 Reveal(_totalCharacters);
-            else
+            else if (!_view.TryScrollToEnd())
                 _runner.Continue();
         }
 
@@ -84,7 +86,7 @@ namespace AnimaForge.Dialogues.Runtime
             if (node == null || !node.IsChoice || index < 0 || index >= node.Choices.Count)
                 return;
 
-            var answer = new DialogueLine(_runner.StepIndex, AnswerSpeaker(node), node.Choices[index].Text, true);
+            var answer = new DialogueLine(_runner.StepIndex, PlayerSpeaker, node.Choices[index].Text, true);
 
             _view.HideChoices();
             _view.ShowAnswer(answer);
@@ -96,14 +98,21 @@ namespace AnimaForge.Dialogues.Runtime
         /// </summary>
         public void Tick(float deltaTime)
         {
-            if (!_runner.IsRunning)
+            if (!_runner.IsRunning || _view.IsOpening)
                 return;
 
             int choice = _input.ChoiceIndex;
 
+            bool skipping = _config.AllowSkip && _input.Skip;
+
+            if (!skipping)
+                _skipTime = 0f;
+
             if (choice >= 0 && _runner.CurrentNode.IsChoice)
                 Choose(choice);
-            else if (_input.Advance && !_view.CanScrollText(true))
+            else if (skipping)
+                Skip(deltaTime);
+            else if (_input.Advance || _input.WheelAdvance && !_view.CanScrollText(true))
                 Advance();
             else if (_input.Rewind && !_view.CanScrollText(false))
                 Rewind();
@@ -120,6 +129,26 @@ namespace AnimaForge.Dialogues.Runtime
             _runner.OnDialogueEnded -= HandleEnded;
             _view.AdvanceRequested -= Advance;
             _view.ChoiceSelected -= Choose;
+        }
+
+        // Each line is shown whole for a moment. Choices wait for the player.
+        private void Skip(float deltaTime)
+        {
+            if (_runner.CurrentNode.IsChoice)
+                return;
+
+            if (IsTyping)
+                Reveal(_totalCharacters);
+
+            _skipTime += deltaTime;
+
+            if (_skipTime < _config.SkipSecondsPerLine)
+                return;
+
+            _skipTime = 0f;
+            _showNextLineAtOnce = true;
+            _runner.Continue();
+            _showNextLineAtOnce = false;
         }
 
         // The speed is read each frame, so a change in the settings applies to the line on screen.
@@ -161,13 +190,8 @@ namespace AnimaForge.Dialogues.Runtime
             _view.SetVisibleCharacters(count);
         }
 
-        private SpeakerDefinition AnswerSpeaker(DialogueNodeEntry node)
-        {
-            if (!string.IsNullOrEmpty(node.Speaker))
-                return _speakers.Resolve(node.Speaker);
-
-            return _speakers.Player ?? new SpeakerDefinition { Side = SpeakerSide.Right, IsPlayer = true };
-        }
+        private SpeakerDefinition PlayerSpeaker =>
+            _speakers.Player ?? new SpeakerDefinition { Side = SpeakerSide.Right, IsPlayer = true };
 
         private void HandleStarted()
         {
@@ -191,7 +215,7 @@ namespace AnimaForge.Dialogues.Runtime
         }
 
         private void HandleChoices(List<DialogueChoiceEntry> choices) =>
-            _view.ShowChoices(choices.Select(choice => choice.Text).ToList());
+            _view.ShowChoices(PlayerSpeaker, choices.Select(choice => choice.Text).ToList());
 
         private void HandleRewound(DialogueNodeEntry node)
         {

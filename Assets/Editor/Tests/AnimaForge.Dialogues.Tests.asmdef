@@ -5,7 +5,11 @@
         "AnimaForge.Dialogues.Runtime",
         "AnimaForge.Dialogues.Editor",
         "UnityEngine.TestRunner",
-        "UnityEditor.TestRunner"
+        "UnityEditor.TestRunner",
+        "AnimaForge.Dialogues.UGUI",
+        "Unity.TextMeshPro",
+        "UnityEngine.UI",
+        "Unity.InputSystem"
     ],
     "includePlatforms": [
         "Editor"

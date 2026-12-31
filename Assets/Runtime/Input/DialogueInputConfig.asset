@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22f58e36db3d968418e9e79ac681109c, type: 3}
+  m_Name: DialogueInputConfig
+  m_EditorClassIdentifier: AnimaForge.Dialogues.Runtime::AnimaForge.Dialogues.Runtime.DialogueInputConfig
+  Advance: {fileID: -8286197080689645411, guid: 72bef2d86ceea8345850459466a71352, type: 3}
+  Skip: {fileID: 2269083134494320240, guid: 72bef2d86ceea8345850459466a71352, type: 3}
+  Scroll: {fileID: 6745663997483462079, guid: 72bef2d86ceea8345850459466a71352, type: 3}
+  Choices:
+  - {fileID: -2413109928217548115, guid: 72bef2d86ceea8345850459466a71352, type: 3}
+  - {fileID: 5688918633129785750, guid: 72bef2d86ceea8345850459466a71352, type: 3}
+  - {fileID: 8128254183905280539, guid: 72bef2d86ceea8345850459466a71352, type: 3}
+  - {fileID: -6489445297973180840, guid: 72bef2d86ceea8345850459466a71352, type: 3}
+  - {fileID: 8481185332602040574, guid: 72bef2d86ceea8345850459466a71352, type: 3}
+  - {fileID: -2426043322125260156, guid: 72bef2d86ceea8345850459466a71352, type: 3}
+  - {fileID: 308448465629317716, guid: 72bef2d86ceea8345850459466a71352, type: 3}
+  - {fileID: 7673459082746688698, guid: 72bef2d86ceea8345850459466a71352, type: 3}
+  - {fileID: 6470372560142417471, guid: 72bef2d86ceea8345850459466a71352, type: 3}

@@ -25,6 +25,13 @@ namespace AnimaForge.Dialogues.Runtime
 
         [Min(1)] public int CharactersPerSound = 2;
 
+        [Header("Skip")]
+        [Tooltip("Lets the player hold the skip key to rush through lines. It stops at choices.")]
+        public bool AllowSkip = true;
+
+        [Tooltip("How long each line stays while skipping, in seconds. 0.1 is ten lines a second.")]
+        [Min(0.02f)] public float SkipSecondsPerLine = 0.1f;
+
         [Header("Rewind")]
         [Tooltip("Lets the player scroll back through the dialogue. Not a player setting.")]
         public bool AllowRewind = true;

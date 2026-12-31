@@ -1,0 +1,10 @@
+{
+    "name": "AnimaForge.Dialogues.UGUI",
+    "rootNamespace": "AnimaForge.Dialogues.UGUI",
+    "references": [
+        "AnimaForge.Dialogues.Runtime",
+        "UnityEngine.UI",
+        "Unity.TextMeshPro",
+        "Unity.InputSystem"
+    ]
+}
