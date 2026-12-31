@@ -48,6 +48,15 @@ namespace AnimaForge.Dialogues.Runtime
 
         public bool IsPlaying => _runner.IsRunning;
 
+        /// <summary>
+        /// Set while a menu of the game covers the dialogue, see <see cref="DialogueController.InputBlocked"/>.
+        /// </summary>
+        public bool InputBlocked
+        {
+            get => _controller.InputBlocked;
+            set => _controller.InputBlocked = value;
+        }
+
         public void Play(DSDialogueGraphData graph)
         {
             _runner.LoadDialogue(graph);

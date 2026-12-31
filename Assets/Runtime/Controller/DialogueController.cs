@@ -50,6 +50,11 @@ namespace AnimaForge.Dialogues.Runtime
         }
 
         /// <summary>
+        /// Set while something covers the dialogue, such as a menu. Input is ignored; text keeps appearing.
+        /// </summary>
+        public bool InputBlocked { get; set; }
+
+        /// <summary>
         /// Whether a line is still appearing.
         /// </summary>
         public bool IsTyping => _shownCharacters < _totalCharacters;
@@ -60,7 +65,7 @@ namespace AnimaForge.Dialogues.Runtime
         /// </summary>
         public void Advance()
         {
-            if (!_runner.IsRunning || _view.IsOpening)
+            if (!_runner.IsRunning || _view.IsOpening || InputBlocked)
                 return;
 
             if (IsTyping)
@@ -71,7 +76,7 @@ namespace AnimaForge.Dialogues.Runtime
 
         public void Rewind()
         {
-            if (!_config.AllowRewind || !_runner.CanRewind)
+            if (InputBlocked || !_config.AllowRewind || !_runner.CanRewind)
                 return;
 
             _showNextLineAtOnce = true; // it was read already
@@ -83,7 +88,7 @@ namespace AnimaForge.Dialogues.Runtime
         {
             DialogueNodeEntry node = _runner.CurrentNode;
 
-            if (node == null || !node.IsChoice || index < 0 || index >= node.Choices.Count)
+            if (InputBlocked || node == null || !node.IsChoice || index < 0 || index >= node.Choices.Count)
                 return;
 
             var answer = new DialogueLine(_runner.StepIndex, PlayerSpeaker, node.Choices[index].Text, true);
@@ -100,6 +105,12 @@ namespace AnimaForge.Dialogues.Runtime
         {
             if (!_runner.IsRunning || _view.IsOpening)
                 return;
+
+            if (InputBlocked)
+            {
+                Type(deltaTime);
+                return;
+            }
 
             int choice = _input.ChoiceIndex;
 

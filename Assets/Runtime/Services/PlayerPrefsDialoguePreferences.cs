@@ -15,9 +15,9 @@ namespace AnimaForge.Dialogues.Runtime
                     PlayerPrefs.SetFloat(TEXT_SPEED_KEY, value.Value);
                 else
                     PlayerPrefs.DeleteKey(TEXT_SPEED_KEY);
-
-                PlayerPrefs.Save();
             }
         }
+
+        public void Save() => PlayerPrefs.Save();
     }
 }

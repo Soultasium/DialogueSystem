@@ -31,6 +31,12 @@ namespace AnimaForge.Dialogues.Runtime
         /// </summary>
         public DialogueSystem Dialogues { get; private set; }
 
+        /// <summary>The player's settings, for a settings screen.</summary>
+        public IDialoguePreferences Preferences { get; private set; }
+
+        /// <summary>The view config in use.</summary>
+        public DialogueViewConfig ViewConfig { get; private set; }
+
         protected virtual void Awake()
         {
             if (!(_view is IDialogueView view))
@@ -48,13 +54,15 @@ namespace AnimaForge.Dialogues.Runtime
                 Debug.LogWarning("No Dialogue Input Config assigned: there are no keyboard or wheel shortcuts.", this);
 
             _input = new InputSystemDialogueInput(_inputConfig);
+            Preferences = new PlayerPrefsDialoguePreferences();
+            ViewConfig = _viewConfig != null ? _viewConfig : ScriptableObject.CreateInstance<DialogueViewConfig>();
 
             return new DialogueSystem(
                 view,
                 _input,
                 new SpeakerRegistry(_speakerDatabase),
-                _viewConfig != null ? _viewConfig : ScriptableObject.CreateInstance<DialogueViewConfig>(),
-                new PlayerPrefsDialoguePreferences(),
+                ViewConfig,
+                Preferences,
                 new AudioSourceDialogueAudio(_audioSource),
                 new DialogueGraphCompiler(new IDialogueNodeCompiler[] { new ExampleNodeCompiler() }));
         }

@@ -266,6 +266,25 @@ namespace AnimaForge.Dialogues.Tests.Editor
         }
 
         [Test]
+        public void InputBlocked_IgnoresInput_ButTextKeepsAppearing()
+        {
+            Play();
+            _controller.InputBlocked = true;
+            _input.Advance = true;
+            _view.Click();
+
+            _controller.Tick(0.25f);
+            Assert.AreEqual(2, _view.Visible);
+
+            _preferences.TextSpeed = 100f;
+            _controller.Tick(0.01f);
+            Assert.AreEqual(5, _view.Visible, "A new speed applies to the line on screen.");
+
+            _controller.Tick(0.01f);
+            Assert.AreEqual("A", _runner.CurrentNode.Id);
+        }
+
+        [Test]
         public void End_HidesTheView()
         {
             Play();
@@ -350,6 +369,7 @@ namespace AnimaForge.Dialogues.Tests.Editor
         private class FakePreferences : IDialoguePreferences
         {
             public float? TextSpeed { get; set; }
+            public void Save() { }
         }
 
         private class FakeAudio : IDialogueAudio
