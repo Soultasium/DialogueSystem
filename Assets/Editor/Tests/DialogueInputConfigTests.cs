@@ -10,7 +10,7 @@ namespace AnimaForge.Dialogues.Tests.Editor
     public class DialogueInputConfigTests
     {
         private static DialogueInputConfig Shipped =>
-            AssetDatabase.LoadAssetAtPath<DialogueInputConfig>("Assets/Runtime/Input/DialogueInputConfig.asset");
+            AssetDatabase.LoadAssetAtPath<DialogueInputConfig>("Packages/com.animaforge.dialogues/Runtime/Input/DialogueInputConfig.asset");
 
         private static string[] Paths(InputActionReference reference) =>
             reference.action.bindings.Select(binding => binding.path).ToArray();

@@ -1,5 +1,27 @@
 {
   "dependencies": {
+    "com.animaforge.dialogues": {
+      "version": "file:com.animaforge.dialogues",
+      "depth": 0,
+      "source": "embedded",
+      "dependencies": {
+        "com.unity.inputsystem": "1.14.0",
+        "com.unity.modules.audio": "1.0.0",
+        "com.unity.modules.imgui": "1.0.0",
+        "com.unity.modules.jsonserialize": "1.0.0",
+        "com.unity.modules.uielements": "1.0.0"
+      }
+    },
+    "com.animaforge.dialogues.ugui": {
+      "version": "file:com.animaforge.dialogues.ugui",
+      "depth": 0,
+      "source": "embedded",
+      "dependencies": {
+        "com.animaforge.dialogues": "0.1.0",
+        "com.unity.inputsystem": "1.14.0",
+        "com.unity.ugui": "2.0.0"
+      }
+    },
     "com.unity.2d.animation": {
       "version": "13.0.6",
       "depth": 1,

@@ -21,7 +21,7 @@ namespace AnimaForge.Dialogues.Tests.Editor
         [SetUp]
         public void SetUp()
         {
-            var prefab = AssetDatabase.LoadAssetAtPath<DialogueSettingsPanel>("Assets/UGUI/Prefabs/DialogueSettings.prefab");
+            var prefab = AssetDatabase.LoadAssetAtPath<DialogueSettingsPanel>("Packages/com.animaforge.dialogues.ugui/Runtime/Prefabs/DialogueSettings.prefab");
             _panel = Object.Instantiate(prefab);
             _slider = _panel.GetComponentInChildren<Slider>(true);
             _label = _panel.transform.Find("Window/Box/SpeedLabel").GetComponent<TMP_Text>();

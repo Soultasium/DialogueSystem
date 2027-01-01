@@ -16,7 +16,7 @@ namespace AnimaForge.Dialogues.Tests.Editor
         [SetUp]
         public void SetUp()
         {
-            var prefab = AssetDatabase.LoadAssetAtPath<BubbleChatView>("Assets/UGUI/Prefabs/BubbleChatView.prefab");
+            var prefab = AssetDatabase.LoadAssetAtPath<BubbleChatView>("Packages/com.animaforge.dialogues.ugui/Runtime/Prefabs/BubbleChatView.prefab");
             _view = Object.Instantiate(prefab);
             _view.Show();
         }

@@ -1,0 +1,22 @@
+{
+  "name": "com.animaforge.dialogues.ugui",
+  "version": "0.1.0",
+  "displayName": "AnimaForge Dialogues - uGUI",
+  "description": "uGUI and TextMeshPro views for AnimaForge Dialogues: panel, chat bubbles and on-screen text.",
+  "unity": "6000.3",
+  "author": {
+    "name": "AnimaForge"
+  },
+  "dependencies": {
+    "com.animaforge.dialogues": "0.1.0",
+    "com.unity.inputsystem": "1.14.0",
+    "com.unity.ugui": "2.0.0"
+  },
+  "samples": [
+    {
+      "displayName": "Demo",
+      "description": "One scene per view, with dialogues, speakers, art and a sample mod.",
+      "path": "Samples~/Demo"
+    }
+  ]
+}

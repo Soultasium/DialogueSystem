@@ -29,7 +29,7 @@ MonoBehaviour:
     _choices: []
     _legacyName: 
   - _id: Example_4b8612
-    _typeId: Example
+    _typeId: Text
     _text: xczxc
     _speaker: 
     _undoOnRewind: 0
@@ -62,7 +62,7 @@ MonoBehaviour:
     _choices: []
     _legacyName: 
   - _id: Example_159f6c
-    _typeId: Example
+    _typeId: Text
     _text: sdasdasd
     _speaker: 
     _undoOnRewind: 0

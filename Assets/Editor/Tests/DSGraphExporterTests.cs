@@ -3,7 +3,6 @@ using AnimaForge.Dialogues.Editor.Data.Config;
 using AnimaForge.Dialogues.Editor.Data.Save;
 using AnimaForge.Dialogues.Editor.Elements.Nodes;
 using AnimaForge.Dialogues.Editor.Elements.Ports;
-using AnimaForge.Dialogues.Editor.Samples;
 using AnimaForge.Dialogues.Editor.Utilities.IO;
 using AnimaForge.Dialogues.Runtime.Data;
 using NUnit.Framework;
@@ -272,22 +271,22 @@ namespace AnimaForge.Dialogues.Tests.Editor
         public void Build_CustomNode_ExportsLinksAndOwnData()
         {
             AddNode("Text_a", TextNode.TYPE_ID, 0f);
-            AddNode("Example_1", ExampleCustomNode.TYPE_ID, 100f, "My note");
+            AddNode("TestNote_1", TestNoteNode.TYPE_ID, 100f, "My note");
             AddNode("Text_b", TextNode.TYPE_ID, 200f);
 
-            Connect("Text_a", PortIds.EXIT, "Example_1", PortIds.ENTER, PortKind.Flow);
-            Connect("Example_1", PortIds.EXIT, "Text_b", PortIds.ENTER, PortKind.Flow);
+            Connect("Text_a", PortIds.EXIT, "TestNote_1", PortIds.ENTER, PortKind.Flow);
+            Connect("TestNote_1", PortIds.EXIT, "Text_b", PortIds.ENTER, PortKind.Flow);
 
             DialogueGraphAsset asset = DSGraphExporter.Build(_graph);
 
-            DialogueNodeEntry custom = Entry(asset, "Example_1");
-            Assert.AreEqual("Example", custom.Type);
+            DialogueNodeEntry custom = Entry(asset, "TestNote_1");
+            Assert.AreEqual(TestNoteNode.TYPE_ID, custom.Type);
             Assert.AreEqual("My note", custom.Text, "The node compiler adds the node's own data.");
             Assert.AreEqual(1, custom.Links.Count);
             Assert.AreEqual(PortIds.EXIT, custom.Links[0].Port);
             Assert.AreEqual("Text_b", custom.Links[0].Target);
             Assert.AreEqual("Text_b", custom.GetNextId());
-            Assert.AreEqual("Example_1", Entry(asset, "Text_a").Next);
+            Assert.AreEqual("TestNote_1", Entry(asset, "Text_a").Next);
 
             Object.DestroyImmediate(asset);
         }
@@ -334,21 +333,21 @@ namespace AnimaForge.Dialogues.Tests.Editor
             NodeData choiceNode = AddNode("Choice_1", ChoiceNode.TYPE_ID, 100f);
             AddChoice(choiceNode, "c1", "Yes");
             AddNode("Text_a", TextNode.TYPE_ID, 0f, "Welcome, traveller");
-            AddNode("Example_1", ExampleCustomNode.TYPE_ID, 200f, "note");
+            AddNode("TestNote_1", TestNoteNode.TYPE_ID, 200f, "note");
             AddNode("Event_door", EventNode.TYPE_ID);
 
             Connect("Text_a", PortIds.EXIT, "Choice_1", PortIds.ENTER, PortKind.Flow);
             Connect("Text_a", PortIds.ON_START, "Event_door", PortIds.ATTACH, PortKind.Event);
-            Connect("Choice_1", PortIds.ChoiceExit("c1"), "Example_1", PortIds.ENTER, PortKind.Flow);
+            Connect("Choice_1", PortIds.ChoiceExit("c1"), "TestNote_1", PortIds.ENTER, PortKind.Flow);
 
             DialogueGraphAsset asset = DSGraphExporter.Build(_graph);
 
-            foreach (string id in new[] { "Choice_1", "Text_a", "Example_1", "Event_door" })
+            foreach (string id in new[] { "Choice_1", "Text_a", "TestNote_1", "Event_door" })
                 StringAssert.Contains(id, asset.Overview);
 
             StringAssert.Contains("\"Welcome, traveller\" -> Choice_1", asset.Overview);
             StringAssert.Contains("OnStart: Event_door", asset.Overview);
-            StringAssert.Contains("1. \"Yes\" -> Example_1", asset.Overview);
+            StringAssert.Contains("1. \"Yes\" -> TestNote_1", asset.Overview);
 
             Object.DestroyImmediate(asset);
         }

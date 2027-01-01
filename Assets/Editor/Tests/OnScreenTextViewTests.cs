@@ -16,7 +16,7 @@ namespace AnimaForge.Dialogues.Tests.Editor
         [SetUp]
         public void SetUp()
         {
-            var prefab = AssetDatabase.LoadAssetAtPath<OnScreenTextView>("Assets/UGUI/Prefabs/OnScreenTextView.prefab");
+            var prefab = AssetDatabase.LoadAssetAtPath<OnScreenTextView>("Packages/com.animaforge.dialogues.ugui/Runtime/Prefabs/OnScreenTextView.prefab");
             _view = Object.Instantiate(prefab);
             _box = (RectTransform)_view.transform.Find("Window/Box");
             _view.Show();

@@ -10,7 +10,7 @@ namespace AnimaForge.Dialogues.Tests.Editor
     [TestFixture]
     public class StaticPanelViewTests
     {
-        private const string PREFAB_PATH = "Assets/UGUI/Prefabs/StaticPanelView.prefab";
+        private const string PREFAB_PATH = "Packages/com.animaforge.dialogues.ugui/Runtime/Prefabs/StaticPanelView.prefab";
 
         private StaticPanelView _view;
         private Transform _nameBox;

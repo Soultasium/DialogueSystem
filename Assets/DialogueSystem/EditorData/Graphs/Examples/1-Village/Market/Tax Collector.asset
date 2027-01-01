@@ -121,7 +121,7 @@ MonoBehaviour:
     _choices: []
     _legacyName: 
   - _id: Note
-    _typeId: Example
+    _typeId: Text
     _text: Quest log updated
     _speaker: 
     _undoOnRewind: 0

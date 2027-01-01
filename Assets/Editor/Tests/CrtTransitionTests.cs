@@ -16,7 +16,7 @@ namespace AnimaForge.Dialogues.Tests.Editor
         [SetUp]
         public void SetUp()
         {
-            var prefab = AssetDatabase.LoadAssetAtPath<StaticPanelView>("Assets/UGUI/Prefabs/StaticPanelView.prefab");
+            var prefab = AssetDatabase.LoadAssetAtPath<StaticPanelView>("Packages/com.animaforge.dialogues.ugui/Runtime/Prefabs/StaticPanelView.prefab");
             _view = Object.Instantiate(prefab);
             _transition = _view.GetComponent<CrtTransition>();
             _root = _view.transform.Find("Window");
