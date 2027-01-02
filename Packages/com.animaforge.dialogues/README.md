@@ -87,3 +87,7 @@ public class NoteCompiler : IDialogueNodeCompiler
 ## Mods
 
 See [Runtime/Mods/MODDING.md](Runtime/Mods/MODDING.md).
+
+## License
+
+Free to use and change, not to sell. See [LICENSE.md](LICENSE.md).

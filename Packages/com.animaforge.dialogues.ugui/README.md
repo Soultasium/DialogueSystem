@@ -43,3 +43,7 @@ public class MyPanelView : StaticPanelView
 ```
 
 The opening and closing animation is a `DialogueTransition` component; write your own to replace the CRT effect.
+
+## License
+
+Free to use and change, not to sell. See [LICENSE.md](LICENSE.md).
